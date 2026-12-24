@@ -1,0 +1,9 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { search, distance } from '../src/lib/search.mjs';
+const T = ['Arizona Cardinals', 'Atlanta Falcons', 'Baltimore Ravens', 'Buffalo Bills', 'Chicago Bears', 'Cincinnati Bengals', 'Dallas Cowboys', 'Green Bay Packers', 'Kansas City Chiefs', 'Los Angeles Chargers', 'Philadelphia Eagles', 'Pittsburgh Steelers', 'San Francisco 49ers'];
+const I = [...T.map((n) => ['Team', n, `/${n}/`, '']), ['Player', 'Patrick Mahomes', '/pm/', 'Chiefs QB'], ['Player', 'Josh Allen', '/ja/', 'Bills QB'], ['Guide', 'Super Bowl guide', '/sb/', ''], ['Season', '2007 season', '/2007/', '']];
+const top = (q) => search(I, q).list[0]?.[1];
+test('misspelled names find the right page', () => { for (const [q, n] of [['cheifs', 'Kansas City Chiefs'], ['mahommes', 'Patrick Mahomes'], ['filadelfia', 'Philadelphia Eagles'], ['stelers', 'Pittsburgh Steelers'], ['pakers', 'Green Bay Packers'], ['josh alen', 'Josh Allen'], ['superbowl', 'Super Bowl guide'], ['cincinatti', 'Cincinnati Bengals']]) { assert.equal(top(q), n, q); assert.equal(search(I, q).close, true, q); } });
+test('correct names are not treated as mistakes', () => { for (const q of ['chiefs', 'allen', 'bills', '2007']) assert.equal(search(I, q).close, false, q); assert.equal(top('chiefs'), 'Kansas City Chiefs'); });
+test('unrelated words and wrong years find nothing', () => { for (const q of ['pizza', 'xyzzy', '2077', '']) assert.equal(search(I, q).list.length, 0, q); });
+test('close results stay close', () => { assert.deepEqual(search(I, 'superbowl').list.map((e) => e[1]), ['Super Bowl guide']); assert.deepEqual(search(I, 'mahommes').list.map((e) => e[1]), ['Patrick Mahomes']); assert.equal(top('49res'), 'San Francisco 49ers'); });
+test('swapped letters count as one edit', () => { assert.equal(distance('cheifs', 'chiefs'), 1); assert.equal(distance('abc', 'xyz'), 3); });
