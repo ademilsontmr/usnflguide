@@ -86,7 +86,9 @@ async function main() {
   await mkdir(OUT, { recursive: true }); await mkdir(PUB, { recursive: true });
   const src = {}; const g0 = await get(GAMES); src[GAMES] = g0.etag;
   const games = loadGames(g0.text);
-  const played = games.filter((g) => g.hs != null); const season = played.at(-1).season;
+  const played = games.filter((g) => g.hs != null); 
+  // A new season takes over once all 32 teams have played in it. Until then its games are kept in `future`.
+  let season = played.at(-1).season; while (new Set(played.filter((g) => g.season === season && g.type === 'REG').flatMap((g) => [g.home, g.away])).size < 32) season--;
   const [ts, ps] = await Promise.all([get(teamUrl(season)), get(playerUrl(season))]);
   src[teamUrl(season)] = ts.etag; src[playerUrl(season)] = ps.etag;
 
