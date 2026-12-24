@@ -1,0 +1,394 @@
+[
+ {
+  "id": "acrisure-stadium",
+  "name": "Acrisure Stadium",
+  "teams": [
+   "PIT"
+  ],
+  "city": "Pittsburgh, PA",
+  "cap": 68984,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 2001,
+  "text": "Built where the Allegheny and Monongahela rivers meet, the Steelers' home opened as Heinz Field and is horseshoe-shaped so the open end frames downtown Pittsburgh. It shares a playing surface with the University of Pittsburgh, and by December the grass shows it. Kickers dread the open south end, where river wind makes long field goals a gamble."
+ },
+ {
+  "id": "allegiant-stadium",
+  "name": "Allegiant Stadium",
+  "teams": [
+   "LV"
+  ],
+  "city": "Paradise, NV",
+  "cap": 66000,
+  "surface": "Grass",
+  "roof": "Fixed translucent roof",
+  "opened": 2020,
+  "text": "The black-glass building beside the Las Vegas Strip grows its real grass outdoors on a giant tray that rolls inside for Raiders games. A tall torch honoring Al Davis burns at the north end. It hosted Super Bowl LVIII, the first ever decided in Nevada, and is due to host Super Bowl LXIII in 2029."
+ },
+ {
+  "id": "arrowhead-stadium",
+  "name": "Arrowhead Stadium",
+  "teams": [
+   "KC"
+  ],
+  "city": "Kansas City, MO",
+  "cap": 73426,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 1972,
+  "text": "Arrowhead was designed only for football at a time when most cities were building round multi-purpose bowls, and its steep sidelines trap noise. Guinness World Records measured the crowd at 142.2 decibels in 2014, a record for an outdoor stadium. The smell of barbecue from the parking lots is as much a part of the day as the game."
+ },
+ {
+  "id": "att-stadium",
+  "name": "AT&T Stadium",
+  "teams": [
+   "DAL"
+  ],
+  "city": "Arlington, TX",
+  "cap": 80000,
+  "surface": "Artificial turf",
+  "roof": "Retractable",
+  "opened": 2009,
+  "text": "Jerry Jones's stadium is held up by two enormous arches and has glass doors at each end tall enough to drive a parade through. Standing-room platforms have pushed crowds beyond 100,000, including at Super Bowl XLV. The video board hanging over the field stretches roughly between the 20-yard lines."
+ },
+ {
+  "id": "bank-of-america-stadium",
+  "name": "Bank of America Stadium",
+  "teams": [
+   "CAR"
+  ],
+  "city": "Charlotte, NC",
+  "cap": 75037,
+  "surface": "Artificial turf",
+  "roof": "Open air",
+  "opened": 1996,
+  "text": "Set on the edge of uptown Charlotte, the Panthers' stadium is guarded by bronze panther statues at its gates. The team paid for much of construction by selling permanent seat licenses, a method many franchises later copied. It also hosts Charlotte FC of Major League Soccer, which is a big reason it moved from grass to turf in 2021."
+ },
+ {
+  "id": "caesars-superdome",
+  "name": "Caesars Superdome",
+  "teams": [
+   "NO"
+  ],
+  "city": "New Orleans, LA",
+  "cap": 73208,
+  "surface": "Artificial turf",
+  "roof": "Fixed dome",
+  "opened": 1975,
+  "text": "No building has hosted more Super Bowls: eight, from XII in 1978 to LIX in 2025. The dome sheltered thousands of people during Hurricane Katrina in 2005, and Steve Gleason's blocked punt on its reopening night in 2006 is marked by a statue outside. Indoors and packed tight, it is one of the hardest places for a visiting offense to hear a snap count."
+ },
+ {
+  "id": "empower-field-at-mile-high",
+  "name": "Empower Field at Mile High",
+  "teams": [
+   "DEN"
+  ],
+  "city": "Denver, CO",
+  "cap": 76125,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 2001,
+  "text": "Exactly one mile above sea level is printed on a row of seats here, and the thin air matters: kicks fly farther and visitors tire faster. A white bronco statue named Bucky looks down from the scoreboard. The stands were built with steel treads so fans can recreate the stomping thunder of the old Mile High Stadium."
+ },
+ {
+  "id": "everbank-stadium",
+  "name": "EverBank Stadium",
+  "teams": [
+   "JAX"
+  ],
+  "city": "Jacksonville, FL",
+  "cap": 69132,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 1995,
+  "text": "Jacksonville's riverside stadium is known for the swimming pools in its upper north end. It is in the middle of a rebuild that will wrap it in a shaded shell, so the Jaguars are playing 2026 with the upper deck closed and about 43,500 seats available. The annual Florida–Georgia college game normally calls it home."
+ },
+ {
+  "id": "ford-field",
+  "name": "Ford Field",
+  "teams": [
+   "DET"
+  ],
+  "city": "Detroit, MI",
+  "cap": 65000,
+  "surface": "Artificial turf",
+  "roof": "Fixed dome",
+  "opened": 2002,
+  "text": "Ford Field was built around a 1920s Hudson's department store warehouse, and the brick building still forms one side of the stadium. Large skylights and windows let daylight in even though the roof is fixed. After decades of quiet Decembers, the Lions' revival has turned it into one of the loudest indoor venues in the league."
+ },
+ {
+  "id": "gillette-stadium",
+  "name": "Gillette Stadium",
+  "teams": [
+   "NE"
+  ],
+  "city": "Foxborough, MA",
+  "cap": 66829,
+  "surface": "Artificial turf",
+  "roof": "Open air",
+  "opened": 2002,
+  "text": "The Patriots' home sits between Boston and Providence, with a lighthouse and a bridge rising over the north end zone. Six championship banners were earned in its first two decades. It is privately owned, unusual for the NFL, and is surrounded by a shopping district called Patriot Place."
+ },
+ {
+  "id": "hard-rock-stadium",
+  "name": "Hard Rock Stadium",
+  "teams": [
+   "MIA"
+  ],
+  "city": "Miami Gardens, FL",
+  "cap": 65326,
+  "surface": "Grass",
+  "roof": "Open air, shaded seats",
+  "opened": 1987,
+  "text": "Opened as Joe Robbie Stadium, it has hosted six Super Bowls under several names. A canopy added in 2016 shades most fans while leaving the visitors' sideline in the sun, a small but real September advantage. The site also stages the Miami Open tennis tournament and a Formula 1 race that loops around the stadium."
+ },
+ {
+  "id": "highmark-stadium",
+  "name": "Highmark Stadium",
+  "teams": [
+   "BUF"
+  ],
+  "city": "Orchard Park, NY",
+  "cap": 60108,
+  "surface": "Grass",
+  "roof": "Open air, partial canopy",
+  "opened": 2026,
+  "text": "The league's newest building opened for the 2026 season across the road from the Bills' previous home, which had stood since 1973. Designers kept it open to the lake-effect snow but added heated seating areas, a snow-melt system and a canopy over most seats. With about 60,000 places it is the smallest full-time NFL stadium, by choice."
+ },
+ {
+  "id": "huntington-bank-field",
+  "name": "Huntington Bank Field",
+  "teams": [
+   "CLE"
+  ],
+  "city": "Cleveland, OH",
+  "cap": 67895,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 1999,
+  "text": "The Browns returned to the league in 1999 in this lakefront stadium, built on the site of old Municipal Stadium. The bleachers behind the east end zone are the Dawg Pound, where fans wear dog masks and bone hats. Lake Erie wind swirls unpredictably, so coaches pay close attention to which end they defend in the fourth quarter."
+ },
+ {
+  "id": "lambeau-field",
+  "name": "Lambeau Field",
+  "teams": [
+   "GB"
+  ],
+  "city": "Green Bay, WI",
+  "cap": 81441,
+  "surface": "Hybrid grass",
+  "roof": "Open air",
+  "opened": 1957,
+  "text": "No NFL team has played in one stadium longer without a break. Lambeau is where the 1967 Ice Bowl was played at 13 below zero, and where touchdown scorers jump into the front row. Heating pipes run under the turf, most seats are still metal bleachers, and the season-ticket waiting list is famously measured in decades."
+ },
+ {
+  "id": "levis-stadium",
+  "name": "Levi's Stadium",
+  "teams": [
+   "SF"
+  ],
+  "city": "Santa Clara, CA",
+  "cap": 68500,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 2014,
+  "text": "The 49ers moved 40 miles south from Candlestick Park to this Silicon Valley stadium, which has solar panels and a rooftop garden above its suite tower. It hosted Super Bowl 50 and Super Bowl LX. Afternoon sun on the east stands can be fierce in September, so pick a west-side seat if you can."
+ },
+ {
+  "id": "lincoln-financial-field",
+  "name": "Lincoln Financial Field",
+  "teams": [
+   "PHI"
+  ],
+  "city": "Philadelphia, PA",
+  "cap": 69596,
+  "surface": "Hybrid grass",
+  "roof": "Open air",
+  "opened": 2003,
+  "text": "\"The Linc\" is part of the South Philadelphia sports complex, a short walk from the city's baseball and basketball venues. More than ten thousand solar panels and wind turbines help run it. Its true landmark is the crowd, which sings \"Fly, Eagles, Fly\" after every touchdown and is not shy with an opinion."
+ },
+ {
+  "id": "lucas-oil-stadium",
+  "name": "Lucas Oil Stadium",
+  "teams": [
+   "IND"
+  ],
+  "city": "Indianapolis, IN",
+  "cap": 67000,
+  "surface": "Artificial turf",
+  "roof": "Retractable",
+  "opened": 2008,
+  "text": "From outside, the Colts' stadium looks like a giant brick fieldhouse, a nod to Indiana's basketball gyms. The roof splits along the ridge and slides open, and a six-panel window wall frames downtown. It hosts the NFL Scouting Combine each year, along with regular Final Fours and Big Ten championship games."
+ },
+ {
+  "id": "lumen-field",
+  "name": "Lumen Field",
+  "teams": [
+   "SEA"
+  ],
+  "city": "Seattle, WA",
+  "cap": 69000,
+  "surface": "Artificial turf",
+  "roof": "Open air, partial roofs",
+  "opened": 2002,
+  "text": "Two huge curved roofs cover about 70 percent of the seats and bounce sound straight back onto the field. Seattle's crowd noise has been picked up by earthquake sensors, most famously on Marshawn Lynch's 2011 playoff touchdown. The fans are collectively called the 12s, and a guest raises a 12 flag before each kickoff."
+ },
+ {
+  "id": "mt-bank-stadium",
+  "name": "M&T Bank Stadium",
+  "teams": [
+   "BAL"
+  ],
+  "city": "Baltimore, MD",
+  "cap": 71008,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 1998,
+  "text": "A Johnny Unitas statue stands outside even though he played for the Colts, because Baltimore never forgot him. The stadium shares a parking complex with the Orioles' Camden Yards near the Inner Harbor. Notched upper-deck corners give views of the skyline, and the Ravens' marching band dates back to the city's Colts era."
+ },
+ {
+  "id": "mercedes-benz-stadium",
+  "name": "Mercedes-Benz Stadium",
+  "teams": [
+   "ATL"
+  ],
+  "city": "Atlanta, GA",
+  "cap": 71000,
+  "surface": "Artificial turf",
+  "roof": "Retractable",
+  "opened": 2017,
+  "text": "Eight triangular roof panels open like a camera lens above a ring-shaped video board. The Falcons made headlines by pricing hot dogs and refillable soda at a few dollars, and food sales went up. It hosted Super Bowl LIII and is scheduled to stage Super Bowl LXII in February 2028."
+ },
+ {
+  "id": "metlife-stadium",
+  "name": "MetLife Stadium",
+  "teams": [
+   "NYG",
+   "NYJ"
+  ],
+  "city": "East Rutherford, NJ",
+  "cap": 82500,
+  "surface": "Artificial turf",
+  "roof": "Open air",
+  "opened": 2010,
+  "text": "The NFL's largest listed capacity belongs to a New Jersey stadium shared by two New York teams. Lighting and panels switch between blue and green depending on who is home. In 2014 it staged the first outdoor Super Bowl in a cold-weather city. The 2026 FIFA World Cup final was also assigned to the site."
+ },
+ {
+  "id": "nissan-stadium",
+  "name": "Nissan Stadium",
+  "teams": [
+   "TEN"
+  ],
+  "city": "Nashville, TN",
+  "cap": 69143,
+  "surface": "Artificial turf",
+  "roof": "Open air",
+  "opened": 1999,
+  "text": "Nashville's riverfront stadium is in its farewell season. A new enclosed venue, also called Nissan Stadium, is rising next door and is planned for 2027. The old one opened with a 13-game home winning streak and the \"Music City Miracle\", the lateral kickoff return that beat Buffalo in the January 2000 playoffs."
+ },
+ {
+  "id": "northwest-stadium",
+  "name": "Northwest Stadium",
+  "teams": [
+   "WAS"
+  ],
+  "city": "Landover, MD",
+  "cap": 64000,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 1997,
+  "text": "Built in the Maryland suburbs to replace RFK Stadium, the Commanders' home once held more than 90,000 before sections were removed. The team has agreed a plan to return to the RFK site in the District with a new stadium around the end of the decade. Until then, Landover remains a drive-and-tailgate kind of day."
+ },
+ {
+  "id": "paycor-stadium",
+  "name": "Paycor Stadium",
+  "teams": [
+   "CIN"
+  ],
+  "city": "Cincinnati, OH",
+  "cap": 65515,
+  "surface": "Artificial turf",
+  "roof": "Open air",
+  "opened": 2000,
+  "text": "Fans call the Ohio River stadium \"The Jungle\", and the open corners give clear views of the water and the Roebling Suspension Bridge. It was the first NFL stadium to win an American Institute of Architects design award. Listen for the \"Who Dey\" chant, which starts in the parking lots hours before kickoff."
+ },
+ {
+  "id": "raymond-james-stadium",
+  "name": "Raymond James Stadium",
+  "teams": [
+   "TB"
+  ],
+  "city": "Tampa, FL",
+  "cap": 65890,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 1998,
+  "text": "A 103-foot pirate ship sits in the north end zone and fires its cannons whenever the Buccaneers score. In February 2021 they became the first team to win a Super Bowl in their own stadium. Tampa's afternoon storms are common in September, and lightning delays are part of the experience."
+ },
+ {
+  "id": "reliant-stadium",
+  "name": "Reliant Stadium",
+  "teams": [
+   "HOU"
+  ],
+  "city": "Houston, TX",
+  "cap": 72220,
+  "surface": "Artificial turf",
+  "roof": "Retractable",
+  "opened": 2002,
+  "text": "This was the first NFL stadium with a retractable roof, and it usually stays closed against Houston's heat. After a decade as NRG Stadium it went back to its original Reliant name in 2026. It hosted Super Bowl LI, the 28–3 comeback, and becomes a rodeo arena every spring for the Houston Livestock Show."
+ },
+ {
+  "id": "sofi-stadium",
+  "name": "SoFi Stadium",
+  "teams": [
+   "LA",
+   "LAC"
+  ],
+  "city": "Inglewood, CA",
+  "cap": 70000,
+  "surface": "Artificial turf",
+  "roof": "Fixed translucent roof",
+  "opened": 2020,
+  "text": "SoFi was dug about 100 feet into the ground because it lies under a flight path to LAX. A see-through roof covers the field while the sides stay open to the breeze, and a double-sided oval video board hangs over it all. The Rams won Super Bowl LVI here, and Super Bowl LXI is set for February 14, 2027."
+ },
+ {
+  "id": "soldier-field",
+  "name": "Soldier Field",
+  "teams": [
+   "CHI"
+  ],
+  "city": "Chicago, IL",
+  "cap": 62500,
+  "surface": "Grass",
+  "roof": "Open air",
+  "opened": 1924,
+  "text": "The oldest stadium in the league is a war memorial with Greek-style columns beside Lake Michigan. A modern seating bowl was dropped inside the historic shell in 2002–03, which cost it National Historic Landmark status. The Bears moved in during 1971 after half a century at Wrigley Field, and they have been working on plans for a new home."
+ },
+ {
+  "id": "state-farm-stadium",
+  "name": "State Farm Stadium",
+  "teams": [
+   "ARI"
+  ],
+  "city": "Glendale, AZ",
+  "cap": 63400,
+  "surface": "Grass",
+  "roof": "Retractable",
+  "opened": 2006,
+  "text": "Arizona's stadium was the first in North America with a field that rolls outside. The grass spends the week in the desert sun on a 19-million-pound tray, then slides in for games under a closed roof. Its shell resembles a barrel cactus, and three Super Bowls have been played here, including the Giants' upset of undefeated New England."
+ },
+ {
+  "id": "us-bank-stadium",
+  "name": "U.S. Bank Stadium",
+  "teams": [
+   "MIN"
+  ],
+  "city": "Minneapolis, MN",
+  "cap": 66655,
+  "surface": "Artificial turf",
+  "roof": "Fixed translucent roof",
+  "opened": 2016,
+  "text": "The Vikings' home is shaped like a ship's prow and has a roof made of clear plastic panels, so it feels outdoors while staying warm in January. Five glass doors pivot open on good days. Before kickoff a guest sounds the Gjallarhorn, and the crowd answers with the slow, building Skol clap."
+ }
+]

@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro'; import Game from '../components/Game.astro'; import Team from '../components/Team.astro'; import Logo from '../components/Logo.astro';
+import { season, meta, byElo, teams, record, pctOdds, currentWeek, champion, titles, weekName, updatedText, longDate, DIVS } from '../lib/data.mjs';
+const games = season.games.filter((g) => g.week === currentWeek);
+const contenders = [...byElo].sort((a, b) => b.odds.sb - a.odds.sb).slice(0, 8);
+const guides = [['/guide/how-football-works/', 'How football works', 'Downs, scoring and the clock, explained for someone watching a first game.'], ['/guide/nfl-playoffs-explained/', 'How the playoffs work', 'Seeds, byes, wild cards and what breaks a tie.'], ['/guide/nfl-history/', 'A short history of the NFL', 'From a car showroom in Ohio to the biggest TV audience in America.'], ['/guide/greatest-nfl-players/', 'The greatest players', 'Fifteen careers that changed how the game is played.'], ['/guide/nfl-overtime-rules/', 'Overtime rules', 'What happens after 60 minutes, in the season and in the playoffs.'], ['/guide/nfl-positions/', 'Every position explained', 'Who does what among the 22 players on the field.']];
+const stripes = Array.from({ length: 13 }, (_, i) => i);
+---
+<Base bare title="US NFL Guide: Teams, Standings, Simulator & Football Explained" description="Independent NFL guide with all 32 teams, live-season standings, playoff odds, a game simulator, team comparisons, every champion and football explained simply.">
+  <div class="hero"><div class="wrap hg">
+    <div><h1>The NFL, from first down to <span class="u">last champion<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C80 2 210 2 297 7" fill="none" stroke="#cf1f3b" stroke-width="5" stroke-linecap="round" /></svg></span></h1>
+      <p class="lede">Follow all 32 teams, compare any two, simulate the next game or learn the rules from zero. An independent guide by fans, updated as games finish.</p>
+      <p class="cta"><a class="btn red" href="/simulator/">Simulate a game</a><a class="btn ghost" href="/compare/">Compare two teams</a></p></div>
+    <svg class="flag" viewBox="0 0 600 390" role="img" aria-label="An American flag drawn as a football field, with stripes as yard lines">
+      {stripes.map((i) => <rect y={i * 30} width="600" height="30" fill={i % 2 ? '#fff' : '#cf1f3b'} />)}
+      <rect width="246" height="210" fill="#12284c" />
+      <g fill="#fff">{Array.from({ length: 32 }, (_, i) => { const r = Math.floor(i / 8), c = i % 8; const x = 22 + c * 28.8, y = 32 + r * 49; return <path transform={`translate(${x} ${y}) scale(.36)`} d="m0-24 5.600 16.500 17.200.2-13.800 10.400L14 19.800 0 10l-14 9.800 5-16.700L-22.800-7.300l17.200-.2z" />; })}</g>
+      <g fill="#12284c" font-family="Montserrat Variable,Montserrat,Arial" font-weight="800" font-size="24">{[[1, 10], [3, 20], [5, 30]].map(([r, n]) => <><text x="272" y={r * 30 + 24}>{n}</text><text x="560" y={r * 30 + 24} text-anchor="end">{n}</text></>)}{[[7, 40], [9, 50], [11, 40]].map(([r, n]) => <><text x="30" y={r * 30 + 24}>{n}</text><text x="560" y={r * 30 + 24} text-anchor="end">{n}</text></>)}</g>
+      <g stroke="#12284c" stroke-width="2.500">{[7, 9, 11].map((r) => Array.from({ length: 16 }, (_, i) => <path d={`M${96 + i * 26} ${r * 30 + 9}v12`} />))}{[1, 3, 5].map((r) => Array.from({ length: 7 }, (_, i) => <path d={`M${334 + i * 28} ${r * 30 + 9}v12`} />))}</g>
+      <g transform="translate(436 292) rotate(-24)"><ellipse rx="86" ry="50" fill="#6d3416" /><path d="M-62-34C-52-12-52 12-62 34M62-34C52-12 52 12 62 34" stroke="#fff" stroke-width="7" fill="none" /><path d="M-32 0h64M-21-9v18M-7-9v18M7-9v18M21-9v18" stroke="#fff" stroke-width="5" stroke-linecap="round" /></g>
+    </svg>
+  </div></div>
+  <section><div class="wrap"><div class="sec-h"><h2>{weekName(games[0])} games</h2><a href="/schedule/">Full schedule and scores</a><p class="stamp">Data updated <time datetime={meta.updated}>{updatedText}</time></p></div>
+    <div class="games">{games.map((g) => <Game g={g} />)}</div></div></section>
+  <section class="band"><div class="wrap split"><div><div class="sec-h"><h2>Who can win it all</h2><a href="/playoff-picture/">Playoff picture</a><p>We play out the rest of the season 4,000 times after every data update.</p></div>
+      <div class="tw"><table><thead><tr><th class="l" scope="col">Team</th><th scope="col">Record</th><th scope="col">Playoffs</th><th scope="col">Super Bowl</th></tr></thead><tbody>{contenders.map((t) => <tr><th scope="row"><Team id={t.id} /></th><td>{record(t)}</td><td>{pctOdds(t.odds.po)}</td><td><b>{pctOdds(t.odds.sb)}</b></td></tr>)}</tbody></table></div></div>
+    <div><div class="sec-h"><h2>Most championships</h2><a href="/champions/">All champions</a><p>{champion.wn} hold the title after beating the {champion.ln} {champion.ws}–{champion.ls} on {longDate(champion.date)}.</p></div>
+      <div class="tw"><table><thead><tr><th class="l" scope="col">Team</th><th scope="col">All titles</th><th scope="col">Super Bowls</th></tr></thead><tbody>{titles.slice(0, 8).map((x) => <tr><th scope="row"><Team id={x.t.id} /></th><td><b>{x.total}</b></td><td>{x.sb}</td></tr>)}</tbody></table></div></div></div></section>
+  <section><div class="wrap"><div class="sec-h"><h2>Pick your team</h2><a href="/tools/which-nfl-team-should-i-support/">No team yet? Take the quiz</a></div>
+    <div class="wall">{['AFC', 'NFC'].map((c) => DIVS.map((d) => <div><h3>{c} {d}</h3><ul>{season.standings[c].div[d].map((id) => <li><a href={teams[id].url}><Logo id={id} size={56} /><span>{teams[id].name}</span></a></li>)}</ul></div>))}</div></div></section>
+  <section class="band"><div class="wrap"><div class="sec-h"><h2>New to football? Start here</h2><a href="/guide/">All guides</a></div><ul class="links cols">{guides.map(([u, h, p]) => <li><a href={u}><b>{h}</b><span>{p}</span></a></li>)}</ul></div></section>
+  <section><div class="wrap split"><div><h2>What you can do here</h2><p style="margin-top:.8rem">Put two clubs <a href="/compare/">side by side</a> on scoring, yards, turnovers and head-to-head history. Run a matchup ten thousand times in the <a href="/simulator/">simulator</a>. Check <a href="/power-rankings/">power rankings</a> built only from results, or see who leads the league in <a href="/stats/">passing, rushing and sacks</a>.</p><p>Hosting a party? Make a <a href="/tools/super-bowl-squares/">Super Bowl squares</a> grid. Killing time? Try the <a href="/tools/nfl-trivia-quiz/">trivia quiz</a>.</p></div>
+    <div><h2>Where the numbers come from</h2><p style="margin-top:.8rem">Scores and statistics come from nflverse, an open football data project. Our own code calculates standings, tiebreakers, ratings and odds, and a scheduled job checks for changes every hour. We publish the model’s track record, including how often it is wrong, on the <a href="/methodology/">methodology page</a>.</p></div></div></section>
+</Base>
+<style>
+.hero{background:linear-gradient(180deg,var(--sky),#fff);padding:clamp(1.6rem,5vw,4rem) 0 clamp(1rem,3vw,2.5rem)}.hg{display:grid;gap:2rem;align-items:center}@media (min-width:900px){.hg{grid-template-columns:1.05fr .95fr;gap:3.5rem}}
+.hero h1{font-size:clamp(2.2rem,1.2rem + 4.2vw,4rem)}.u{color:var(--blue);position:relative;white-space:nowrap}.u svg{position:absolute;left:0;bottom:-.2em;width:100%;height:.2em}.hero .lede{margin-top:1.4rem}.cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.6rem 0 0}
+.flag{width:100%;border-radius:18px;box-shadow:0 30px 60px -34px #0b1b37cc}
+.split{display:grid;gap:2.2rem}@media (min-width:920px){.split{grid-template-columns:1fr 1fr;gap:3rem}}
+.wall{display:grid;gap:1.6rem 2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}.wall ul{list-style:none;margin:.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--navy)}.wall div:nth-child(n+5) ul{border-color:var(--red)}.wall a{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.7rem .1rem;text-decoration:none;color:var(--ink);font-size:.76rem;font-weight:600;border-radius:8px}.wall a:hover{background:var(--sky)}
+</style>

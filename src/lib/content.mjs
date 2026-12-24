@@ -1,0 +1,4 @@
+const g = import.meta.glob('../content/guide/*.md', { eager: true }); const r = import.meta.glob('../content/rivalries/*.md', { eager: true });
+export const guides = Object.values(g).map((m) => ({ ...m.frontmatter, updated: String(m.frontmatter.updated).slice(0, 10), Content: m.Content, headings: m.getHeadings() })).sort((a, b) => a.order - b.order);
+export const rivalries = Object.values(r).map((m) => ({ ...m.frontmatter, Content: m.Content })).sort((a, b) => a.name.localeCompare(b.name));
+export const GROUPS = [['Basics', 'Learn the game', 'Read these in order if football is new to you.'], ['Rules', 'Rules that decide games', 'The ones that cause the most shouting.'], ['League', 'How the league runs', 'Schedules, drafts, money and television.'], ['History', 'History and records', 'Where it came from and who made it famous.']];

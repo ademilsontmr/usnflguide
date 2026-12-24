@@ -1,0 +1,9 @@
+---
+import { teams, record, kickoff, clock, date, homeProb, pctOdds, weekName } from '../lib/data.mjs'; import Logo from './Logo.astro';
+const { g, week = false } = Astro.props; const A = teams[g.away], H = teams[g.home]; const done = g.hs != null; const p = homeProb(g);
+---
+<article class="game">
+  {[[A, g.as, g.hs], [H, g.hs, g.as]].map(([t, s, o]) => <div class={`row${done && s < o ? ' lose' : ''}`}><a class="tm" href={t.url}><Logo id={t.id} />{t.name}</a>{done ? <b>{s}</b> : <span>{record(t)}</span>}</div>)}
+  {!done && <div class="prob" style={`--a:${A.color};--b:${H.color}`} aria-hidden="true"><i style={`width:${(100 * (1 - p)).toFixed(1)}%`}></i></div>}
+  <p class="when">{week && `${weekName(g)}, `}{done ? <>Final{g.ot && ' (OT)'}, {date(g.day, { weekday: 'short', month: 'short', day: 'numeric' })}</> : <><time datetime={kickoff(g)}>{date(g.day, { weekday: 'short', month: 'short', day: 'numeric' })}, {clock(g)}</time><br />{p >= 0.5 ? H.name : A.name} {pctOdds(Math.max(p, 1 - p))} to win</>}{g.neutral && <><br />at {g.stadium}</>}</p>
+</article>

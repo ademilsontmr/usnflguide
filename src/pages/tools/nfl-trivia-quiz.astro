@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+const Q = [
+['Which is the only team to finish a season and playoffs unbeaten and untied?', ['Miami Dolphins', 'New England Patriots', 'Chicago Bears', 'San Francisco 49ers'], 'Miami went 17–0 in the 1972 season. New England reached 18–0 in 2007 and lost the Super Bowl.'],
+['How many points is a safety worth?', ['Two', 'One', 'Three', 'Six'], 'The defense gets two points and then receives the ball too.'],
+['Which player has the most career rushing yards?', ['Emmitt Smith', 'Walter Payton', 'Barry Sanders', 'Frank Gore'], 'Smith finished with 18,355 yards, most of them for Dallas.'],
+['Which team is owned by its fans?', ['Green Bay Packers', 'Pittsburgh Steelers', 'Chicago Bears', 'Buffalo Bills'], 'The Packers have been a public nonprofit since 1923.'],
+['Who was MVP of a Super Bowl his team lost?', ['Chuck Howley', 'Fran Tarkenton', 'Jim Kelly', 'Tom Brady'], 'The Dallas linebacker won it in Super Bowl V.'],
+['How many teams reach the playoffs each season?', ['14', '12', '16', '10'], 'It has been 14, seven from each conference, since the 2020 season.'],
+['Which stadium is the oldest in use?', ['Soldier Field', 'Lambeau Field', 'Arrowhead Stadium', 'Caesars Superdome'], 'Soldier Field opened in 1924. Lambeau has hosted one NFL team without a break for longest.'],
+['Who holds the record for most receiving yards in one season?', ['Calvin Johnson', 'Jerry Rice', 'Cooper Kupp', 'Julio Jones'], 'Megatron had 1,964 yards for Detroit in 2012.'],
+['Which pick was used to draft Tom Brady?', ['199th', '1st', '33rd', '254th'], 'He went in the sixth round of the 2000 draft.'],
+['Where was the first Super Bowl played?', ['Los Angeles', 'Miami', 'New Orleans', 'Houston'], 'At the Memorial Coliseum in January 1967, with many seats empty.'],
+['What is a perfect passer rating?', ['158.3', '100', '150', '200'], 'Each of the four parts is capped at 2.375. The sum gives 158.3.'],
+['Which club lost four straight Super Bowls?', ['Buffalo Bills', 'Minnesota Vikings', 'Denver Broncos', 'Cincinnati Bengals'], 'Buffalo lost after the 1990, 1991, 1992 and 1993 seasons.'],
+['What is the last player drafted called?', ['Mr. Irrelevant', 'The Anchor', 'The Closer', 'Mr. Last'], 'Brock Purdy went from that spot to a Super Bowl start.'],
+['Which trophy goes to the Super Bowl winner?', ['Vince Lombardi Trophy', 'George Halas Trophy', 'Lamar Hunt Trophy', 'Heisman Trophy'], 'Halas and Hunt are on the NFC and AFC trophies.'],
+['Which defender was the last to be league MVP?', ['Lawrence Taylor', 'J.J. Watt', 'Reggie White', 'Aaron Donald'], 'Taylor won in 1986. Only Alan Page had done it before him.'],
+['Which team moved from Cleveland to become the Baltimore Ravens in 1996?', ['The Browns organization', 'The Rams', 'The Colts', 'The Oilers'], 'Cleveland kept the Browns’ name, colors and records.'],
+['How far must the offense go to earn a first down?', ['10 yards', '5 yards', '15 yards', '20 yards'], 'It gets four attempts to do it.'],
+['Who coached the most wins in NFL history?', ['Don Shula', 'Bill Belichick', 'George Halas', 'Andy Reid'], 'Shula won 347 games, playoffs included.'],
+['Which team has played the most Super Bowls?', ['New England Patriots', 'Dallas Cowboys', 'Pittsburgh Steelers', 'San Francisco 49ers'], 'Twelve through the 2025 season, with six wins.'],
+['Which city hosts the Pro Football Hall of Fame?', ['Canton, Ohio', 'Green Bay, Wisconsin', 'New York', 'Chicago'], 'The league was founded there in 1920.'],
+['How many yards long is the field between the goal lines?', ['100', '110', '120', '90'], 'Each end zone adds ten more.'],
+['Whose 1967 title game was called the Ice Bowl?', ['Packers and Cowboys', 'Bears and Giants', 'Browns and Colts', 'Vikings and Rams'], 'Green Bay won in the last seconds at 13 below zero.'],
+['Which running back gained the most yards in one season?', ['Eric Dickerson', 'Adrian Peterson', 'O.J. Simpson', 'Derrick Henry'], 'Dickerson ran for 2,105 yards for the Rams in 1984.'],
+['Which conference do the Seattle Seahawks play in now?', ['NFC', 'AFC', 'They alternate', 'Neither'], 'They switched from the AFC in 2002.'],
+['Which Super Bowl was the first to go to overtime?', ['LI', 'XXV', '50', 'XLII'], 'New England beat Atlanta 34–28 after trailing 28–3.']];
+const schema = [{ '@type': 'Quiz', name: 'NFL trivia quiz', about: { '@type': 'Thing', name: 'National Football League' }, educationalLevel: 'beginner to intermediate', url: 'https://usnflguide.com/tools/nfl-trivia-quiz/', isAccessibleForFree: true }];
+---
+<Base title="NFL Trivia Quiz: 25 Football Questions and Answers" description="Free NFL trivia quiz with instant answers. Ten random questions on Super Bowls, records, rules and teams, plus the full list of 25 questions and answers." h1="NFL trivia quiz" lede="Ten questions at random from our set of 25. Every answer comes with the story behind it." crumbs={[['Tools', '/tools/'], ['NFL trivia quiz', '/tools/nfl-trivia-quiz/']]} og="tools" schema={schema} modified="2026-12-24">
+  <section><div class="wrap"><div class="panel" id="z"><p>Ready when you are. Your best score is saved on this device.</p><button class="btn red" id="go" type="button">Start the quiz</button></div></div></section>
+  <section class="band"><div class="wrap prose faq"><h2>All 25 questions with answers</h2><p>Hosting a quiz night? Take what you like. Open a question to see the answer.</p>{Q.map(([q, o, e]) => <details><summary>{q}</summary><p><strong>{o[0]}.</strong> {e}</p></details>)}</div></section>
+  <script type="application/json" id="d" is:inline set:html={JSON.stringify(Q)} />
+</Base>
+<script>
+const Q = JSON.parse(document.getElementById('d')!.textContent!) as [string, string[], string][]; const z = document.getElementById('z')!; const sh = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]); let set: typeof Q, i = 0, s = 0;
+const best = () => { try { return +(localStorage.getItem('trivia') ?? 0); } catch { return 0; } };
+const start = () => { set = sh(Q).slice(0, 10); i = 0; s = 0; ask(); };
+const ask = () => { const [q, o, e] = set[i]; z.innerHTML = `<p class="n">Question ${i + 1} of 10, score ${s}</p><h2 tabindex="-1">${q}</h2><div class="an">${sh(o).map((x) => `<button type="button" class="btn ghost">${x}</button>`).join('')}</div><div id="ex" aria-live="polite"></div>`; if (i) (z.querySelector('h2') as HTMLElement).focus(); const bs = [...z.querySelectorAll<HTMLButtonElement>('.an button')];
+  bs.forEach((b) => (b.onclick = () => { const ok = b.textContent === o[0]; if (ok) s++; bs.forEach((x) => { x.disabled = true; if (x.textContent === o[0]) x.classList.add('ok'); }); if (!ok) b.classList.add('no'); document.getElementById('ex')!.innerHTML = `<p><strong>${ok ? 'Correct.' : `It was ${o[0]}.`}</strong> ${e}</p><button class="btn" id="nx" type="button">${i < 9 ? 'Next question' : 'See your score'}</button>`; const n = document.getElementById('nx')!; n.onclick = () => { i++; i < 10 ? ask() : end(); }; n.focus(); })); };
+const end = () => { const b = Math.max(best(), s); try { localStorage.setItem('trivia', String(b)); } catch {} z.innerHTML = `<h2 tabindex="-1">You got ${s} out of 10</h2><p>${s === 10 ? 'Perfect. Canton should call.' : s >= 7 ? 'Strong. You know your football.' : s >= 4 ? 'A solid drive. A bit of film study and you are in the end zone.' : 'Three and out. Our <a href="/guide/">football guide</a> will help.'} Your best is ${b}.</p><button class="btn red" type="button" id="go">Play again</button>`; document.getElementById('go')!.onclick = start; (z.querySelector('h2') as HTMLElement).focus(); };
+document.getElementById('go')!.onclick = start;
+</script>
+<style is:global>.an{display:grid;gap:.6rem;margin:1.1rem 0}@media (min-width:640px){.an{grid-template-columns:1fr 1fr}}.an .btn:disabled{cursor:default;opacity:.75}.an .btn.ok{background:#14713d;border-color:#14713d;color:#fff;opacity:1}.an .btn.no{background:#fbe9ec;border-color:var(--red);color:#8f1025;opacity:1}#z .n{color:var(--mute);font-size:.95rem;margin-bottom:.4rem}#z{min-height:230px}#z h2:focus{outline:0}</style>

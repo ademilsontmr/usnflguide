@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
+import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { superBowls, meta, updatedText } from '../lib/data.mjs';
+const { title, description, h1, lede, crumbs = [], schema = [], og = 'default', type = 'website', stamp = false, noindex = false, modified, bare = false } = Astro.props;
+const SITE = 'https://usnflguide.com';
+const path = Astro.url.pathname; const url = SITE + path; const img = `${SITE}/og/${og}.jpg`;
+const trail = [['Home', '/'], ...crumbs];
+const graph = [
+  { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'US NFL Guide', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 }, description: 'Independent, fan-made guide to American professional football.' },
+  { '@type': 'WebSite', '@id': `${SITE}/#site`, name: 'US NFL Guide', alternateName: 'usnflguide.com', url: `${SITE}/`, inLanguage: 'en-US', publisher: { '@id': `${SITE}/#org` } },
+  { '@type': type === 'collection' ? 'CollectionPage' : 'WebPage', '@id': `${url}#page`, url, name: title, description, isPartOf: { '@id': `${SITE}/#site` }, inLanguage: 'en-US', primaryImageOfPage: { '@type': 'ImageObject', url: img, width: 1200, height: 630 }, dateModified: modified ?? meta.updated, ...(crumbs.length ? { breadcrumb: { '@id': `${url}#crumbs` } } : {}) },
+  ...(crumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${url}#crumbs`, itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + (p ?? path) })) }] : []),
+  ...schema,
+];
+const nav = [['Teams', '/teams/'], ['Schedule', '/schedule/'], ['Standings', '/standings/'], ['Playoffs', '/playoff-picture/'], ['Compare', '/compare/'], ['Simulator', '/simulator/'], ['Champions', '/champions/'], ['Guide', '/guide/'], ['Tools', '/tools/']];
+const more = [['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/']];
+const foot = [
+  ['Season', [['Schedule and scores', '/schedule/'], ['Standings', '/standings/'], ['Playoff picture', '/playoff-picture/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/']]],
+  ['Explore', [['All 32 teams', '/teams/'], ['Champions', '/champions/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/'], ['Football guide', '/guide/']]],
+  ['Tools', [['Team comparison', '/compare/'], ['Game simulator', '/simulator/'], ['Pick a team quiz', '/tools/which-nfl-team-should-i-support/'], ['Super Bowl squares', '/tools/super-bowl-squares/'], ['All tools', '/tools/']]],
+  ['About', [['About', '/about/'], ['Methodology & sources', '/methodology/'], ['How we compare', '/how-we-compare/'], ['Contact', '/contact/'], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Disclaimer', '/disclaimer/'], ['Advertising disclosure', '/advertising-disclosure/']]],
+];
+const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefined);
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{title}</title><meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1'} />
+<link rel="preload" href={montserrat} as="font" type="font/woff2" crossorigin /><link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" /><meta name="theme-color" content="#12284c" />
+<meta property="og:site_name" content="US NFL Guide" /><meta property="og:locale" content="en_US" /><meta property="og:type" content={type === 'article' ? 'article' : 'website'} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={url} /><meta property="og:image" content={img} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={h1 ?? title} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')} />
+<slot name="head" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="US NFL Guide home"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#12284c" d="m24 2 5.6 14.7 15.7.8-12.2 9.9 4.1 15.2L24 34l-13.2 8.6 4.1-15.2L2.700 17.500l15.700-.8z"/><ellipse cx="24" cy="25" rx="10.500" ry="6.300" fill="#cf1f3b" transform="rotate(-32 24 25)"/><path d="m19.500 27.800 9-5.600M21.600 24.700l1.700 2.700M24.200 23.100l1.700 2.700" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg><span>US NFL <b>Guide</b></span></a>
+  <nav class="nav" aria-label="Main"><ul>{nav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav>
+  <details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{[...nav, ...more].map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details>
+</div></header>
+<main id="main">
+  {!bare && <div class="head"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>
+    <slot name="head-body"><h1>{h1}</h1>{lede && <p class="lede">{lede}</p>}</slot>
+    {stamp && <p class="stamp">Data updated <time datetime={meta.updated}>{updatedText}</time></p>}
+  </div></div>}
+  <slot />
+</main>
+<footer class="foot"><div class="stripe" aria-hidden="true"></div><div class="wrap">
+  <div class="cols">{foot.map(([h, l]) => <nav aria-label={h}><h2>{h}</h2><ul>{l.map(([n, u]) => <li><a href={u}>{n}</a></li>)}</ul></nav>)}</div>
+  <div class="legal"><p><strong>We are an independent website made by NFL fans.</strong> US NFL Guide is not affiliated with, endorsed by or sponsored by the National Football League or any of its teams. NFL, Super Bowl, team names and logos are trademarks of their owners and appear here only to identify the teams we write about.</p>
+  <p>Game data from <a href="https://github.com/nflverse/nflverse-data" rel="noopener">nflverse</a> (CC BY 4.0), processed by us. © {new Date(meta.updated).getFullYear()} US NFL Guide.</p></div>
+</div></footer>
+</body></html>

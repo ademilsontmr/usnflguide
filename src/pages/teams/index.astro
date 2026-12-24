@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro';
+import { teamList, teams, record, season, DIVS } from '../../lib/data.mjs';
+const S = 'https://usnflguide.com';
+const schema = [{ '@type': 'ItemList', name: 'NFL teams', numberOfItems: 32, itemListElement: teamList.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.full, url: S + t.url })) }];
+---
+<Base title="NFL Teams List: All 32 Teams by Conference and Division" description="All 32 NFL teams by conference and division, with current records, home cities and founding years. Open any team for history, stats, schedule and odds." h1="All 32 NFL teams, by division" lede="The league splits into two conferences of 16 teams. Each conference has four divisions of four, and rivals inside a division meet twice a year." crumbs={[['Teams', '/teams/']]} schema={schema} type="collection" stamp>
+  {['AFC', 'NFC'].map((c, ci) => <section class={ci ? 'band' : ''}><div class="wrap"><div class="sec-h"><h2>{c === 'AFC' ? 'American Football Conference (AFC)' : 'National Football Conference (NFC)'}</h2><p>{c === 'AFC' ? 'Ten of these clubs descend from the old American Football League, which merged with the NFL in 1970. Three NFL teams crossed over and three newer clubs joined later.' : 'Home to most of the league’s pre-war franchises, including the two surviving charter members, the Bears and the Cardinals.'}</p></div>
+    <div class="divs">{DIVS.map((d) => <div><h3>{c} {d}</h3><div class="stack">{season.standings[c].div[d].map((id) => { const t = teams[id]; return <a class="tcard" style={`--c:${t.color}`} href={t.url}><Logo id={id} size={44} /><span><b>{t.full}</b><small>{record(t)}, founded {t.founded}</small></span></a>; })}</div></div>)}</div>
+  </div></section>)}
+  <section><div class="wrap prose"><h2>Quick answers about NFL teams</h2>
+    <h3>How many NFL teams are there?</h3><p>There are 32. The number has not changed since Houston joined in 2002, when the league also moved to its current layout of eight four-team divisions.</p>
+    <h3>Which states have more than one team?</h3><p>California has three (49ers, Chargers, Rams) and so does Florida (Buccaneers, Dolphins, Jaguars). Texas, Ohio, Pennsylvania and Maryland have two each, counting the Commanders, whose stadium is in Landover. The Giants and Jets carry New York’s name but play in New Jersey, so Buffalo is the only team with a home field in New York State.</p>
+    <h3>Which team is oldest?</h3><p>The <a href="/teams/arizona-cardinals/">Arizona Cardinals</a>, who began as a Chicago neighborhood club in 1898. The <a href="/teams/green-bay-packers/">Green Bay Packers</a>, founded in 1919, have stayed in one place the longest.</p>
+    <p>Not sure who to follow? Our <a href="/tools/which-nfl-team-should-i-support/">team finder quiz</a> takes about a minute.</p></div></section>
+</Base>
+<style>.divs{display:grid;gap:1.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}.stack{display:grid;gap:.5rem;margin-top:.7rem}</style>

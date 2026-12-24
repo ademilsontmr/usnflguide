@@ -1,0 +1,6 @@
+---
+import { teamList } from '../lib/data.mjs'; const { a, b, la = 'First team', lb = 'Second team' } = Astro.props;
+---
+<div class="pick"><div><label for="a">{la}</label><select id="a">{teamList.map((t) => <option value={t.id} selected={t.id === a}>{t.full}</option>)}</select></div>
+<button class="btn ghost" type="button" id="swap">Swap</button>
+<div><label for="b">{lb}</label><select id="b">{teamList.map((t) => <option value={t.id} selected={t.id === b}>{t.full}</option>)}</select></div></div>

@@ -1,0 +1,5 @@
+---
+const { id, size = 28, eager = false, alt = '' } = Astro.props;
+const big = size > 60;
+---
+<img src={big ? `/logos/${id}.webp` : `/logos/sm/${id}.webp`} width={size} height={size} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />

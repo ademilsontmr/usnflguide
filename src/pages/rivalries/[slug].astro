@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import { rivalries } from '../../lib/content.mjs'; import { teams, h2h, key, season, titlesOf, record } from '../../lib/data.mjs'; import { h2hBlock } from '../../lib/view.mjs'; import Game from '../../components/Game.astro';
+export function getStaticPaths() { return rivalries.map((r) => ({ params: { slug: r.slug } })); }
+const r = rivalries.find((x) => x.slug === Astro.params.slug); const { Content } = r; const A = teams[r.a], B = teams[r.b]; const url = `https://usnflguide.com/rivalries/${r.slug}/`;
+const gs = season.games.filter((g) => [g.home, g.away].includes(r.a) && [g.home, g.away].includes(r.b));
+const schema = [{ '@type': 'Article', headline: `${r.name}: rivalry history`, description: r.blurb, mainEntityOfPage: { '@id': `${url}#page` }, image: 'https://usnflguide.com/og/default.jpg', datePublished: '2026-12-24', dateModified: season.meta.updated, author: { '@id': 'https://usnflguide.com/#org' }, publisher: { '@id': 'https://usnflguide.com/#org' }, about: [A, B].map((t) => ({ '@type': 'SportsTeam', name: t.full, url: `https://usnflguide.com${t.url}` })) }];
+---
+<Base title={`${r.name}: Rivalry History, Record & Best Games`} description={`${A.full} vs ${B.full}: how the rivalry began, the games that defined it, the head-to-head record since 1999 and the latest results.`} h1={r.name} lede={r.blurb} crumbs={[['Rivalries', '/rivalries/'], [r.name, `/rivalries/${r.slug}/`]]} type="article" schema={schema} stamp>
+  <section><div class="wrap two"><article class="prose"><Content /><h2>Head to head since 1999</h2><Fragment set:html={h2hBlock({ id: A.id, name: A.name }, { id: B.id, name: B.name }, h2h[key(r.a, r.b)])} /></article>
+  <aside><h2 class="sm">The two sides</h2>{[A, B].map((t) => <a class="tcard" style={`--c:${t.color}`} href={t.url}><Logo id={t.id} size={44} /><span><b>{t.full}</b><small>{record(t)} this season, {titlesOf(t.id).total} NFL {titlesOf(t.id).total === 1 ? 'title' : 'titles'}</small></span></a>)}
+    {gs.length > 0 && <><h2 class="sm">This season</h2>{gs.map((g) => <Game g={g} week />)}</>}
+    <p class="sm"><a class="btn" href={`/simulator/?a=${r.a}&b=${r.b}`}>Simulate the next one</a></p></aside></div></section>
+</Base>
+<style>.sm{font-size:1.1rem;margin:1.4rem 0 .6rem}aside .sm:first-child{margin-top:0}.tcard,aside :global(.game){margin-bottom:.6rem}</style>

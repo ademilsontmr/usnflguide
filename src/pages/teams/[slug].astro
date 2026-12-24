@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Team from '../../components/Team.astro'; import Game from '../../components/Game.astro';
+import { teamList, teams, season, players, h2h, key, record, rec3, ord, pctOdds, fmt, date, longDate, clock, kickoff, weekName, gamesOf, METRICS, ranks, show, stadiumOf, titlesOf, superBowls, meta } from '../../lib/data.mjs';
+export function getStaticPaths() { return teamList.map((t) => ({ params: { slug: t.slug }, props: { id: t.id } })); }
+const { id } = Astro.props; const t = teams[id];
+const docs = import.meta.glob('../../content/teams/*.md', { eager: true }); const doc = docs[`../../content/teams/${id}.md`]; const Story = doc.Content;
+const st = stadiumOf(t); const ti = titlesOf(id); const games = gamesOf(id); const done = games.filter((g) => g.hs != null); const next = games.filter((g) => g.hs == null);
+const last = done.at(-1); const coach = last.home === id ? last.hc : last.ac;
+const mates = season.standings[t.conf].div[t.div]; const place = mates.indexOf(id) + 1;
+const seed = season.standings[t.conf].seeds.indexOf(id) + 1;
+const qbs = {}; for (const g of done.filter((g) => g.type === 'REG')) { const q = g.home === id ? g.hq : g.aq; const m = g.home === id ? g.hs - g.as : g.as - g.hs; (qbs[q] ??= [0, 0, 0])[m > 0 ? 0 : m < 0 ? 1 : 2]++; }
+const L = players.byTeam[id]; const s = season.since[id];
+const lead = [L.pass && ['Passing', L.pass, `${fmt(L.pass.py)} yards, ${L.pass.ptd} TD, ${L.pass.int} INT, ${L.pass.rate} rating`], L.rush && ['Rushing', L.rush, `${fmt(L.rush.ry)} yards, ${L.rush.rtd} TD, ${(L.rush.ry / L.rush.ru).toFixed(1)} per carry`], L.rec && ['Receiving', L.rec, `${L.rec.rec} catches, ${fmt(L.rec.rcy)} yards, ${L.rec.rctd} TD`], L.sack && ['Sacks', L.sack, `${L.sack.sk} sacks in ${L.sack.gp} games`], L.int && ['Interceptions', L.int, `${L.int.di} interceptions, ${L.int.pd} passes defended`]].filter(Boolean);
+const best = METRICS.map((m) => [m, ranks[m.k][id]]).sort((a, b) => a[1] - b[1]);
+const sea = Object.entries(s.seasons).map(([y, r]) => [+y, ...r]).filter((r) => r[1] + r[2] + r[3] >= 16).sort((a, b) => (b[1] + b[3] / 2) / (b[1] + b[2] + b[3]) - (a[1] + a[3] / 2) / (a[1] + a[2] + a[3]));
+const sbs = superBowls.filter((x) => x.w === id || x.l === id);
+const sum = `${t.full} are ${record(t)} and ${ord(place)} in the ${t.division}. See ${meta.season} schedule, stats, playoff odds, championships, history and stadium facts.`;
+const S = 'https://usnflguide.com';
+const schema = [{ '@type': 'SportsTeam', '@id': `${S}${t.url}#team`, name: t.full, sport: 'American football', url: S + t.url, logo: `${S}/logos/${id}.webp`, foundingDate: String(t.founded), memberOf: { '@type': 'SportsOrganization', name: 'National Football League', alternateName: 'NFL' }, location: { '@type': 'StadiumOrArena', name: st.name, address: st.city, maximumAttendeeCapacity: st.cap }, coach: { '@type': 'Person', name: coach } },
+  ...next.slice(0, 5).filter((g) => g.time).map((g) => ({ '@type': 'SportsEvent', name: `${teams[g.away].full} at ${teams[g.home].full}`, startDate: kickoff(g), eventStatus: 'https://schema.org/EventScheduled', sport: 'American football', location: { '@type': 'StadiumOrArena', name: g.stadium, address: g.neutral ? g.stadium : stadiumOf(teams[g.home]).city }, homeTeam: { '@type': 'SportsTeam', name: teams[g.home].full }, awayTeam: { '@type': 'SportsTeam', name: teams[g.away].full }, url: S + t.url }))];
+const hist = t.elo.hist; const lo = Math.min(...hist) - 15, hi = Math.max(...hist) + 15; const pts = hist.map((v, i) => `${(10 + (i * 580) / Math.max(1, hist.length - 1)).toFixed(1)},${(130 - ((v - lo) * 115) / (hi - lo)).toFixed(1)}`);
+const move = hist.at(-1) - hist[0];
+---
+<Base title={`${t.full}: ${meta.season} Record, Schedule, Stats & History`} description={sum.length > 158 ? sum.replace(' and stadium facts', '') : sum} h1={t.full} crumbs={[['Teams', '/teams/'], [t.full, t.url]]} schema={schema} og={t.slug} stamp>
+  <Fragment slot="head-body"><div class="th" style={`--c:${t.color};--c2:${t.alt}`}><Logo id={id} size={150} eager alt={`${t.full} logo`} /><div><h1>{t.full}</h1><p class="lede">{doc.frontmatter.tagline}</p></div></div></Fragment>
+  <div class="bar" style={`background:linear-gradient(90deg,${t.color} 70%,${t.alt} 70%)`} aria-hidden="true"></div>
+  <section><div class="wrap"><h2 class="vh">Team facts</h2><dl class="facts">
+    <div><dt>{meta.season} record</dt><dd>{record(t)}</dd></div><div><dt>{t.division}</dt><dd>{ord(place)} of 4</dd></div><div><dt>Playoff odds</dt><dd>{pctOdds(t.odds.po)}</dd></div><div><dt>Power ranking</dt><dd>{ord(t.elo.rank)} of 32</dd></div><div><dt>Head coach</dt><dd>{coach}</dd></div><div><dt>NFL titles</dt><dd>{ti.total}</dd></div><div><dt>Founded</dt><dd>{t.founded}</dd></div><div><dt>Stadium</dt><dd><a href={`/stadiums/#${st.id}`}>{st.name}</a></dd></div>
+  </dl></div></section>
+  <section><div class="wrap two"><div>
+    <h2>The {meta.season} season so far</h2>
+    <p>{t.name === '49ers' ? 'San Francisco' : t.city} {t.w > t.l ? 'has won' : 'has gone'} {t.w > t.l ? `${t.w} of ${t.w + t.l + t.d} games` : record(t)}, scoring {fmt(t.pf / t.stats.g, 1)} points a game and allowing {fmt(t.pa / t.stats.g, 1)}. The record is {rec3(t.hw, t.hl, t.hd)} at home, {rec3(t.aw, t.al, t.ad)} away and {rec3(t.dw, t.dl, t.dd)} inside the division. {seed <= 7 ? `If the season ended today the ${t.name} would be the No. ${seed} seed in the ${t.conf}.` : `The ${t.name} currently sit ${ord(seed)} in the ${t.conf}; seven teams qualify.`} Their best team ranking is {best[0][0].label.toLowerCase()} ({ord(best[0][1])}), and the weakest is {best.at(-1)[0].label.toLowerCase()} ({ord(best.at(-1)[1])}).</p>
+    <div class="tw"><table><caption>{t.name} team stats and league rank</caption><thead><tr><th class="l" scope="col">Stat</th><th scope="col">Value</th><th scope="col">Rank</th></tr></thead><tbody>{METRICS.map((m) => <tr><th scope="row">{m.label}</th><td>{show(m, m.f(t))}</td><td>{ord(ranks[m.k][id])}</td></tr>)}</tbody></table></div>
+    <h2 class="sp">Statistical leaders</h2>
+    <div class="tw"><table><thead><tr><th class="l" scope="col">Category</th><th class="l" scope="col">Player</th><th class="l" scope="col">Season line</th></tr></thead><tbody>{lead.map(([c, p, x]) => <tr><th scope="row">{c}</th><td class="l">{p.n} ({p.p})</td><td class="l wr">{x}</td></tr>)}</tbody></table></div>
+    <p class="note" style="margin-top:.8rem">Starting quarterbacks: {Object.entries(qbs).map(([q, r]) => `${q} (${rec3(...r)})`).join(', ')}.</p>
+  </div><aside>
+    {next[0] ? <><h2 class="sm">Next game</h2><Game g={next[0]} week /></> : <><h2 class="sm">Latest game</h2><Game g={last} week /></>}
+    <h2 class="sm">Where it could end</h2>
+    <dl class="odds">{[['Win the division', t.odds.div], ['Make the playoffs', t.odds.po], [`Win the ${t.conf}`, t.odds.conf], ['Win the Super Bowl', t.odds.sb]].map(([k, v]) => <div><dt>{k}</dt><dd>{pctOdds(v)}</dd></div>)}</dl>
+    <p class="note">From 4,000 simulated finishes. <a href="/methodology/">How it works</a></p>
+    <h2 class="sm">Rating this season</h2>
+    <svg viewBox="0 0 600 140" role="img" aria-label={`Rating moved from ${hist[0]} in week 1 to ${hist.at(-1)} now`}><polyline points={pts.join(' ')} fill="none" stroke={t.color} stroke-width="6" stroke-linejoin="round" stroke-linecap="round" /></svg>
+    <p class="note">{hist.at(-1)} now, {move >= 0 ? 'up' : 'down'} {Math.abs(move)} since week 1. League average is 1500.</p>
+  </aside></div></section>
+  <section class="band"><div class="wrap"><h2 id="schedule">{t.name} {meta.season} schedule and results</h2>
+    <div class="tw" style="margin-top:1rem"><table><thead><tr><th class="l" scope="col">Week</th><th class="l" scope="col">Date</th><th class="l" scope="col">Opponent</th><th class="l" scope="col">Result or kickoff</th></tr></thead><tbody>{games.map((g) => { const home = g.home === id; const o = home ? g.away : g.home; const a = home ? g.hs : g.as, b = home ? g.as : g.hs; return <tr><th scope="row">{g.type === 'REG' ? g.week : weekName(g)}</th><td class="l">{date(g.day)}</td><td class="l">{g.neutral ? 'vs ' : home ? '' : 'at '}<Team id={o} /></td><td class="l">{a != null ? <><b class={a > b ? 'win' : ''}>{a > b ? 'Won' : a < b ? 'Lost' : 'Tied'}</b> {a}–{b}{g.ot && ' (OT)'}</> : clock(g)}</td></tr>; })}</tbody></table></div>
+  </div></section>
+  <section><div class="wrap two"><article class="prose"><Story />
+    <h2>Championship record</h2>
+    {ti.total ? <p>The {t.name} count {ti.total} league {ti.total === 1 ? 'championship' : 'championships'}{ti.sb ? `, including ${ti.sb} in the Super Bowl era (${ti.won.join(', ')} ${ti.sb > 1 ? 'seasons' : 'season'})` : ''}{ti.nfl.length ? `${ti.sb ? ', plus' : ', all'} NFL titles before the Super Bowl in ${ti.nfl.join(', ')}` : ''}.{ti.afl.length ? ` They also won the AFL in ${ti.afl.join(', ')}.` : ''}</p> : <p>The {t.name} have not won an NFL championship.{ti.afl.length ? ` They did win the AFL title in ${ti.afl.join(' and ')}, before the leagues merged.` : ''}</p>}
+    {sbs.length > 0 && <div class="tw"><table><thead><tr><th scope="col">Super Bowl</th><th scope="col">Season</th><th scope="col">Result</th></tr></thead><tbody>{sbs.map((x) => <tr><th scope="row">{x.no}</th><td>{x.season}</td><td>{x.w === id ? `Beat ${x.ln} ${x.ws}–${x.ls}` : `Lost to ${x.wn} ${x.ws}–${x.ls}`}</td></tr>)}</tbody></table></div>}
+    <p>See where that ranks on our <a href="/champions/">list of NFL champions</a>.</p>
+  </article><aside>
+    <h2 class="sm">Since 1999</h2><dl class="odds"><div><dt>Regular season</dt><dd>{rec3(s.w, s.l, s.d)}</dd></div><div><dt>Playoffs</dt><dd>{s.pw}-{s.pl}</dd></div><div><dt>Best season</dt><dd>{sea[0][0]} ({rec3(...sea[0].slice(1))})</dd></div><div><dt>Worst season</dt><dd>{sea.at(-1)[0]} ({rec3(...sea.at(-1).slice(1))})</dd></div></dl>
+    <h2 class="sm">Division rivals since 1999</h2><dl class="odds">{mates.filter((m) => m !== id).map((m) => { const x = h2h[key(id, m)]; const f = id < m; return <div><dt><Team id={m} short /></dt><dd>{rec3(f ? x.a : x.b, f ? x.b : x.a, x.d)}</dd></div>; })}</dl>
+    <p class="note">Head-to-head records include playoff games. <a href={`/compare/?a=${id}&b=${mates.find((m) => m !== id)}`}>Compare the {t.name} with any team</a></p>
+  </aside></div></section>
+</Base>
+<style>
+.th{display:flex;align-items:center;gap:1.4rem}.th :global(img){width:clamp(84px,18vw,150px);height:auto;flex:none}.bar{height:8px}.sp{margin:2rem 0 1rem}.sm{font-size:1.1rem;margin:1.5rem 0 .6rem}aside .sm:first-child{margin-top:0}
+.odds{margin:0;border-top:1px solid var(--line)}.odds div{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line)}.odds dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.win{color:#14713d}
+.two>div>.tw{margin-top:1rem}.note{margin-top:.6rem}
+</style>

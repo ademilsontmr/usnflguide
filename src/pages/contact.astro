@@ -1,0 +1,9 @@
+---
+import Page from '../layouts/Page.astro';
+const schema = [{ '@type': 'ContactPage', url: 'https://usnflguide.com/contact/', name: 'Contact US NFL Guide' }];
+---
+<Page title="Contact US NFL Guide: Corrections and Questions" description="Contact US NFL Guide to report an error, suggest a tool or ask about the site. We are independent and cannot help with tickets, teams or the NFL." h1="Contact us" lede="We read everything. Corrections go to the front of the line." path="/contact/" schema={schema}>
+<p>Write to <a href="mailto:contact@usnflguide.com">contact@usnflguide.com</a>.</p>
+<h2>Reporting a mistake</h2><p>Please include the address of the page, what is wrong and, if you can, a link to a source. That makes it much faster to fix.</p>
+<h2>Trademark or copyright questions</h2><p>If you own a right and believe something here should be changed, use the same address with “Rights” in the subject. Tell us which item and what right you hold.</p>
+<h2>What we cannot do</h2><p>We are not the NFL. We cannot sell tickets, pass messages to players, handle merchandise orders or fix a streaming account. For those, go to <a href="https://www.nfl.com/" rel="noopener">the league</a> or the team’s own site.</p></Page>

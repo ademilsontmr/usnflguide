@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro'; import { guides } from '../../lib/content.mjs'; import { season, teams, date, longDate, meta } from '../../lib/data.mjs';
+export function getStaticPaths() { return guides.map((g) => ({ params: { slug: g.slug } })); }
+const g = guides.find((x) => x.slug === Astro.params.slug); const { Content } = g; const url = `https://usnflguide.com/guide/${g.slug}/`;
+const same = guides.filter((x) => x.slug !== g.slug); const i = guides.indexOf(g); const rel = [...same.filter((x) => x.group === g.group), ...same.filter((x) => x.group !== g.group)].slice(0, 5); const nx = guides[(i + 1) % guides.length];
+const intl = g.slug === 'nfl-international-games' ? season.games.filter((x) => x.neutral && x.type === 'REG') : null;
+const schema = [{ '@type': 'Article', '@id': `${url}#article`, headline: g.h1, description: g.description, mainEntityOfPage: { '@id': `${url}#page` }, image: 'https://usnflguide.com/og/guide.jpg', datePublished: '2026-12-24', dateModified: g.updated, author: { '@id': 'https://usnflguide.com/#org' }, publisher: { '@id': 'https://usnflguide.com/#org' }, inLanguage: 'en-US', articleSection: g.group }];
+if (g.slug === 'football-glossary') { const raw = import.meta.glob('../../content/guide/football-glossary.md', { eager: true, query: '?raw', import: 'default' }); const t = Object.values(raw)[0]; schema.push({ '@type': 'DefinedTermSet', '@id': `${url}#terms`, name: g.h1, url, hasDefinedTerm: [...t.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map((m) => ({ '@type': 'DefinedTerm', name: m[1], description: m[2] })) }); }
+---
+<Base title={g.title} description={g.description} h1={g.h1} lede={g.blurb} crumbs={[['Guide', '/guide/'], [g.h1, `/guide/${g.slug}/`]]} type="article" og="guide" schema={schema} modified={g.updated}>
+  <section><div class="wrap two"><article class="prose">
+    {intl && <div class="tw"><table><caption>International games, {meta.season} season</caption><thead><tr><th scope="col">Date</th><th scope="col">Game</th><th scope="col">Stadium</th></tr></thead><tbody>{intl.map((x) => <tr><td>{date(x.day)}</td><td>{x.hs != null ? `${teams[x.away].name} ${x.as}, ${teams[x.home].name} ${x.hs}` : `${teams[x.away].name} at ${teams[x.home].name}`}</td><td>{x.stadium.replace('Maracana', 'Maracanã').replace('Bernabeu', 'Bernabéu, Madrid')}</td></tr>)}</tbody></table></div>}
+    <Content />
+    <p class="note">Last reviewed {longDate(g.updated)}. Spotted a mistake? <a href="/contact/">Tell us</a>.</p>
+    <p><a class="btn ghost" href={`/guide/${nx.slug}/`}>Next: {nx.h1}</a></p>
+  </article><aside><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul>{g.headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></nav><nav class="toc" aria-label="Related guides" style="margin-top:1rem"><h2>Related guides</h2><ul>{rel.map((x) => <li><a href={`/guide/${x.slug}/`}>{x.h1}</a></li>)}</ul></nav></aside></div></section>
+</Base>
+<style>@media (max-width:919px){aside{order:1}}.prose>.tw:first-child{margin-top:0}</style>

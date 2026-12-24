@@ -1,0 +1,4 @@
+---
+import Base from './Base.astro'; const { title, description, h1, lede, path, schema = [] } = Astro.props;
+---
+<Base title={title} description={description} h1={h1} lede={lede} crumbs={[[h1, path]]} schema={schema} modified="2026-12-24"><section><div class="wrap"><div class="prose"><slot /></div></div></section></Base>
