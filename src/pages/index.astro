@@ -21,7 +21,7 @@ const stripes = Array.from({ length: 13 }, (_, i) => i);
     </svg>
   </div></div>
   <section><div class="wrap"><div class="sec-h"><h2>{weekName(games[0])} games</h2><a href="/schedule/">Full schedule and scores</a><p class="stamp">Data updated <time datetime={meta.updated}>{updatedText}</time></p></div>
-    <div class="games">{games.map((g) => <Game g={g} />)}</div></div></section>
+    <div class="games hm">{games.map((g) => <Game g={g} />)}</div>{games.length > 6 && <p class="allg"><a class="btn ghost" href="/schedule/">See all {games.length} games</a></p>}</div></section>
   <section class="band"><div class="wrap split"><div><div class="sec-h"><h2>Who can win it all</h2><a href="/playoff-picture/">Playoff picture</a><p>We play out the rest of the season 4,000 times after every data update.</p></div>
       <div class="tw"><table><thead><tr><th class="l" scope="col">Team</th><th scope="col">Record</th><th scope="col">Playoffs</th><th scope="col">Super Bowl</th></tr></thead><tbody>{contenders.map((t) => <tr><th scope="row"><Team id={t.id} /></th><td>{record(t)}</td><td>{pctOdds(t.odds.po)}</td><td><b>{pctOdds(t.odds.sb)}</b></td></tr>)}</tbody></table></div></div>
     <div><div class="sec-h"><h2>Most championships</h2><a href="/champions/">All champions</a><p>{champion.wn} hold the title after beating the {champion.ln} {champion.ws}–{champion.ls} on {longDate(champion.date)}.</p></div>
@@ -38,4 +38,5 @@ const stripes = Array.from({ length: 13 }, (_, i) => i);
 .flag{width:100%;border-radius:18px;box-shadow:0 30px 60px -34px #0b1b37cc}
 .split{display:grid;gap:2.2rem}@media (min-width:920px){.split{grid-template-columns:1fr 1fr;gap:3rem}}
 .wall{display:grid;gap:1.6rem 2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}.wall ul{list-style:none;margin:.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--navy)}.wall div:nth-child(n+5) ul{border-color:var(--red)}.wall a{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.7rem .1rem;text-decoration:none;color:var(--ink);font-size:.76rem;font-weight:600;border-radius:8px}.wall a:hover{background:var(--sky)}
+.allg{display:none}@media (max-width:640px){.hero{padding-top:1.3rem}.hero .lede{margin-top:1.1rem}.cta{display:grid;grid-template-columns:1fr 1fr;margin-top:1.2rem}.cta .btn{padding-inline:.4rem}.hg{gap:1.4rem}.hm>:global(:nth-child(n+7)){display:none}.allg{display:block;margin:.9rem 0 0}.allg .btn{width:100%}.wall a{font-size:.8rem}}
 </style>

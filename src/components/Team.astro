@@ -2,4 +2,4 @@
 import { teams } from '../lib/data.mjs'; import Logo from './Logo.astro';
 const { id, short = false } = Astro.props; const t = teams[id];
 ---
-<a class="tm" href={t.url}><Logo id={id} />{short ? t.name : t.full}</a>
+<a class="tm" href={t.url}><Logo id={id} />{short ? t.name : <span><span class="ct">{t.full.slice(0, -t.name.length)}</span>{t.name}</span>}</a>
