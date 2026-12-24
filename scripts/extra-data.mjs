@@ -49,8 +49,9 @@ export async function extra({ get, games, season, teams, regNow }) {
   const P = {}; for (const id of ids) { const b = bio[id]; const r = R[id]; if (!b) continue; const pos = r?.depth_chart_position || r?.position || b.position; P[id] = { id, slug: keep[id], n: r?.full_name ?? b.display_name, t: r && !['CUT', 'RET', 'TRC', 'TRD', 'TRT'].includes(r.status) ? r.team : null, st: r?.status ?? null, g: null, p: pos, no: +(r?.jersey_number || 0) || null, born: b.birth_date || null, ht: +b.height || null, wt: +(r?.weight || b.weight) || null, col: (r?.college || b.college_name || '').split(';')[0].trim() || null, dy: +b.draft_year || null, dr: +b.draft_round || null, dp: +b.draft_pick || null, dt: b.draft_team ? fr(b.draft_team) : null, rk: rank[id] ?? {}, inj: I[id] ?? null, car: [], log: [] }; }
   for (const y of [...years, season]) for (const r of reg[y]) { const p = P[r.player_id]; if (!p) continue; p.g = group(r.position) ?? p.g; p.car.push([y, fr(r.recent_team), num(r.games), line(r)]); }
   const G = {}; for (const g of games) if (g.season === season && g.hs != null) { G[`${g.week}${g.home}`] = g; G[`${g.week}${g.away}`] = g; }
-  for (const r of weekRows) { const p = P[r.player_id]; if (!p || r.season_type !== 'REG') continue; const t = fr(r.team ?? r.recent_team); const g = G[`${+r.week}${t}`]; if (!g) continue; const h = g.home === t; p.log.push([+r.week, h ? 1 : 0, h ? g.away : g.home, h ? g.hs : g.as, h ? g.as : g.hs, line(r)]); }
+  for (const r of weekRows) { const p = P[r.player_id]; if (!p || r.season_type !== 'REG') continue; const t = fr(r.team ?? r.recent_team); const g = G[`${+r.week}${t}`]; if (!g) continue; const h = g.home === t; p.log.push([+r.week, h ? 1 : 0, h ? g.away : g.home, h ? g.hs : g.as, h ? g.as : g.hs, line(r)]); if (!(p.tm ??= []).includes(t)) p.tm.push(t); }
+  for (const p of Object.values(P)) if (!p.tm || p.tm.length < 2) delete p.tm; // kept only when a player had two teams this season
   const list = Object.values(P).filter((p) => p.g && p.car.length); if (list.length < 200) throw new Error(`Only ${list.length} player pages`);
   const seasons = years.map((y) => pastSeason(y, games.filter((g) => g.season === y), teams, reg[y]));
-  return { src, rosters, inj, list, seasons };
+  return { src, rosters, inj, list, seasons, weekRows };
 }

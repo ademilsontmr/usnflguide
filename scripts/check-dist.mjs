@@ -13,6 +13,7 @@ for (const f of files) {
   for (const m of h.matchAll(/<img(?![^>]*\balt[=\s>])[^>]*>/g)) e(`img without alt ${m[0].slice(0, 80)}`);
   if (/undefined|NaN|\[object/.test(h.replace(/<script.*?<\/script>/gs, ''))) e('undefined/NaN in markup');
   const im = path; ids[im] = new Set([...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of h.matchAll(/(?:href|src|action)="(?!data:)[^"]*#[^"]*"|https?:\/\/usnflguide\.com[^"\s<]*#[^"\s<]*/g)) e(`address with # ${m[0]}`);
   for (const m of h.matchAll(/href="(\/[^"]*|#[^"]*)"/g)) links.push([path, m[1]]);
 }
 for (const [from, l] of links) { const [p0, hash] = l.split('#'); const p = p0.split('?')[0] || from; if (p !== from) incoming.add(p);

@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro'; import { EMAIL, mail } from '../lib/contact.mjs';
-const schema = [{ '@type': 'ContactPage', url: 'https://usnflguide.com/contact/', name: 'Contact US NFL Guide', mainEntity: { '@type': 'Organization', '@id': 'https://usnflguide.com/#org', contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: EMAIL, availableLanguage: ['English'] } } }];
+const schema = [{ '@type': 'ContactPage', url: 'https://usnflguide.com/contact/', name: 'Contact US NFL Guide', mainEntity: { '@type': 'Organization', '@id': 'tag:usnflguide.com,2026:organization', contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: EMAIL, availableLanguage: ['English'] } } }];
 const T = [['Report a mistake', 'Correction', 'A wrong score, a broken page, an outdated rule.'], ['Suggest something', 'Suggestion', 'A tool, a guide or a statistic you miss here.'], ['Rights and trademarks', 'Rights', 'You own something shown here and want it changed.'], ['Privacy request', 'Privacy', 'See, correct or delete what you sent us.']];
 ---
 <Page title="Contact US NFL Guide: Corrections and Questions" description="Contact US NFL Guide to report an error, suggest a tool or ask about the site. We are independent and cannot help with tickets, teams or the NFL." h1="Contact us" lede="We read everything. Corrections go to the front of the line." path="/contact/" schema={schema}>

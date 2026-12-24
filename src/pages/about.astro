@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro'; import { season, superBowls, fmt } from '../lib/data.mjs'; import { people } from '../lib/people.mjs'; import { guides } from '../lib/content.mjs';
 const games = Object.values(season.since).reduce((s, v) => s + v.w + v.l + v.d + v.pw + v.pl, 0) / 2;
-const schema = [{ '@type': 'AboutPage', '@id': 'https://usnflguide.com/about/#about', url: 'https://usnflguide.com/about/', name: 'About US NFL Guide', mainEntity: { '@id': 'https://usnflguide.com/#org' } }];
+const schema = [{ '@type': 'AboutPage', '@id': 'https://usnflguide.com/about/', url: 'https://usnflguide.com/about/', name: 'About US NFL Guide', mainEntity: { '@id': 'tag:usnflguide.com,2026:organization' } }];
 ---
 <Page title="About US NFL Guide: Independent and Fan-Made" description="Who US NFL Guide is for, what we publish, how pages are written and corrected, and how the site is paid for. Independent, by fans, not part of the NFL." h1="About US NFL Guide" lede="An independent website by NFL fans, for people who love football and people who are about to." path="/about/" schema={schema}
   points={[['Teams covered', '32'], ['Player pages', fmt(people.length)], ['Games in our file', fmt(games)], ['Football guides', guides.length]]} toc={[['Why we made it', 'why'], ['What you will find', 'find'], ['How pages are made', 'made'], ['When we get it wrong', 'wrong'], ['Independence and money', 'money']]}>

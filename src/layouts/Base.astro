@@ -4,14 +4,14 @@ import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-w
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { superBowls, meta, updatedText } from '../lib/data.mjs';
 const { title, description, h1, lede, crumbs = [], schema = [], og = 'default', type = 'website', stamp = false, noindex = false, modified, bare = false } = Astro.props;
-const SITE = 'https://usnflguide.com';
+const SITE = 'https://usnflguide.com'; const ID = 'tag:usnflguide.com,2026:';
 const path = Astro.url.pathname; const url = SITE + path; const img = `${SITE}/og/${og}.jpg`;
 const trail = [['Home', '/'], ...crumbs];
 const graph = [
-  { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'US NFL Guide', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 }, description: 'Independent, fan-made guide to American professional football.' },
-  { '@type': 'WebSite', '@id': `${SITE}/#site`, name: 'US NFL Guide', alternateName: 'usnflguide.com', url: `${SITE}/`, inLanguage: 'en-US', publisher: { '@id': `${SITE}/#org` } },
-  { '@type': type === 'collection' ? 'CollectionPage' : 'WebPage', '@id': `${url}#page`, url, name: title, description, isPartOf: { '@id': `${SITE}/#site` }, inLanguage: 'en-US', primaryImageOfPage: { '@type': 'ImageObject', url: img, width: 1200, height: 630 }, dateModified: modified ?? meta.updated, ...(crumbs.length ? { breadcrumb: { '@id': `${url}#crumbs` } } : {}) },
-  ...(crumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${url}#crumbs`, itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + (p ?? path) })) }] : []),
+  { '@type': 'Organization', '@id': `${ID}organization`, name: 'US NFL Guide', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 }, description: 'Independent, fan-made guide to American professional football.' },
+  { '@type': 'WebSite', '@id': `${ID}website`, name: 'US NFL Guide', alternateName: 'usnflguide.com', url: `${SITE}/`, inLanguage: 'en-US', publisher: { '@id': `${ID}organization` } },
+  { '@type': type === 'collection' ? 'CollectionPage' : 'WebPage', '@id': url, url, name: title, description, isPartOf: { '@id': `${ID}website` }, inLanguage: 'en-US', primaryImageOfPage: { '@type': 'ImageObject', url: img, width: 1200, height: 630 }, dateModified: modified ?? meta.updated, ...(crumbs.length ? { breadcrumb: { '@id': `${ID}breadcrumbs:${path}` } } : {}) },
+  ...(crumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${ID}breadcrumbs:${path}`, itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + (p ?? path) })) }] : []),
   ...schema,
 ];
 const nav = [['Teams', '/teams/'], ['Players', '/players/'], ['Schedule', '/schedule/'], ['Standings', '/standings/'], ['Playoffs', '/playoff-picture/'], ['Compare', '/compare/'], ['Simulator', '/simulator/'], ['Champions', '/champions/'], ['Guide', '/guide/'], ['Tools', '/tools/']];
@@ -41,13 +41,13 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
 <slot name="head" />
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<button class="skip" type="button" data-go="main">Skip to content</button>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="US NFL Guide home"><svg viewBox="0 0 64 64" aria-hidden="true" set:html={symbol()} /><span>US NFL <b>Guide</b></span></a>
   <nav class="nav" aria-label="Main"><ul>{nav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav>
   <div class="rt"><button class="sbtn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg></button><details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{[...nav, ...more].map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details></div>
 </div></header>
-<main id="main">
+<main id="main" tabindex="-1">
   {!bare && <div class="head"><div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>
     <slot name="head-body"><h1>{h1}</h1>{lede && <p class="lede">{lede}</p>}</slot>

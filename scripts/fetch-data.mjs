@@ -2,7 +2,7 @@
 // If any source is down or looks wrong, the last good snapshot committed to the repo is used.
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { parseCsv } from '../src/lib/csv.mjs';
-import { extra } from './extra-data.mjs';
+import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs';
 import { FRANCHISE, ELO, runElo, buildSeason, seedConference, simulateSeason, passerRating, winProb } from '../src/lib/model.mjs';
 
 const OUT = new URL('../src/data/generated/', import.meta.url);
@@ -55,7 +55,16 @@ function teamStats(text) {
   return S;
 }
 
-function players(text) {
+/** Team leaders count only what a player did for that team, so somebody traded in midseason can lead two of them. */
+export function teamLeaders(rows, all) {
+  const K = { cmp: 'completions', att: 'attempts', py: 'passing_yards', ptd: 'passing_tds', int: 'passing_interceptions', ru: 'carries', ry: 'rushing_yards', rtd: 'rushing_tds', rec: 'receptions', tg: 'targets', rcy: 'receiving_yards', rctd: 'receiving_tds', sk: 'def_sacks', di: 'def_interceptions', pd: 'def_pass_defended' };
+  const M = {}; for (const r of rows) { const t = fr(r.team); if (r.season_type !== 'REG' || !teams[t]) continue; const x = (M[`${t}|${r.player_id}`] ??= { id: r.player_id, n: r.player_display_name, t, p: r.position, gp: 0, ...Object.fromEntries(Object.keys(K).map((k) => [k, 0])) }); x.gp++; for (const k in K) x[k] += num(r[K[k]]) ?? 0; }
+  const list = rows.length ? Object.values(M) : all; for (const p of list) if (p.att) p.rate = +passerRating({ cmp: p.cmp, att: p.att, yds: p.py, td: p.ptd, int: p.int }).toFixed(1);
+  const out = {}; for (const t in teams) { const l = list.filter((p) => p.t === t); const b = (k) => l.filter((p) => p[k] > 0).sort((a, c) => c[k] - a[k])[0] ?? null; out[t] = { pass: b('py'), rush: b('ry'), rec: b('rcy'), sack: b('sk'), int: b('di') }; }
+  return out;
+}
+
+function players(text, weekRows) {
   const all = parseCsv(text).map((r) => {
     const n = (k) => num(r[k]) ?? 0;
     return { id: r.player_id, n: r.player_display_name, t: fr(r.recent_team), p: r.position, gp: n('games'), cmp: n('completions'), att: n('attempts'), py: n('passing_yards'), ptd: n('passing_tds'), int: n('passing_interceptions'),
@@ -66,9 +75,7 @@ function players(text) {
   for (const p of all) if (p.att) p.rate = +passerRating({ cmp: p.cmp, att: p.att, yds: p.py, td: p.ptd, int: p.int }).toFixed(1);
   const top = (k, n = 15, f = () => true) => all.filter((p) => p[k] > 0 && f(p)).sort((a, b) => b[k] - a[k]).slice(0, n);
   const leaders = { py: top('py'), ptd: top('ptd'), rate: top('rate', 15, (p) => p.att >= 14 * (gp - 1)), ry: top('ry'), rtd: top('rtd'), rcy: top('rcy'), rec: top('rec'), rctd: top('rctd'), sk: top('sk'), di: top('di'), ppr: top('ppr') };
-  const byTeam = {};
-  for (const t in teams) { const l = all.filter((p) => p.t === t); const b = (k) => l.filter((p) => p[k] > 0).sort((a, c) => c[k] - a[k])[0] ?? null; byTeam[t] = { pass: b('py'), rush: b('ry'), rec: b('rcy'), sack: b('sk'), int: b('di') }; }
-  return { leaders, byTeam };
+  return { leaders, byTeam: teamLeaders(weekRows, all) };
 }
 
 /** Out-of-sample style check: each game is predicted before its result updates the ratings. */
@@ -118,7 +125,7 @@ async function main() {
   }
   for (const k in h2h) h2h[k].last = h2h[k].last.slice(-6).reverse();
 
-  const stats = teamStats(ts.text); const pl = players(ps.text);
+  const stats = teamStats(ts.text); const pl = players(ps.text, X.weekRows);
   for (const t in teams) Object.assign(stats[t], { pf: T[t].pf, pa: T[t].pa, g: T[t].w + T[t].l + T[t].d });
   const rec = {}; for (const t in T) { const { g, ...r } = T[t]; rec[t] = r; }
   const future = games.filter((g) => g.season > season);
@@ -127,7 +134,7 @@ async function main() {
 
   await Promise.all([
     save(OUT, 'season.json', { meta, games: cur, future, standings, rec, odds, elo, stats, sbs, since }),
-    save(OUT, 'players.json', pl), save(OUT, 'h2h.json', h2h), save(OUT, 'backtest.json', backtest(games)),
+    save(OUT, 'players.json', pl), save(OUT, 'venues.json', venues(parseCsv(g0.text), JSON.parse(await readFile(new URL('../src/data/stadiums.json', import.meta.url))))), save(OUT, 'h2h.json', h2h), save(OUT, 'backtest.json', backtest(games)),
     save(PUB, 'h2h.json', h2h), save(OUT, 'rosters.json', { rosters: X.rosters, inj: X.inj }), save(OUT, 'profiles.json', X.list), save(OUT, 'seasons.json', X.seasons),
     save(PUB, 'version.json', { built: meta.updated, sources: src }),
   ]);

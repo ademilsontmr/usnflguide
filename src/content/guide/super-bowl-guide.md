@@ -14,9 +14,9 @@ The Super Bowl is the NFL's championship game: the AFC winner against the NFC wi
 
 | Game | Date | Stadium |
 | --- | --- | --- |
-| Super Bowl LXI | February 14, 2027 | [SoFi Stadium](/stadiums/#sofi-stadium), Inglewood, California |
-| Super Bowl LXII | February 2028 | [Mercedes-Benz Stadium](/stadiums/#mercedes-benz-stadium), Atlanta |
-| Super Bowl LXIII | February 2029 | [Allegiant Stadium](/stadiums/#allegiant-stadium), Las Vegas area |
+| Super Bowl LXI | February 14, 2027 | [SoFi Stadium](/stadiums/sofi-stadium/), Inglewood, California |
+| Super Bowl LXII | February 2028 | [Mercedes-Benz Stadium](/stadiums/mercedes-benz-stadium/), Atlanta |
+| Super Bowl LXIII | February 2029 | [Allegiant Stadium](/stadiums/allegiant-stadium/), Las Vegas area |
 
 ABC and ESPN carry Super Bowl LXI in the United States.
 
