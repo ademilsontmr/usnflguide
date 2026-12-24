@@ -6,7 +6,7 @@
    "PIT"
   ],
   "city": "Pittsburgh, PA",
-  "cap": 68984,
+  "cap": 68400,
   "surface": "Grass",
   "roof": "Open air",
   "opened": 2001,
@@ -19,7 +19,7 @@
    "LV"
   ],
   "city": "Paradise, NV",
-  "cap": 66000,
+  "cap": 65000,
   "surface": "Grass",
   "roof": "Fixed translucent roof",
   "opened": 2020,
@@ -97,11 +97,11 @@
    "JAX"
   ],
   "city": "Jacksonville, FL",
-  "cap": 69132,
+  "cap": 67814,
   "surface": "Grass",
   "roof": "Open air",
   "opened": 1995,
-  "text": "Jacksonville's riverside stadium is known for the swimming pools in its upper north end. It is in the middle of a rebuild that will wrap it in a shaded shell, so the Jaguars are playing 2026 with the upper deck closed and about 43,500 seats available. The annual Florida–Georgia college game normally calls it home."
+  "text": "Jacksonville's riverside stadium is known for the swimming pools in its upper north end. It is in the middle of a rebuild that will wrap it in a shaded shell, so the Jaguars are playing 2026 with the upper deck closed and room for about 42,500 people. The annual Florida–Georgia college game normally calls it home."
  },
  {
   "id": "ford-field",
@@ -123,11 +123,11 @@
    "NE"
   ],
   "city": "Foxborough, MA",
-  "cap": 66829,
+  "cap": 64628,
   "surface": "Artificial turf",
   "roof": "Open air",
   "opened": 2002,
-  "text": "The Patriots' home sits between Boston and Providence, with a lighthouse and a bridge rising over the north end zone. Six championship banners were earned in its first two decades. It is privately owned, unusual for the NFL, and is surrounded by a shopping district called Patriot Place."
+  "text": "The Patriots' home sits between Boston and Providence, with a lighthouse and a bridge rising over the north end zone. The team won five championships in its first two decades there. It is privately owned, unusual for the NFL, and is surrounded by a shopping district called Patriot Place."
  },
  {
   "id": "hard-rock-stadium",
@@ -136,7 +136,7 @@
    "MIA"
   ],
   "city": "Miami Gardens, FL",
-  "cap": 65326,
+  "cap": 64767,
   "surface": "Grass",
   "roof": "Open air, shaded seats",
   "opened": 1987,
@@ -162,7 +162,7 @@
    "CLE"
   ],
   "city": "Cleveland, OH",
-  "cap": 67895,
+  "cap": 67431,
   "surface": "Grass",
   "roof": "Open air",
   "opened": 1999,
@@ -201,7 +201,7 @@
    "PHI"
   ],
   "city": "Philadelphia, PA",
-  "cap": 69596,
+  "cap": 67594,
   "surface": "Hybrid grass",
   "roof": "Open air",
   "opened": 2003,
@@ -227,7 +227,7 @@
    "SEA"
   ],
   "city": "Seattle, WA",
-  "cap": 69000,
+  "cap": 68740,
   "surface": "Artificial turf",
   "roof": "Open air, partial roofs",
   "opened": 2002,
@@ -240,7 +240,7 @@
    "BAL"
   ],
   "city": "Baltimore, MD",
-  "cap": 71008,
+  "cap": 70745,
   "surface": "Grass",
   "roof": "Open air",
   "opened": 1998,
@@ -271,7 +271,7 @@
   "surface": "Artificial turf",
   "roof": "Open air",
   "opened": 2010,
-  "text": "The NFL's largest listed capacity belongs to a New Jersey stadium shared by two New York teams. Lighting and panels switch between blue and green depending on who is home. In 2014 it staged the first outdoor Super Bowl in a cold-weather city. The 2026 FIFA World Cup final was also assigned to the site."
+  "text": "The NFL's largest listed capacity belongs to a New Jersey stadium shared by two New York teams. Lighting and panels switch between blue and green depending on who is home. In 2014 it staged the first outdoor Super Bowl in a cold-weather city. It also hosted the 2026 FIFA World Cup final."
  },
  {
   "id": "nissan-stadium",
@@ -319,7 +319,7 @@
    "TB"
   ],
   "city": "Tampa, FL",
-  "cap": 65890,
+  "cap": 69218,
   "surface": "Grass",
   "roof": "Open air",
   "opened": 1998,
@@ -346,7 +346,7 @@
    "LAC"
   ],
   "city": "Inglewood, CA",
-  "cap": 70000,
+  "cap": 70240,
   "surface": "Artificial turf",
   "roof": "Fixed translucent roof",
   "opened": 2020,
@@ -385,7 +385,7 @@
    "MIN"
   ],
   "city": "Minneapolis, MN",
-  "cap": 66655,
+  "cap": 66202,
   "surface": "Artificial turf",
   "roof": "Fixed translucent roof",
   "opened": 2016,

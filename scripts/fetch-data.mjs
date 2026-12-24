@@ -47,7 +47,7 @@ function teamStats(text) {
     const s = S[fr(r.team)], o = S[fr(r.opponent_team)]; if (!s || !o) continue; const n = (k) => num(r[k]) ?? 0;
     const pass = n('passing_yards') - Math.abs(n('sack_yards_lost'));
     s.gp++; s.pass += pass; s.rush += n('rushing_yards'); s.cmp += n('completions'); s.att += n('attempts'); s.ptd += n('passing_tds'); s.int += n('passing_interceptions');
-    s.rtd += n('rushing_tds'); s.car += n('carries'); s.fl += n('fumbles_lost_total'); s.sk += n('def_sacks'); s.tint += n('def_interceptions'); s.tfr += n('fumble_recovery_opp');
+    s.rtd += n('rushing_tds'); s.car += n('carries'); s.fl += n('fumbles_lost_total'); o.sk += n('sacks_suffered'); s.tint += n('def_interceptions'); s.tfr += n('fumble_recovery_opp');
     s.pen += n('penalties'); s.peny += n('penalty_yards'); s.fgm += n('fg_made'); s.fga += n('fg_att'); s.fd += n('passing_first_downs') + n('rushing_first_downs');
     o.apass += pass; o.arush += n('rushing_yards');
   }

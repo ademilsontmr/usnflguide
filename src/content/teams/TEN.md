@@ -2,7 +2,7 @@
 tagline: "Oilers in Houston, Titans in Nashville, and one yard short of everything."
 ---
 ## Luv Ya Blue
-Bud Adams was one of the AFL's founders, and his Houston Oilers won the league's first two championships, with 33-year-old George Blanda throwing. They moved indoors to the Astrodome in 1968. Under coach Bum Phillips in the late 1970s, Earl Campbell ran over tacklers until his jersey tore away, and a whole city sang the fight song. Pittsburgh stood in the way every winter.
+Bud Adams was one of the AFL's founders, and his Houston Oilers won the league's first two championships, with 33-year-old George Blanda throwing. They moved indoors to the Astrodome in 1968. Under coach Bum Phillips in the late 1970s, Earl Campbell ran over tacklers until his jersey tore away, and a whole city sang the fight song. Pittsburgh stood in the way, beating them in two straight AFC championship games.
 
 Warren Moon, forced to begin his career in Canada because NFL teams did not want a Black quarterback, ran the run-and-shoot offense that kept Houston in the playoffs from 1987 to 1993.
 
