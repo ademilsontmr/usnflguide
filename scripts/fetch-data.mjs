@@ -2,7 +2,7 @@
 // If any source is down or looks wrong, the last good snapshot committed to the repo is used.
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { parseCsv } from '../src/lib/csv.mjs';
-import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs';
+import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs'; import { holiday } from './holiday.mjs';
 import { FRANCHISE, ELO, runElo, buildSeason, seedConference, simulateSeason, passerRating, winProb } from '../src/lib/model.mjs';
 
 const OUT = new URL('../src/data/generated/', import.meta.url);
@@ -134,7 +134,7 @@ async function main() {
 
   await Promise.all([
     save(OUT, 'season.json', { meta, games: cur, future, standings, rec, odds, elo, stats, sbs, since }),
-    save(OUT, 'players.json', pl), save(OUT, 'venues.json', venues(parseCsv(g0.text), JSON.parse(await readFile(new URL('../src/data/stadiums.json', import.meta.url))))), save(OUT, 'h2h.json', h2h), save(OUT, 'backtest.json', backtest(games)),
+    save(OUT, 'players.json', pl), save(OUT, 'venues.json', venues(parseCsv(g0.text), JSON.parse(await readFile(new URL('../src/data/stadiums.json', import.meta.url))))), save(OUT, 'thanksgiving.json', holiday(parseCsv(g0.text), Object.fromEntries(Object.entries(teams).map(([t, x]) => [t, `${x.conf} ${x.div}`])))), save(OUT, 'h2h.json', h2h), save(OUT, 'backtest.json', backtest(games)),
     save(PUB, 'h2h.json', h2h), save(OUT, 'rosters.json', { rosters: X.rosters, inj: X.inj }), save(OUT, 'profiles.json', X.list), save(OUT, 'seasons.json', X.seasons),
     save(PUB, 'version.json', { built: meta.updated, sources: src }),
   ]);

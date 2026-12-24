@@ -2,7 +2,7 @@
 tagline: "Thanksgiving hosts since 1934, and a sleeping giant that finally woke up."
 ---
 ## A radio man's idea
-George Richards bought the Portsmouth Spartans, moved them from Ohio to Detroit in 1934 and needed attention in a baseball town. He owned a radio station, so he scheduled a game on Thanksgiving and had it broadcast nationally. The Lions have played on the holiday ever since, apart from a gap during the war years.
+George Richards bought the Portsmouth Spartans, moved them from Ohio to Detroit in 1934 and needed attention in a baseball town. He owned a radio station, so he scheduled a [game on Thanksgiving](/guide/nfl-thanksgiving-games/) and had it broadcast nationally. The Lions have played on the holiday ever since, apart from a gap during the war years.
 
 They won the championship in their second season in the city. With Bobby Layne at quarterback and Doak Walker beside him, Detroit won three more, in 1952, 1953 and 1957. Legend says Layne cursed the team for 50 years when it traded him in 1958.
 

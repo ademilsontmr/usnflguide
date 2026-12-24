@@ -1,5 +1,7 @@
 const g = import.meta.glob('../content/guide/*.md', { eager: true }); const r = import.meta.glob('../content/rivalries/*.md', { eager: true });
-import { meta } from './data.mjs'; import { evergreen } from './titles.mjs';
-export const guides = Object.values(g).map((m) => ({ ...m.frontmatter, title: evergreen(m.frontmatter.title, meta.season), h1: evergreen(m.frontmatter.h1 ?? '', meta.season) || m.frontmatter.h1, updated: String(m.frontmatter.updated).slice(0, 10), Content: m.Content, headings: m.getHeadings() })).sort((a, b) => a.order - b.order);
+import { meta } from './data.mjs'; import { evergreen } from './titles.mjs'; import TG from '../data/generated/thanksgiving.json'; import { summary } from './holiday.mjs';
+// The Thanksgiving guide always points at the next holiday: {next}, {day} and {last} are filled in here.
+const H = summary(TG.games); const fill = (t) => t?.replace(/\{next\}/g, H.next.y).replace(/\{last\}/g, H.y).replace(/\{day\}/g, `November ${+H.next.day.slice(8)}`);
+export const guides = Object.values(g).map((m) => ({ ...m.frontmatter, title: fill(evergreen(m.frontmatter.title, meta.season)), h1: fill(evergreen(m.frontmatter.h1 ?? '', meta.season) || m.frontmatter.h1), description: fill(m.frontmatter.description), blurb: fill(m.frontmatter.blurb), updated: String(m.frontmatter.updated).slice(0, 10), Content: m.Content, headings: m.getHeadings() })).sort((a, b) => a.order - b.order);
 export const rivalries = Object.values(r).map((m) => ({ ...m.frontmatter, Content: m.Content })).sort((a, b) => a.name.localeCompare(b.name));
 export const GROUPS = [['Basics', 'Learn the game', 'Read these in order if football is new to you.'], ['Rules', 'Rules that decide games', 'The ones that cause the most shouting.'], ['League', 'How the league runs', 'Schedules, drafts, money and television.'], ['History', 'History and records', 'Where it came from and who made it famous.']];

@@ -26,7 +26,7 @@ Pittsburgh won Super Bowl XL here in 2006. The Lions themselves did not host a p
 It has also taken in strays. When snow brought down the Metrodome roof in December 2010, the Vikings' home game against the Giants was moved here.
 
 ## Thanksgiving
-The Lions have hosted a Thanksgiving game since 1934, with a break from 1939 to 1944. Only Dallas shares the habit, so this stadium gets a national audience every November.
+The Lions have hosted a [Thanksgiving game](/guide/nfl-thanksgiving-games/) since 1934, with a break from 1939 to 1944. Only Dallas shares the habit, so this stadium gets a national audience every November.
 
 ## Getting there
 The People Mover and the QLine streetcar both stop within a few blocks, and Greektown's restaurants are next door. Tailgaters gather at Eastern Market, a short walk east.
