@@ -2,6 +2,7 @@
 // If any source is down or looks wrong, the last good snapshot committed to the repo is used.
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { parseCsv } from '../src/lib/csv.mjs';
+import { extra } from './extra-data.mjs';
 import { FRANCHISE, ELO, runElo, buildSeason, seedConference, simulateSeason, passerRating, winProb } from '../src/lib/model.mjs';
 
 const OUT = new URL('../src/data/generated/', import.meta.url);
@@ -57,7 +58,7 @@ function teamStats(text) {
 function players(text) {
   const all = parseCsv(text).map((r) => {
     const n = (k) => num(r[k]) ?? 0;
-    return { n: r.player_display_name, t: fr(r.recent_team), p: r.position, gp: n('games'), cmp: n('completions'), att: n('attempts'), py: n('passing_yards'), ptd: n('passing_tds'), int: n('passing_interceptions'),
+    return { id: r.player_id, n: r.player_display_name, t: fr(r.recent_team), p: r.position, gp: n('games'), cmp: n('completions'), att: n('attempts'), py: n('passing_yards'), ptd: n('passing_tds'), int: n('passing_interceptions'),
       ru: n('carries'), ry: n('rushing_yards'), rtd: n('rushing_tds'), rec: n('receptions'), tg: n('targets'), rcy: n('receiving_yards'), rctd: n('receiving_tds'), sk: n('def_sacks'), di: n('def_interceptions'), pd: n('def_pass_defended'), fgm: n('fg_made'), fga: n('fg_att'), ppr: +n('fantasy_points_ppr').toFixed(1) };
   }).filter((p) => teams[p.t]);
   if (all.length < 300) throw new Error('Player stats incomplete');
@@ -89,6 +90,7 @@ async function main() {
   const [ts, ps] = await Promise.all([get(teamUrl(season)), get(playerUrl(season))]);
   src[teamUrl(season)] = ts.etag; src[playerUrl(season)] = ps.etag;
 
+  const X = await extra({ get, games, season, teams, regNow: parseCsv(ps.text) }); Object.assign(src, X.src);
   const { ratings, snaps } = runElo(games);
   const cur = games.filter((g) => g.season === season);
   const margin = (g) => (g.hs == null ? null : g.hs - g.as);
@@ -124,7 +126,7 @@ async function main() {
   await Promise.all([
     save(OUT, 'season.json', { meta, games: cur, future, standings, rec, odds, elo, stats, sbs, since }),
     save(OUT, 'players.json', pl), save(OUT, 'h2h.json', h2h), save(OUT, 'backtest.json', backtest(games)),
-    save(PUB, 'h2h.json', h2h),
+    save(PUB, 'h2h.json', h2h), save(OUT, 'rosters.json', { rosters: X.rosters, inj: X.inj }), save(OUT, 'profiles.json', X.list), save(OUT, 'seasons.json', X.seasons),
     save(PUB, 'version.json', { built: meta.updated, sources: src }),
   ]);
   console.log(`Data ok: season ${season}, ${meta.played}/${meta.scheduled} games, last ${meta.lastGame}`);

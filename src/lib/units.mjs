@@ -1,0 +1,8 @@
+import { teams, rankBy, fmt } from './data.mjs';
+const m = (k, label, short, f, d = 1, low = false) => ({ k, label, short, f, d, low });
+export const UNITS = {
+  offense: [m('ppg', 'Points per game', 'Pts', (t) => t.pf / t.stats.g), m('ypg', 'Yards per game', 'Yds', (t) => (t.stats.pass + t.stats.rush) / t.stats.gp), m('pass', 'Net passing yards per game', 'Pass', (t) => t.stats.pass / t.stats.gp), m('rush', 'Rushing yards per game', 'Rush', (t) => t.stats.rush / t.stats.gp), m('ypc', 'Yards per carry', 'Avg', (t) => t.stats.rush / t.stats.car, 2), m('fd', 'Passing and rushing first downs per game', '1st dn', (t) => t.stats.fd / t.stats.gp), m('give', 'Giveaways', 'Lost', (t) => t.stats.int + t.stats.fl, 0, true)],
+  defense: [m('papg', 'Points allowed per game', 'Pts', (t) => t.pa / t.stats.g, 1, true), m('yag', 'Yards allowed per game', 'Yds', (t) => (t.stats.apass + t.stats.arush) / t.stats.gp, 1, true), m('ap', 'Net passing yards allowed per game', 'Pass', (t) => t.stats.apass / t.stats.gp, 1, true), m('ar', 'Rushing yards allowed per game', 'Rush', (t) => t.stats.arush / t.stats.gp, 1, true), m('sk', 'Sacks', 'Sacks', (t) => t.stats.sk, 0), m('di', 'Interceptions', 'Int', (t) => t.stats.tint, 0), m('take', 'Takeaways', 'Taken', (t) => t.stats.tint + t.stats.tfr, 0)],
+};
+export const unit = (u) => { const R = UNITS[u].map((x) => rankBy(x.f, x.low)); return Object.values(teams).map((t) => ({ t, v: UNITS[u].map((x) => x.f(t)), r: R.map((o) => o[t.id]), avg: R.reduce((s, o) => s + o[t.id], 0) / R.length })).sort((a, b) => a.r[0] - b.r[0] || a.r[1] - b.r[1]); };
+export { fmt };
