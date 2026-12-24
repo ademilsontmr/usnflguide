@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
+import { symbol, RED_ON_NAVY } from '../lib/logo.mjs'; import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
 import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { superBowls, meta, updatedText } from '../lib/data.mjs';
@@ -43,7 +43,7 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="US NFL Guide home"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#12284c" d="m24 2 5.6 14.7 15.7.8-12.2 9.9 4.1 15.2L24 34l-13.2 8.6 4.1-15.2L2.700 17.500l15.700-.8z"/><ellipse cx="24" cy="25" rx="10.500" ry="6.300" fill="#cf1f3b" transform="rotate(-32 24 25)"/><path d="m19.500 27.800 9-5.600M21.600 24.700l1.700 2.700M24.200 23.100l1.700 2.700" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg><span>US NFL <b>Guide</b></span></a>
+  <a class="brand" href="/" aria-label="US NFL Guide home"><svg viewBox="0 0 64 64" aria-hidden="true" set:html={symbol()} /><span>US NFL <b>Guide</b></span></a>
   <nav class="nav" aria-label="Main"><ul>{nav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav>
   <div class="rt"><button class="sbtn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg></button><details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{[...nav, ...more].map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details></div>
 </div></header>
@@ -57,6 +57,7 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
 </main>
 <footer class="foot"><div class="stripe" aria-hidden="true"></div><div class="wrap">
   <div class="cols">{foot.map(([h, l]) => <nav aria-label={h}><h2>{h}</h2><ul>{l.map(([n, u]) => <li><a href={u}>{n}</a></li>)}</ul></nav>)}</div>
+  <div class="fb"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" set:html={symbol('#fff', RED_ON_NAVY, '#12284c')} /><p><b>US NFL <i>Guide</i></b>Every team. Every season. One guide.</p></div>
   <div class="legal"><p><strong>We are an independent website made by NFL fans.</strong> US NFL Guide is not affiliated with, endorsed by or sponsored by the National Football League or any of its teams. NFL, Super Bowl, team names and logos are trademarks of their owners and appear here only to identify the teams we write about.</p>
   <p>Game data from <a href="https://github.com/nflverse/nflverse-data" rel="noopener">nflverse</a> (CC BY 4.0), processed by us. © {new Date(meta.updated).getFullYear()} US NFL Guide.</p></div>
 </div></footer>
