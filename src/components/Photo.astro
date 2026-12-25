@@ -1,0 +1,7 @@
+---
+import P from '../data/photos.json';
+const { id } = Astro.props; const p = P[id]; const at = (s) => `/photos/${id}-${s}.avif`;
+---
+<figure class="photo"><picture><source media="(max-width:640px)" type="image/avif" srcset={[480, 800].map((s) => `${at(s)} ${s}w`).join(', ')} sizes="calc(100vw - 32px)" /><source type="image/avif" srcset={[480, 800, 1200].map((s) => `${at(s)} ${s}w`).join(', ')} sizes="(max-width:919px) calc(100vw - 32px), 760px" /><img src={`/photos/${id}.webp`} width="800" height="450" alt={p.alt} loading="lazy" decoding="async" /></picture>
+<figcaption>{p.cap} <span>Photo: <a href={p.page} rel="noopener">{p.by}</a>, {p.url ? <a href={p.url} rel="license noopener">{p.lic}</a> : p.lic}. Cropped and resized.</span></figcaption></figure>
+<style>.photo{margin:0 0 1.6rem}.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#e3e9f4}figcaption{margin-top:.55rem;font-size:.9rem;line-height:1.5;color:var(--mute)}</style>

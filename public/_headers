@@ -11,6 +11,9 @@
 /logos/*
   Cache-Control: public, max-age=604800
 
+/photos/*
+  Cache-Control: public, max-age=2592000
+
 /og/*
   Cache-Control: public, max-age=604800
 
