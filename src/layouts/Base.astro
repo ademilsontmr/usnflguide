@@ -1,5 +1,5 @@
 ---
-import { symbol, RED_ON_NAVY } from '../lib/logo.mjs'; import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
+import { symbol } from '../lib/logo.mjs'; import Footer from '../components/Footer.astro'; import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
 import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { superBowls, meta, updatedText } from '../lib/data.mjs';
@@ -17,12 +17,6 @@ const graph = [
 const nav = [['Teams', '/teams/'], ['Players', '/players/'], ['Schedule', '/schedule/'], ['Standings', '/standings/'], ['Playoffs', '/playoff-picture/'], ['Compare', '/compare/'], ['Simulator', '/simulator/'], ['Champions', '/champions/'], ['Guide', '/guide/'], ['Tools', '/tools/']];
 const more = [['Predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Seasons', '/seasons/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/']];
 const tabs = [['Scores', '/schedule/', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'], ['Standings', '/standings/', 'M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6'], ['Teams', '/teams/', 'M12 3l8 3v6c0 5-3.500 7.700-8 9-4.500-1.300-8-4-8-9V6z'], ['Simulate', '/simulator/', 'M7 4l13 8-13 8z'], ['Guide', '/guide/', 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14']];
-const foot = [
-  ['Season', [['Schedule and scores', '/schedule/'], ['Standings', '/standings/'], ['Playoff picture', '/playoff-picture/'], ['Playoff predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/']]],
-  ['Explore', [['All 32 teams', '/teams/'], ['Players', '/players/'], ['Champions', '/champions/'], ['Past seasons', '/seasons/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/'], ['Football guide', '/guide/']]],
-  ['Tools', [['Team comparison', '/compare/'], ['Player comparison', '/compare-players/'], ['Game simulator', '/simulator/'], ['Pick a team quiz', '/tools/which-nfl-team-should-i-support/'], ['Super Bowl squares', '/tools/super-bowl-squares/'], ['All tools', '/tools/']]],
-  ['About', [['About', '/about/'], ['Methodology & sources', '/methodology/'], ['How we compare', '/how-we-compare/'], ['Contact', '/contact/'], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Disclaimer', '/disclaimer/'], ['Advertising disclosure', '/advertising-disclosure/']]],
-];
 const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefined);
 ---
 <!doctype html>
@@ -55,12 +49,7 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
   </div></div>}
   <slot />
 </main>
-<footer class="foot"><div class="stripe" aria-hidden="true"></div><div class="wrap">
-  <div class="cols">{foot.map(([h, l]) => <nav aria-label={h}><h2>{h}</h2><ul>{l.map(([n, u]) => <li><a href={u}>{n}</a></li>)}</ul></nav>)}</div>
-  <div class="fb"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" set:html={symbol('#fff', RED_ON_NAVY, '#12284c')} /><p><b>US NFL <i>Guide</i></b>Every team. Every season. One guide.</p></div>
-  <div class="legal"><p><strong>We are an independent website made by NFL fans.</strong> US NFL Guide is not affiliated with, endorsed by or sponsored by the National Football League or any of its teams. NFL, Super Bowl, team names and logos are trademarks of their owners and appear here only to identify the teams we write about.</p>
-  <p>Game data from <a href="https://github.com/nflverse/nflverse-data" rel="noopener">nflverse</a> (CC BY 4.0), processed by us. © {new Date(meta.updated).getFullYear()} US NFL Guide.</p></div>
-</div></footer>
+<Footer />
 <nav class="tabs" aria-label="Quick links">{tabs.map(([n, h, d]) => <a href={h} aria-current={cur(h)}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round" /></svg>{n}</a>)}</nav>
 <dialog id="sd" aria-label="Search"><form id="sf" role="search"><label class="vh" for="sq">Search the site</label><input id="sq" type="search" placeholder="Search teams, players, rules" autocomplete="off" enterkeyhint="go" /><button id="sx" type="button">Close</button></form><p id="sm" aria-live="polite">Teams, players, seasons, rules and tools.</p><ul id="sr"></ul></dialog>
 <script>import '../lib/site.mjs';</script>

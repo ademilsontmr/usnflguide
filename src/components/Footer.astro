@@ -1,0 +1,21 @@
+---
+import { symbol, RED_ON_NAVY } from '../lib/logo.mjs'; import Logo from './Logo.astro'; import { teamList, meta, updatedText } from '../lib/data.mjs';
+const divs = ['AFC', 'NFC'].flatMap((c) => ['East', 'North', 'South', 'West'].map((d) => [`${c} ${d}`, teamList.filter((t) => t.conf === c && t.div === d)]));
+const path = Astro.url.pathname; const cur = (h) => (path === h ? 'page' : undefined);
+const cols = [
+  ['Season', [['Schedule and scores', '/schedule/'], ['Standings', '/standings/'], ['Playoff picture', '/playoff-picture/'], ['Playoff predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/']]],
+  ['Explore', [['All 32 teams', '/teams/'], ['Players', '/players/'], ['Champions', '/champions/'], ['Past seasons', '/seasons/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/'], ['Football guide', '/guide/']]],
+  ['Tools', [['Team comparison', '/compare/'], ['Player comparison', '/compare-players/'], ['Game simulator', '/simulator/'], ['Pick a team quiz', '/tools/which-nfl-team-should-i-support/'], ['Super Bowl squares', '/tools/super-bowl-squares/'], ['All tools', '/tools/']]],
+  ['About', [['About us', '/about/'], ['Our data', '/methodology/'], ['How we compare', '/how-we-compare/'], ['Contact', '/contact/']]],
+];
+const legal = [['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Disclaimer', '/disclaimer/'], ['Ad disclosure', '/advertising-disclosure/']];
+---
+<footer class="foot"><div class="stripe" aria-hidden="true"></div><div class="wrap">
+  <nav class="ft" aria-labelledby="fth"><h2 id="fth">Go to your team</h2><div>{divs.map(([d, l]) => <section><h3>{d}</h3><ul>{l.map((t) => <li><a href={t.url} title={t.full} aria-current={cur(t.url)}><Logo id={t.id} /><span>{t.name}</span></a></li>)}</ul></section>)}</div></nav>
+  <div class="fm"><div class="fb"><a class="fl" href="/" aria-label="US NFL Guide home"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" set:html={symbol('#fff', RED_ON_NAVY, '#12284c')} /><span><b>US NFL <i>Guide</i></b>Every team. Every season. One guide.</span></a>
+    <button class="fs" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg>Search the guide</button>
+    <p class="fu">Data updated <time datetime={meta.updated}>{updatedText}</time></p></div>
+    <div class="fc">{cols.map(([h, l]) => <nav aria-label={h}><details open><summary><h2>{h}</h2></summary><ul>{l.map(([n, u]) => <li><a href={u} aria-current={cur(u)}>{n}</a></li>)}</ul></details></nav>)}</div></div>
+  <div class="legal"><p><strong>We are an independent website made by NFL fans.</strong> US NFL Guide is not affiliated with, endorsed by or sponsored by the National Football League or any of its teams. NFL, Super Bowl, team names and logos are trademarks of their owners and appear here only to identify the teams we write about. Game data from <a href="https://github.com/nflverse/nflverse-data" rel="noopener">nflverse</a> (CC BY 4.0), processed by us.</p></div>
+  <div class="fe"><nav aria-label="Legal"><ul>{legal.map(([n, u]) => <li><a href={u} aria-current={cur(u)}>{n}</a></li>)}</ul></nav><p>© {new Date(meta.updated).getFullYear()} US NFL Guide</p><button type="button" data-go="main">Back to top<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" /></svg></button></div>
+</div></footer>
