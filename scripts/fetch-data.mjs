@@ -3,6 +3,7 @@
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { parseCsv } from '../src/lib/csv.mjs';
 import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs'; import { holiday } from './holiday.mjs';
+import { live, guardGames, guardPlayers, snapshot } from './guard.mjs'; import { kickoffs } from './kickoffs.mjs';
 import { FRANCHISE, ELO, runElo, buildSeason, seedConference, simulateSeason, passerRating, winProb } from '../src/lib/model.mjs';
 
 const OUT = new URL('../src/data/generated/', import.meta.url);
@@ -93,13 +94,17 @@ async function main() {
   await mkdir(OUT, { recursive: true }); await mkdir(PUB, { recursive: true });
   const src = {}; const g0 = await get(GAMES); src[GAMES] = g0.etag;
   const games = loadGames(g0.text);
+  // What the live site knows. If it cannot be read the build stops, so nothing is ever compared with thin air.
+  const [ledger, before] = await Promise.all([live('ledger.json'), live('version.json')]); const history = JSON.parse(await readFile(new URL('../src/data/history.json', import.meta.url), 'utf8'));
+  const G = guardGames(games, history, ledger?.finals);
   const played = games.filter((g) => g.hs != null); 
   // A new season takes over once all 32 teams have played in it. Until then its games are kept in `future`.
   let season = played.at(-1).season; while (new Set(played.filter((g) => g.season === season && g.type === 'REG').flatMap((g) => [g.home, g.away])).size < 32) season--;
   const [ts, ps] = await Promise.all([get(teamUrl(season)), get(playerUrl(season))]);
   src[teamUrl(season)] = ts.etag; src[playerUrl(season)] = ps.etag;
 
-  const X = await extra({ get, games, season, teams, regNow: parseCsv(ps.text) }); Object.assign(src, X.src);
+  const regRows = parseCsv(ps.text); const X = await extra({ get, games, season, teams, regNow: regRows, slugs: ledger?.slugs, must: Object.keys(before?.sources ?? {}) });
+  const snap = snapshot({ rosters: X.rosters, inj: X.inj, regRows }); const L = guardPlayers(snap, ledger, ledger?.season === season); Object.assign(src, X.src);
   const { ratings, snaps } = runElo(games);
   const cur = games.filter((g) => g.season === season);
   const margin = (g) => (g.hs == null ? null : g.hs - g.as);
@@ -137,12 +142,21 @@ async function main() {
     save(OUT, 'players.json', pl), save(OUT, 'venues.json', venues(parseCsv(g0.text), JSON.parse(await readFile(new URL('../src/data/stadiums.json', import.meta.url))))), save(OUT, 'thanksgiving.json', holiday(parseCsv(g0.text), Object.fromEntries(Object.entries(teams).map(([t, x]) => [t, `${x.conf} ${x.div}`])))), save(OUT, 'h2h.json', h2h), save(OUT, 'backtest.json', backtest(games)),
     save(PUB, 'h2h.json', h2h), save(OUT, 'rosters.json', { rosters: X.rosters, inj: X.inj }), save(OUT, 'profiles.json', X.list), save(OUT, 'seasons.json', X.seasons),
     save(PUB, 'version.json', { built: meta.updated, sources: src }),
+    save(PUB, 'ledger.json', { season, finals: Object.fromEntries(played.filter((g) => !(g.id in history)).map((g) => [g.id, `${g.as}-${g.hs}`])), slugs: X.slugs, ...snap }),
   ]);
+  const changes = [...G.changes, ...L.changes], review = [...G.review, ...L.review]; const count = (...k) => changes.filter((c) => k.includes(c[0])).length; const finals = count('scores');
+  const teamChange = ledger && before?.sources?.[teamUrl(season)] !== ts.etag ? 32 : 0;
+  await save(PUB, 'status.json', { built: meta.updated, season, first: !ledger, sources: src, next: kickoffs(games), review,
+    cats: { news: null, injuries: [Object.keys(snap.hurt).length, count('injuries')], rosters: [Object.keys(snap.roster).length, count('rosters')], standings: [32, finals ? 32 : 0], players: [regRows.length, count('players')], teams: [32, teamChange], schedule: [games.length, finals], records: [Object.keys(history).length + meta.played, finals] },
+    changes: [...changes.filter((c) => c[0] !== 'players').slice(0, 80), ...(count('players') ? [['players', `${count('players')} jogadores com novos totais na temporada`]] : [])] });
+  review.forEach((r) => console.warn(`REVIEW: ${r}`)); console.log(`Compared with the live site: ${changes.length} changes, ${review.length} to review`);
   console.log(`Data ok: season ${season}, ${meta.played}/${meta.scheduled} games, last ${meta.lastGame}`);
 }
 
 if (process.env.OFFLINE) console.log('OFFLINE: using committed snapshot');
 else try { await main(); } catch (e) {
+  // On Cloudflare a failed update must stop here: the last good version stays online instead of the older copy in git.
+  if (process.env.CF_PAGES || process.env.STRICT) { console.error(`STOPPED, the live site was not touched. ${e.message}`); process.exit(1); }
   try { await readFile(new URL('season.json', OUT)); } catch { throw e; }
   console.warn(`WARNING: keeping previous snapshot. ${e.message}`);
 }

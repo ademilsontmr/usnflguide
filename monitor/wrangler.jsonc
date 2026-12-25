@@ -1,0 +1,15 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "usnflguide-monitor",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // One trigger, every ten minutes. The code decides what to do: 08:20, 14:20 and 20:20 in
+  // Brasilia are full cycles; other runs only act when an NFL game should have ended.
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "vars": { "SITE": "https://usnflguide.com" },
+  // Holds a single small key with the last 60 runs. Without an id, Wrangler creates the namespace on the first deploy.
+  "kv_namespaces": [{ "binding": "KV" }],
+  "observability": { "enabled": true }
+  // Secrets, never written here: ADMIN_PASSWORD, DEPLOY_HOOK_URL
+}

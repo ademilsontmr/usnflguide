@@ -1,0 +1,72 @@
+# Automatic updates
+
+```
+Cron (10 min) -> monitor Worker -> did a source change? -> deploy hook -> Pages build -> checks -> site
+                      |                                                         |
+                  KV: 1 key (last 60 runs)                 reads what the live site already shows
+```
+
+No D1, no R2, no AI, no paid API. Visitors only ever receive static files.
+
+## Where data lives
+
+| Data | Place | Kept |
+| --- | --- | --- |
+| Final scores 1999-2025 | `src/data/history.json` (git) | Forever, never overwritten |
+| Finals of later seasons, player status, player URLs | `/data/ledger.json`, published with the site | Replaced on each build |
+| Date of the last real change of each page | `/data/pages.json` | Replaced on each build |
+| Counts, changes and items to review | `/data/status.json` | Replaced on each build |
+| Run log | KV key `state` | Last 60 runs |
+
+Raw source files are never stored. After each season, add its finals to `history.json`.
+
+## Schedule (Brasilia time)
+
+| Time | Categories |
+| --- | --- |
+| 08:20 | Player stats, team stats, scores, standings, records |
+| 14:20 | Rosters, injuries, scores |
+| 20:20 | All seven categories that have a source |
+| Every 10 minutes | Only if a game should have ended, until its score is published |
+
+Twenty past, because the source publishes rosters and injuries at about 14:02. All pages come from one build,
+so a build always refreshes every category; the schedule decides which sources can start one.
+
+## Checks before anything goes live
+
+- 32 teams, sensible roster sizes, no sudden drop in players or games.
+- A final score older than three days is never replaced. The difference is listed for manual review.
+- A source that worked before and now fails stops the build.
+- Links, titles, canonicals and structured data are checked on every page.
+- A stopped build changes nothing: Pages keeps serving the previous version.
+- Pages without real changes keep their old date, so only changed files are uploaded and the sitemap stays honest.
+
+## Sources
+
+nflverse (CC BY 4.0, credited on the site). SportsDataIO and Sportradar need a commercial contract; their trials are
+for testing only. News has no source: reproducing articles needs a licence, so the category is shown as inactive.
+
+## Free plan use
+
+| Limit | Allowed | This system |
+| --- | --- | --- |
+| Cron triggers per account | 5 | 1 |
+| Worker requests per day | 100,000 | 144 plus panel visits |
+| KV writes per day | 1,000 | About 5 to 15 |
+| Pages builds per month | 500 per account | Stops itself at 400 |
+| Worker CPU per run | 10 ms | Reads headers and a 150 KB tail, never whole files |
+
+## Install
+
+1. Pages project > Settings > Builds: add a deploy hook for branch `main`. Its URL is a secret.
+2. Workers & Pages > Create > import this repository. Root directory `monitor`, deploy command `npx wrangler deploy`,
+   no build command. The first deploy creates the KV namespace.
+3. In the new Worker > Settings > Variables and Secrets, add two secrets: `DEPLOY_HOOK_URL` and
+   `ADMIN_PASSWORD` (12 characters or more). Any user name works with that password.
+4. Open the Worker address and press "Atualizar o site inteiro agora".
+
+## Rollback
+
+- Site: Pages project > Deployments > previous deployment > Rollback.
+- Stop updates: remove the cron trigger of `usnflguide-monitor`, or delete the deploy hook. The site stays online.
+- Code: `git revert` the commit and push.

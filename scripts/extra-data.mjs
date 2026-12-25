@@ -25,8 +25,8 @@ function pastSeason(y, games, teams, rows) {
   return { y, div, post: post.map(g4), blowout: by((g) => Math.abs(g.hs - g.as)), highest: by((g) => g.hs + g.as), games: reg.length, ppg: +(reg.reduce((s, g) => s + g.hs + g.as, 0) / reg.length).toFixed(1), leaders: { py: top('py'), ptd: top('ptd'), rate: top('rate', reg.length > 260 ? 238 : 224), ry: top('ry'), rtd: top('rtd'), rcy: top('rcy'), rec: top('rec'), rctd: top('rctd'), sk: top('sk'), di: top('di') } };
 }
 
-export async function extra({ get, games, season, teams, regNow }) {
-  const src = {}; const opt = async (u) => { try { const r = await get(u); src[u] = r.etag; return parseCsv(r.text); } catch (e) { console.warn(`Optional source missing: ${e.message}`); return []; } };
+export async function extra({ get, games, season, teams, regNow, slugs, must = [] }) {
+  const src = {}; const opt = async (u) => { try { const r = await get(u); src[u] = r.etag; return parseCsv(r.text); } catch (e) { if (must.includes(u)) throw e; console.warn(`Optional source missing: ${e.message}`); return []; } };
   const years = Array.from({ length: season - 1999 }, (_, i) => 1999 + i); const reg = { [season]: regNow }; const q = [...years];
   const [roster, injRows, weekRows, bioRows] = await Promise.all([opt(url.roster(season)), opt(url.inj(season)), opt(url.week(season)), get(url.bio).then((r) => parseCsv(r.text)),
     ...[0, 1, 2, 3, 4, 5].map(async () => { while (q.length) { const y = q.shift(); reg[y] = parseCsv((await get(url.reg(y))).text); } })]);
@@ -39,7 +39,7 @@ export async function extra({ get, games, season, teams, regNow }) {
   for (const r of injRows) { const t = fr(r.team); if (!(t in inj)) continue; const w = +r.week; if (!inj[t] || w > inj[t].week) inj[t] = { week: w, list: [] }; if (w === inj[t].week) inj[t].list.push([r.full_name, r.position, na(r.report_primary_injury) ?? na(r.practice_primary_injury), na(r.report_status), na(r.practice_status), r.gsis_id]); }
   for (const t in inj) if (inj[t]) { const o = { Out: 0, Doubtful: 1, Questionable: 2 }; const pr = (x) => (/^Did/.test(x[4] ?? '') ? 0 : /^Lim/.test(x[4] ?? '') ? 1 : 2); inj[t].list = inj[t].list.filter((x) => x[3] || pr(x) < 2).sort((a, b) => (o[a[3]] ?? 3) - (o[b[3]] ?? 3) || pr(a) - pr(b)); for (const x of inj[t].list) I[x[5]] = { w: inj[t].week, why: x[2], st: x[3], pr: x[4] }; }
   // Player pages
-  const file = new URL('../src/data/player-pages.json', import.meta.url); let keep = {}; try { keep = JSON.parse(await readFile(file, 'utf8')); } catch { /* first run */ }
+  const file = new URL('../src/data/player-pages.json', import.meta.url); let keep = {}; try { keep = JSON.parse(await readFile(file, 'utf8')); } catch { /* first run */ } keep = { ...slugs, ...keep };
   const bio = Object.fromEntries(bioRows.map((b) => [b.gsis_id, b])); const used = new Set(Object.values(keep)); const ids = new Set(Object.keys(keep));
   const cand = [...reg[season], ...(reg[season - 1] ?? [])].filter((r) => { const g = group(r.position); return g && notable(g, line(r)); }).sort((a, b) => a.player_id.localeCompare(b.player_id));
   for (const r of cand) { const id = r.player_id; if (ids.has(id)) continue; ids.add(id); let s = slugify(r.player_display_name); if (used.has(s)) s += `-${r.position.toLowerCase()}`; if (used.has(s)) s += `-${id.slice(-4)}`; used.add(s); keep[id] = s; }
@@ -53,5 +53,5 @@ export async function extra({ get, games, season, teams, regNow }) {
   for (const p of Object.values(P)) if (!p.tm || p.tm.length < 2) delete p.tm; // kept only when a player had two teams this season
   const list = Object.values(P).filter((p) => p.g && p.car.length); if (list.length < 200) throw new Error(`Only ${list.length} player pages`);
   const seasons = years.map((y) => pastSeason(y, games.filter((g) => g.season === y), teams, reg[y]));
-  return { src, rosters, inj, list, seasons, weekRows };
+  return { src, slugs: keep, rosters, inj, list, seasons, weekRows };
 }
