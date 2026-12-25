@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'; import Game from '../components/Game.astro'; import Team from '../components/Team.astro'; import Logo from '../components/Logo.astro';
-import { season, meta, byElo, teams, record, pctOdds, currentWeek, champion, titles, weekName, gamesOf, kickoff, clock, date, ord, updatedText, longDate, DIVS } from '../lib/data.mjs';
+import { season, meta, byElo, teams, record, pctOdds, currentWeek, champion, titles, weekName, gamesOf, kickoff, clock, date, ord, updatedText, longDate, DIVS, cards } from '../lib/data.mjs';
 const games = season.games.filter((g) => g.week === currentWeek);
 const contenders = [...byElo].sort((a, b) => b.odds.sb - a.odds.sb).slice(0, 8);
 const guides = [['/guide/how-football-works/', 'How football works', 'Downs, scoring and the clock, explained for someone watching a first game.'], ['/guide/nfl-playoffs-explained/', 'How the playoffs work', 'Seeds, byes, wild cards and what breaks a tie.'], ['/guide/nfl-history/', 'A short history of the NFL', 'From a car showroom in Ohio to the biggest TV audience in America.'], ['/guide/greatest-nfl-players/', 'The greatest players', 'Fifteen careers that changed how the game is played.'], ['/guide/nfl-overtime-rules/', 'Overtime rules', 'What happens after 60 minutes, in the season and in the playoffs.'], ['/guide/nfl-positions/', 'Every position explained', 'Who does what among the 22 players on the field.']];
@@ -24,7 +24,7 @@ const stripes = Array.from({ length: 13 }, (_, i) => i);
   <script is:inline>try{if(localStorage.getItem('team'))document.documentElement.classList.add('hasteam')}catch(e){}</script>
   <section id="my" aria-label="Your team"><div class="wrap"><div id="myb"></div></div></section>
   <section><div class="wrap"><div class="sec-h"><h2>{weekName(games[0])} games</h2><a href="/schedule/">Full schedule and scores</a><p class="stamp">Data updated <time datetime={meta.updated}>{updatedText}</time></p></div>
-    <div class="games hm">{games.map((g) => <Game g={g} />)}</div>{games.length > 6 && <p class="allg"><a class="btn ghost" href="/schedule/">See all {games.length} games</a></p>}</div></section>
+    <div class="games hm">{cards(games).map((g) => <Game g={g} />)}</div>{games.length > 6 && <p class="allg"><a class="btn ghost" href="/schedule/">See all {games.length} games</a></p>}</div></section>
   {season.games.some((g) => g.type === 'REG' && g.hs == null) && <section class="pp"><div class="wrap"><div><h2>Can your team still make it?</h2><p>Pick the winners of the remaining games and watch the seeds change, tiebreakers included.</p></div><a class="btn red" href="/playoff-predictor/">Open the playoff predictor</a></div></section>}
   <section class="band"><div class="wrap split"><div><div class="sec-h"><h2>Who can win it all</h2><a href="/playoff-picture/">Playoff picture</a><p>We play out the rest of the season 4,000 times after every data update.</p></div>
       <div class="tw"><table><thead><tr><th class="l" scope="col">Team</th><th scope="col">Record</th><th scope="col">Playoffs</th><th scope="col">Super Bowl</th></tr></thead><tbody>{contenders.map((t) => <tr><th scope="row"><Team id={t.id} /></th><td>{record(t)}</td><td>{pctOdds(t.odds.po)}</td><td><b>{pctOdds(t.odds.sb)}</b></td></tr>)}</tbody></table></div></div>

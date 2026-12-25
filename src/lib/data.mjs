@@ -6,6 +6,7 @@ import raw from '../data/teams.json';
 import history from '../data/champions.json';
 import stadiums from '../data/stadiums.json';
 import { winProb, ELO, DIVS } from './model.mjs';
+import { inOrder, cardOf } from './live.mjs';
 
 export { season, players, h2h, backtest, stadiums, winProb, ELO, DIVS };
 export const { meta } = season;
@@ -34,6 +35,8 @@ export function kickoff(g) {
   const est = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'short' }).format(probe).includes('EST');
   return `${g.day}T${g.time}:00${est ? '-05:00' : '-04:00'}`;
 }
+/** Games to play first, then finals from the newest. The browser moves live games to the front. */
+export const cards = (games) => inOrder(games.map((g) => ({ g, ...cardOf(kickoff(g), Boolean(g.time), g.hs != null) }))).map((x) => x.g);
 export const clock = (g) => { if (!g.time) return 'TBD'; const [h, m] = g.time.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'} ET`; };
 export const ROUND = { WC: 'Wild Card', DIV: 'Divisional Round', CON: 'Conference Championships', SB: 'Super Bowl' };
 export const weekName = (g) => (g.type === 'REG' ? `Week ${g.week}` : ROUND[g.type]);
