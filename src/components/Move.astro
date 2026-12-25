@@ -1,0 +1,6 @@
+---
+import { moves } from '../lib/data.mjs';
+const { n = 0, legend = false } = Astro.props;
+---
+{legend ? <p class="mvk"><span class="mv up" aria-hidden="true">▲</span> <span class="mv dn" aria-hidden="true">▼</span> Places gained or lost since Week {moves.since}</p>
+: n ? <span class={`mv ${n > 0 ? 'up' : 'dn'}`}><span aria-hidden="true">{n > 0 ? '▲' : '▼'}{Math.abs(n)}</span><span class="vh">{n > 0 ? 'up' : 'down'} {Math.abs(n)} since Week {moves.since}</span></span> : null}

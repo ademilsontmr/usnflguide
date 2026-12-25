@@ -5,7 +5,7 @@ import backtest from '../data/generated/backtest.json';
 import raw from '../data/teams.json';
 import history from '../data/champions.json';
 import stadiums from '../data/stadiums.json';
-import { winProb, ELO, DIVS } from './model.mjs';
+import { winProb, ELO, DIVS, movement } from './model.mjs';
 import { inOrder, cardOf } from './live.mjs';
 
 export { season, players, h2h, backtest, stadiums, winProb, ELO, DIVS };
@@ -19,6 +19,8 @@ export const teamList = Object.values(teams).sort((a, b) => a.full.localeCompare
 export const byElo = Object.values(teams).sort((a, b) => a.elo.rank - b.elo.rank);
 export const stadiumOf = (t) => stadiums.find((s) => s.id === t.stadium);
 
+/** Places won or lost since the end of week `since`, by team: `div` in the division, `seed` in the conference. */
+export const moves = movement(season.games, raw);
 export const record = (t) => `${t.w}-${t.l}${t.d ? `-${t.d}` : ''}`;
 export const rec3 = (w, l, d) => `${w}-${l}${d ? `-${d}` : ''}`;
 export const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 >> 3) ^ 1 && n % 10] || 'th');

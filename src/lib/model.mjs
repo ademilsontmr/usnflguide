@@ -121,6 +121,19 @@ export function seedConference(T, teams, conf, n = 7) {
   return { seeds, div };
 }
 
+/** Places gained (+) or lost (-) in the division and in the conference order since the end of week `since`.
+    That is the week before the latest one with at least half of its games played, so a lone Thursday game does not wipe out the arrows.
+    Empty before week 2 has a result and once the playoffs start, when the order no longer changes. */
+export function movement(games, teams) {
+  const out = { div: {}, seed: {} }; const played = games.filter((g) => g.hs != null); const reg = played.filter((g) => g.type === 'REG');
+  const half = (w) => { const l = games.filter((g) => g.type === 'REG' && g.week === w); return l.filter((g) => g.hs != null).length * 2 >= l.length; };
+  const last = Math.max(0, ...reg.map((g) => g.week).filter(half)); const before = reg.filter((g) => g.week < last); if (!before.length || reg.length < played.length) return out; out.since = last - 1;
+  const [now, old] = [reg, before].map((l) => buildSeason(l, teams, (g) => g.hs - g.as));
+  for (const c of ['AFC', 'NFC']) { const a = seedConference(now, teams, c, 16), b = seedConference(old, teams, c, 16);
+    a.seeds.forEach((t, i) => { out.seed[t] = b.seeds.indexOf(t) - i; }); for (const d of DIVS) a.div[d].forEach((t, i) => { out.div[t] = b.div[d].indexOf(t) - i; }); }
+  return out;
+}
+
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** Monte Carlo for the rest of a season, honouring every finished game. */
