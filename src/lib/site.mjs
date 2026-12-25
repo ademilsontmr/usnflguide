@@ -1,5 +1,5 @@
 // Runs on every page: search box and local kickoff times.
-import { search } from './search.mjs';
+import { search } from './search.mjs'; import { markLive } from './live.mjs';
 const D = document; const dl = D.getElementById('sd'), inp = D.getElementById('sq'), ul = D.getElementById('sr'); let idx = null;
 const show = () => { const { list: r, close } = idx ? search(idx, inp.value) : { list: [] }; ul.replaceChildren(...r.map((e) => { const li = D.createElement('li'), a = D.createElement('a'), b = D.createElement('b'), s = D.createElement('span'); a.href = e[2]; b.textContent = e[1]; s.textContent = e[0] === 'Player' ? e[3] : e[0]; a.append(b, s); li.append(a); return li; })); D.getElementById('sm').textContent = inp.value.trim() ? (idx ? (r.length ? (close ? `No exact match for “${inp.value.trim()}”. Closest results:` : '') : 'Nothing found. Try a team, a player’s last name or a topic.') : 'Loading…') : 'Teams, players, seasons, rules and tools.'; };
 const load = () => idx || fetch('/data/search.json').then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => { idx = x; show(); }).catch(() => { D.getElementById('sm').textContent = 'Search could not be loaded. Check your connection.'; });
@@ -11,8 +11,9 @@ const phone = matchMedia('(max-width:640px)'); const fold = () => D.querySelecto
 // Kickoffs are printed in Eastern Time and rewritten in the reader's own zone.
 export function localTimes(root = D) { const et = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', day: 'numeric' }); let n = 0;
   root.querySelectorAll('time[data-z]').forEach((t) => { const d = new Date(t.dateTime); if (isNaN(d) || et.format(d) === new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', day: 'numeric' }).format(d)) return; n++; const c = t.querySelector('[data-c]') ?? (t.dataset.z === 'c' ? t : null), y = t.querySelector('[data-d]') ?? (t.dataset.z === 'd' ? t : null); if (c) c.textContent = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); if (y) y.textContent = d.toLocaleDateString('en-US', y.dataset.w ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' }); });
-  if (n) D.querySelectorAll('.tz').forEach((e) => (e.textContent = 'Kickoff times are shown in your time zone.')); }
-localTimes();
+  if (n) D.querySelectorAll('.tz').forEach((e) => (e.textContent = 'Kickoff times are shown in your time zone.'));
+  return markLive(root); }
+if (localTimes()) setInterval(() => markLive(D), 6e4);
 // Jumps inside a page and to a part of another page, without adding anything to the address.
 const jump = (id, smooth) => { const e = D.getElementById(id); if (!e) return; e.closest('details')?.setAttribute('open', ''); if (!e.hasAttribute('tabindex')) e.tabIndex = -1; e.focus({ preventScroll: true }); if (id === 'main') scrollTo(0, 0); else e.scrollIntoView(smooth ? {} : { behavior: 'instant' }); };
 D.addEventListener('click', (e) => { const b = e.target.closest?.('[data-go]'); if (b) return jump(b.dataset.go, true); const a = e.target.closest?.('a[data-at]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) try { sessionStorage.setItem('at', `${a.pathname} ${a.dataset.at}`); } catch {} });
