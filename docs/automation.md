@@ -26,13 +26,14 @@ Raw source files are never stored. After each season, add its finals to `history
 
 | Time | Categories |
 | --- | --- |
-| 08:20 | Player stats, team stats, scores, standings, records |
-| 14:20 | Rosters, injuries, scores |
-| 20:20 | All seven categories that have a source |
+| 04:20 | All seven categories that have a source: last night's statistics (02:33) and rosters and injuries (04:04) |
+| 07:20 | All seven: the daily statistics (07:03) |
+| 14:20 | All seven: rosters and injuries (14:04) |
+| 22:20 | All seven: Sunday statistics (22:03) and the day's schedule changes |
 | Every 10 minutes | Only if a game should have ended, until its score is published |
 
-Twenty past, because the source publishes rosters and injuries at about 14:02. All pages come from one build,
-so a build always refreshes every category; the schedule decides which sources can start one.
+In brackets, when the source publishes, taken from its runs in December 2026. It follows New York time, so from March to
+early November everything comes out one hour earlier in Brasilia. All pages come from one build, so a build always refreshes every category.
 
 ## Checks before anything goes live
 

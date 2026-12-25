@@ -4,8 +4,9 @@ export const CATS = {
   standings: { name: 'Classificação', src: /games\.csv/ }, players: { name: 'Estatísticas de jogadores', src: /\/stats_player\// }, teams: { name: 'Estatísticas de times', src: /\/stats_team\// },
   schedule: { name: 'Jogos e placares', src: /games\.csv/ }, records: { name: 'Recordes e histórico', src: /games\.csv/ },
 };
-// Brasilia hour -> categories. Matches when the source publishes: statistics around 07:00, rosters and injuries around 14:00.
-export const SLOTS = { 8: ['players', 'teams', 'schedule', 'standings', 'records'], 14: ['rosters', 'injuries', 'schedule'], 20: ['schedule', 'standings', 'injuries', 'rosters', 'players', 'teams', 'records'] };
+// Brasilia hours of the full cycles, each shortly after the source publishes: statistics at 02:33 (after game nights), 07:03 and,
+// on Sundays, 19:03 and 22:03; rosters and injuries at 04:04 and 14:04. Any build refreshes everything, so every cycle checks every source.
+const ALL = Object.keys(CATS).filter((c) => CATS[c].src); export const SLOTS = { 4: ALL, 7: ALL, 14: ALL, 22: ALL };
 const MIN = 6e4, H = 60 * MIN; export const GAME_LENGTH = 2.6 * H, GIVE_UP = 30 * H, BUILD_TIMEOUT = 20 * MIN, MONTH_CAP = 400, KEEP = 60;
 export const brt = (t) => new Date(t - 3 * H); // Brazil has had no daylight saving since 2019
 // The trigger fires every ten minutes; a full cycle starts only at minute 20 of its hour.

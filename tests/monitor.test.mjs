@@ -22,8 +22,8 @@ test('unchanged pages keep their old date byte for byte', () => {
   const same = settle(page(b), b, first.entry); assert.equal(same.html, page(a)); assert.equal(same.changed, false); assert.equal(settle(page(b, 'y'), b, first.entry).changed, true);
 });
 test('kickoffs are converted from Eastern Time', () => { assert.equal(new Date(utc('2026-09-27', '13:00')).toISOString(), '2026-09-27T17:00:00.000Z'); assert.equal(new Date(utc('2026-12-24', '20:15')).toISOString(), '2026-12-25T01:15:00.000Z'); assert.equal(new Date(utc('2026-11-01', '09:30')).toISOString(), '2026-11-01T14:30:00.000Z'); assert.equal(kickoffs([{ id: 'x', day: '2026-12-24', time: '20:15', hs: null }], now).length, 1); });
-test('three daily cycles in Brasilia cover every category that has a source', () => {
-  assert.deepEqual([11, 17, 23, 3].map((h) => Boolean(slotOf(Date.UTC(2026, 11, 24, h, 20)))), [true, true, true, false]); for (const c in CATS) assert.equal(Object.values(SLOTS).flat().includes(c), Boolean(CATS[c].src));
+test('four daily cycles in Brasilia cover every category that has a source', () => {
+  assert.deepEqual([7, 10, 17, 25, 11, 23].map((h) => Boolean(slotOf(Date.UTC(2026, 11, 24, h, 20)))), [true, true, true, true, false, false]); for (const c in CATS) for (const l of Object.values(SLOTS)) assert.equal(l.includes(c), Boolean(CATS[c].src));
   assert.equal(new Date(nextRun(Date.parse('2026-12-24T12:00:00Z'))).toISOString(), '2026-12-24T17:20:00.000Z');
   assert.equal(slotOf(Date.UTC(2026, 11, 24, 17, 30)), null); assert.equal(new Date(nextRun(Date.parse('2026-12-25T01:20:00Z'), [['G', Date.parse('2026-12-25T01:15:00Z')]])).toISOString(), '2026-12-25T04:00:00.000Z');
 });
@@ -43,7 +43,7 @@ test('game hours build only when a final score is out', async () => {
   const v = world({ next, csv: `\n${row('G1', 17, 20)}\n` }); assert.deepEqual((await go(v, '2026-12-25T05:20:00Z')).log.finals, ['G1']); assert.ok(v.calls.includes('POST https://hook')); assert.deepEqual(finished('\nG1,', ['G1']), []);
 });
 test('a build that never arrives is marked as failed and retried only twice in game hours', async () => {
-  const next = [['G1', Date.parse('2026-12-25T01:15:00Z')]]; const w = world({ next, csv: `\n${row('G1', 17, 20)}\n` }); for (const h of ['05', '06', '07', '08', '09']) await go(w, `2026-12-25T${h}:20:00Z`); assert.equal(w.calls.filter((c) => c.startsWith('POST')).length, 2);
+  const next = [['G1', Date.parse('2026-12-25T01:15:00Z')]]; const w = world({ next, csv: `\n${row('G1', 17, 20)}\n` }); for (const h of ['05:00', '05:30', '06:00', '06:30', '07:00']) await go(w, `2026-12-25T${h}:00Z`); assert.equal(w.calls.filter((c) => c.startsWith('POST')).length, 2);
   assert.equal((await w.kv.get('state')).runs.filter((r) => r.result === 'falhou').length, 2);
 });
 test('the panel is closed without the password and refuses other origins', async () => {
