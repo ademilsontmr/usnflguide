@@ -64,12 +64,16 @@
   "cap": "EverBank Stadium from the air in January 2026."
  },
  "ford-field": {
-  "by": "starscream1211",
-  "lic": "CC BY-SA 3.0",
-  "url": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "page": "https://commons.wikimedia.org/wiki/File:Sunny_Ford_Field_-_panoramio.jpg",
-  "alt": "The curved brick and glass front of Ford Field in Detroit",
-  "cap": "The glass corner entrance of Ford Field, photographed in January 2010."
+  "by": "Michael Barera",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:New_York_Jets_vs._Detroit_Lions_2026_03_(Ford_Field).jpg",
+  "alt": "Inside a full Ford Field, with the stadium sign and video board above the end zone",
+  "cap": "Ford Field before the Lions hosted the Jets in September 2026.",
+  "at": [
+   0.5,
+   0.25
+  ]
  },
  "gillette-stadium": {
   "by": "U.S. Air Force, Kelly Galloway",
