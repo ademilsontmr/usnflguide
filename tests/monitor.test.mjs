@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { guardGames, guardPlayers } from '../scripts/guard.mjs'; import { settle, text } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
+import { guardGames, guardPlayers, guardTimes, kickoffTimes } from '../scripts/guard.mjs'; import { settle, text } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
 import { run, slotOf, finished, nextRun, CATS, SLOTS } from '../monitor/src/core.js'; import monitor, { allowed } from '../monitor/src/index.js';
 const now = Date.parse('2026-12-24T12:00:00Z'); const g = (id, day, as, hs) => ({ id, day, as, hs, away: 'NYJ', home: 'DET', season: 2026, week: 3 });
 test('settled scores are never overwritten, recent ones may be corrected', () => {
@@ -7,6 +7,9 @@ test('settled scores are never overwritten, recent ones may be corrected', () =>
   const r = guardGames([old, late, fresh, gone, g('new', '2026-12-23', 3, 0)], { old: '10-9' }, { late: '14-2', fresh: '20-20', gone: '7-6' }, now);
   assert.deepEqual([old.hs, late.as, fresh.as, gone.as], [9, 14, 21, 7]); assert.equal(r.review.length, 3); assert.equal(r.changes.length, 2);
   assert.throws(() => guardGames([], { old: '1-0' }, null, now), /disappeared/);
+});
+test('a moved kickoff is logged', () => {
+  const a = { ...g('x', '2027-01-03', null, null), time: '13:00' }, b = { ...a, day: '2027-01-02', time: '20:00' }; assert.deepEqual(guardTimes([b], kickoffTimes([a])), [['times', 'NYJ x DET (semana 3): de 03/01 13:00 ET para 02/01 20:00 ET']]); assert.equal(guardTimes([a], kickoffTimes([a])).length, 0); assert.equal(guardTimes([a], undefined).length, 0);
 });
 const T = Array.from({ length: 32 }, (_, i) => `T${i}`); const squad = () => ({ roster: Object.fromEntries(T.flatMap((t) => Array.from({ length: 53 }, (_, i) => [`${t}-${i}`, t]))), hurt: {}, stats: { a: [5, 100, 0, 0] }, names: { 'T0-0': 'Joe Doe', a: 'Al' } });
 test('player moves are logged and broken rosters stop the update', () => {

@@ -24,6 +24,13 @@ export function guardGames(games, history, finals, now = Date.now()) {
   return { changes, review };
 }
 
+/** Dates and Eastern kickoff times of games still to be played, and which of them moved since the last build. */
+export const kickoffTimes = (games) => Object.fromEntries(games.filter((g) => g.hs == null).map((g) => [g.id, `${g.day} ${g.time || ''}`.trim()]));
+export function guardTimes(games, prev) {
+  const show = (s) => { const [d, t] = s.split(' '); return `${d.slice(8)}/${d.slice(5, 7)}${t ? ` ${t} ET` : ''}`; }; const now = kickoffTimes(games);
+  return prev ? games.filter((g) => now[g.id] && prev[g.id] && now[g.id] !== prev[g.id]).map((g) => ['times', `${g.away} x ${g.home} (semana ${g.week}): de ${show(prev[g.id])} para ${show(now[g.id])}`]) : [];
+}
+
 /** Compact picture of players: roster place, injury status and season totals. */
 export function snapshot({ rosters, inj, regRows, fr }) {
   const roster = {}, hurt = {}, stats = {}, names = {};

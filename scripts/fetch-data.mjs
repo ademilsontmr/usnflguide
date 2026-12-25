@@ -3,7 +3,7 @@
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { parseCsv } from '../src/lib/csv.mjs';
 import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs'; import { holiday } from './holiday.mjs';
-import { live, guardGames, guardPlayers, snapshot } from './guard.mjs'; import { kickoffs } from './kickoffs.mjs';
+import { live, guardTimes, kickoffTimes, guardGames, guardPlayers, snapshot } from './guard.mjs'; import { kickoffs } from './kickoffs.mjs';
 import { FRANCHISE, ELO, runElo, buildSeason, seedConference, simulateSeason, passerRating, winProb } from '../src/lib/model.mjs';
 
 const OUT = new URL('../src/data/generated/', import.meta.url);
@@ -142,12 +142,12 @@ async function main() {
     save(OUT, 'players.json', pl), save(OUT, 'venues.json', venues(parseCsv(g0.text), JSON.parse(await readFile(new URL('../src/data/stadiums.json', import.meta.url))))), save(OUT, 'thanksgiving.json', holiday(parseCsv(g0.text), Object.fromEntries(Object.entries(teams).map(([t, x]) => [t, `${x.conf} ${x.div}`])))), save(OUT, 'h2h.json', h2h), save(OUT, 'backtest.json', backtest(games)),
     save(PUB, 'h2h.json', h2h), save(OUT, 'rosters.json', { rosters: X.rosters, inj: X.inj }), save(OUT, 'profiles.json', X.list), save(OUT, 'seasons.json', X.seasons),
     save(PUB, 'version.json', { built: meta.updated, sources: src }),
-    save(PUB, 'ledger.json', { season, finals: Object.fromEntries(played.filter((g) => !(g.id in history)).map((g) => [g.id, `${g.as}-${g.hs}`])), slugs: X.slugs, ...snap }),
+    save(PUB, 'ledger.json', { season, finals: Object.fromEntries(played.filter((g) => !(g.id in history)).map((g) => [g.id, `${g.as}-${g.hs}`])), slugs: X.slugs, times: kickoffTimes(cur), ...snap }),
   ]);
-  const changes = [...G.changes, ...L.changes], review = [...G.review, ...L.review]; const count = (...k) => changes.filter((c) => k.includes(c[0])).length; const finals = count('scores');
+  const changes = [...G.changes, ...guardTimes(cur, ledger?.times), ...L.changes], review = [...G.review, ...L.review]; const count = (...k) => changes.filter((c) => k.includes(c[0])).length; const finals = count('scores');
   const teamChange = ledger && before?.sources?.[teamUrl(season)] !== ts.etag ? 32 : 0;
   await save(PUB, 'status.json', { built: meta.updated, season, first: !ledger, sources: src, next: kickoffs(games), review,
-    cats: { news: null, injuries: [Object.keys(snap.hurt).length, count('injuries')], rosters: [Object.keys(snap.roster).length, count('rosters')], standings: [32, finals ? 32 : 0], players: [regRows.length, count('players')], teams: [32, teamChange], schedule: [games.length, finals], records: [Object.keys(history).length + meta.played, finals] },
+    cats: { news: null, injuries: [Object.keys(snap.hurt).length, count('injuries')], rosters: [Object.keys(snap.roster).length, count('rosters')], standings: [32, finals ? 32 : 0], players: [regRows.length, count('players')], teams: [32, teamChange], schedule: [games.length, finals + count('times')], records: [Object.keys(history).length + meta.played, finals] },
     changes: [...changes.filter((c) => c[0] !== 'players').slice(0, 80), ...(count('players') ? [['players', `${count('players')} jogadores com novos totais na temporada`]] : [])] });
   review.forEach((r) => console.warn(`REVIEW: ${r}`)); console.log(`Compared with the live site: ${changes.length} changes, ${review.length} to review`);
   console.log(`Data ok: season ${season}, ${meta.played}/${meta.scheduled} games, last ${meta.lastGame}`);
