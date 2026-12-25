@@ -31,15 +31,18 @@ export async function check({ status, cats, games, t, fetcher }) {
   return { urls, changed, finals, errors };
 }
 
+// Engines share what they receive, so one acceptance is enough. Cloudflare's outgoing addresses are shared and are often refused with 429.
+const ENGINES = ['https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow', 'https://yandex.com/indexnow'];
 /** Tells Bing and the other IndexNow engines which pages changed since the last accepted notice. Returns true when there is something to save. */
 export async function announce({ S, status, site, key, t, fetcher }) {
-  const N = S.notice ?? {}; if (!key || !(Date.parse(status.built) > (N.built ?? 0)) || (N.error && t - N.t < H - MIN)) return false;
+  const N = S.notice ?? {}; if (!key || !(Date.parse(status.built) > (N.built ?? 0)) || (N.error && t - N.t < 19 * MIN)) return false;
   try {
     const r = await fetcher(`${site}/data/pages.json?t=${t}`, { cf: { cacheTtl: 0 } }); if (!r.ok) throw new Error(`lista de páginas: HTTP ${r.status}`);
     const urlList = Object.entries(await r.json()).filter(([p, v]) => p.endsWith('/') && Date.parse(v[1]) > (N.built ?? 0)).map(([p]) => site + p).slice(0, 10000);
     if (!urlList.length && status.pages?.changed) throw new Error('lista de páginas ainda antiga');
-    if (urlList.length) { const q = await fetcher('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: new URL(site).host, key, keyLocation: `${site}/${key}.txt`, urlList }) }); if (q.status !== 200 && q.status !== 202) throw new Error(`HTTP ${q.status}`); }
-    S.notice = { built: Date.parse(status.built), t: urlList.length ? t : N.t, count: urlList.length || N.count };
+    let via; const refused = []; if (urlList.length) for (const u of ENGINES) { try { const q = await fetcher(u, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: new URL(site).host, key, keyLocation: `${site}/${key}.txt`, urlList }) }); if (q.status === 200 || q.status === 202) { via = new URL(u).host; break; } refused.push(`${new URL(u).host} ${q.status}`); } catch (e) { refused.push(`${new URL(u).host} ${e.message}`); } }
+    if (urlList.length && !via) throw new Error(refused.join(', '));
+    S.notice = { built: Date.parse(status.built), t: urlList.length ? t : N.t, count: urlList.length || N.count, via: via ?? N.via };
   } catch (e) { S.notice = { ...N, t, error: e.message }; }
   return true;
 }

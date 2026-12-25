@@ -18,7 +18,7 @@ No D1, no R2, no AI, no paid API. Visitors only ever receive static files.
 | Counts, changes and items to review | `/data/status.json` | Replaced on each build |
 | Run log | KV key `state` | Last 60 runs |
 
-After each new version the monitor sends the changed pages to IndexNow (`announce` in `monitor/src/core.js`), and retries hourly if refused. The key is public and served at `/<key>.txt`.
+After each new version the monitor sends the changed pages to IndexNow (`announce` in `monitor/src/core.js`), trying api.indexnow.org, Bing and Yandex in turn, and again every 20 minutes if all refuse (Cloudflare's shared addresses often get HTTP 429). The key is public and served at `/<key>.txt`.
 
 Raw source files are never stored. After each season, add its finals to `history.json`.
 
