@@ -9,7 +9,7 @@ export async function allowed(request, password) {
   const [a, b] = await Promise.all([digest(given.slice(given.indexOf(':') + 1)), digest(password)]); let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0;
 }
 export default {
-  async scheduled(event, env) { const { log } = await run({ kv: env.KV, site: env.SITE, hook: env.DEPLOY_HOOK_URL, t: event.scheduledTime }); console.log(JSON.stringify(log)); },
+  async scheduled(event, env) { const { log } = await run({ kv: env.KV, site: env.SITE, hook: env.DEPLOY_HOOK_URL, t: event.scheduledTime, key: env.INDEXNOW_KEY }); console.log(JSON.stringify(log)); },
   async fetch(request, env) {
     const url = new URL(request.url); if (!['/', '/run'].includes(url.pathname)) return new Response('Not found', { status: 404 });
     if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12) return new Response('Defina o segredo ADMIN_PASSWORD com pelo menos 12 caracteres.', { status: 503 });

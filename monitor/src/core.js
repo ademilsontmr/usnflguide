@@ -31,8 +31,21 @@ export async function check({ status, cats, games, t, fetcher }) {
   return { urls, changed, finals, errors };
 }
 
+/** Tells Bing and the other IndexNow engines which pages changed since the last accepted notice. Returns true when there is something to save. */
+export async function announce({ S, status, site, key, t, fetcher }) {
+  const N = S.notice ?? {}; if (!key || !(Date.parse(status.built) > (N.built ?? 0)) || (N.error && t - N.t < H - MIN)) return false;
+  try {
+    const r = await fetcher(`${site}/data/pages.json?t=${t}`, { cf: { cacheTtl: 0 } }); if (!r.ok) throw new Error(`lista de páginas: HTTP ${r.status}`);
+    const urlList = Object.entries(await r.json()).filter(([p, v]) => p.endsWith('/') && Date.parse(v[1]) > (N.built ?? 0)).map(([p]) => site + p).slice(0, 10000);
+    if (!urlList.length && status.pages?.changed) throw new Error('lista de páginas ainda antiga');
+    if (urlList.length) { const q = await fetcher('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: new URL(site).host, key, keyLocation: `${site}/${key}.txt`, urlList }) }); if (q.status !== 200 && q.status !== 202) throw new Error(`HTTP ${q.status}`); }
+    S.notice = { built: Date.parse(status.built), t: urlList.length ? t : N.t, count: urlList.length || N.count };
+  } catch (e) { S.notice = { ...N, t, error: e.message }; }
+  return true;
+}
+
 /** One execution. Reads the state once and writes it at most once, only when there is something to record. */
-export async function run({ kv, site, hook, t = Date.now(), fetcher = fetch, only = null, force = false }) {
+export async function run({ kv, site, hook, t = Date.now(), fetcher = fetch, only = null, force = false, key = null }) {
   const S = (await kv.get('state', 'json')) ?? { runs: [], pending: null, month: '', builds: 0 }; const slot = only ? [only] : slotOf(t); const log = { t, kind: only ? 'manual' : slot ? 'ciclo' : 'jogos', cats: slot ?? ['schedule', 'standings'], sources: 0, changed: [], finals: [], errors: [], action: '' };
   let status; try { const r = await fetcher(`${site}/data/status.json?t=${t}`, { cf: { cacheTtl: 0 } }); if (!r.ok) throw new Error(`HTTP ${r.status}`); status = await r.json(); } catch (e) { log.errors.push(`Site: ${e.message}`); log.action = 'O site não respondeu; nada foi feito'; return done(true); }
   let note = false; // the previous update has an outcome worth recording
@@ -41,6 +54,7 @@ export async function run({ kv, site, hook, t = Date.now(), fetcher = fetch, onl
     if (Date.parse(status.built) > S.pending) { if (r) { r.result = 'ok'; r.pages = status.pages?.changed ?? null; r.records = Object.values(status.cats).reduce((n, c) => n + (c?.[1] ?? 0), 0); r.review = status.review.length; } S.pending = null; S.fails = 0; note = true; }
     else if (t - S.pending > BUILD_TIMEOUT) { if (r) r.result = 'falhou'; S.pending = null; S.fails = (S.fails ?? 0) + 1; note = true; }
   }
+  if (!only && await announce({ S, status, site, key, t, fetcher })) note = true; // never blocks an update
   if (!slot && !ended(status.next, t).length) return done(false);
   if (S.pending) { log.action = 'Uma atualização já está em andamento'; return done(Boolean(only)); }
   const c = await check({ status, cats: slot ?? [], games: !only || only === 'schedule' || only === 'standings', t, fetcher }); Object.assign(log, { sources: c.urls.length + (slot ? 0 : 1), changed: c.changed.map((u) => u.split('/').pop()), finals: c.finals, errors: c.errors });

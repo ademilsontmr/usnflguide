@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { guardGames, guardPlayers, guardTimes, kickoffTimes } from '../scripts/guard.mjs'; import { settle, text } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
-import { run, slotOf, finished, nextRun, CATS, SLOTS } from '../monitor/src/core.js'; import monitor, { allowed } from '../monitor/src/index.js';
+import { readFileSync } from 'node:fs'; import { run, slotOf, finished, nextRun, CATS, SLOTS } from '../monitor/src/core.js'; import monitor, { allowed } from '../monitor/src/index.js';
 const now = Date.parse('2026-12-24T12:00:00Z'); const g = (id, day, as, hs) => ({ id, day, as, hs, away: 'NYJ', home: 'DET', season: 2026, week: 3 });
 test('settled scores are never overwritten, recent ones may be corrected', () => {
   const old = g('old', '2020-01-01', 10, 7), late = g('late', '2026-12-01', 1, 2), fresh = g('fresh', '2026-12-23', 21, 20), gone = g('gone', '2026-12-23', null, null);
@@ -50,4 +50,15 @@ test('the panel is closed without the password and refuses other origins', async
   const env = { ADMIN_PASSWORD: 'fixture-only-value', KV: world().kv, SITE: 'https://s' }; const auth = { authorization: `Basic ${btoa('admin:fixture-only-value')}` }; const f = (p, o) => monitor.fetch(new Request(`https://m${p}`, o), env);
   assert.equal((await f('/')).status, 401); assert.equal((await f('/run', { method: 'POST' })).status, 401); assert.equal((await f('/run', { method: 'POST', headers: { ...auth, origin: 'https://evil' } })).status, 403); assert.equal((await monitor.fetch(new Request('https://m/'), {})).status, 503);
   assert.equal(await allowed(new Request('https://m/', { headers: { authorization: `Basic ${btoa('admin:wrong')}` } }), env.ADMIN_PASSWORD), false); assert.equal(await allowed(new Request('https://m/', { headers: auth }), env.ADMIN_PASSWORD), true);
+});
+test('IndexNow gets only changed pages, once per version, and retries after an hour', async () => {
+  const cfg = readFileSync(new URL('../monitor/wrangler.jsonc', import.meta.url), 'utf8').match(/"INDEXNOW_KEY": "([0-9a-f]{32})"/)[1]; assert.equal(readFileSync(new URL(`../public/${cfg}.txt`, import.meta.url), 'utf8').trim(), cfg);
+  const w = world(), sent = []; let code = 202, fail = false; const A = '2026-12-24T01:00:00Z', B = '2026-12-24T17:55:00Z'; let pages = { '/': ['h', A], '/teams/': ['h', A], '/404.html': ['h', A] }; const base = w.fetcher;
+  const fetcher = async (u, o) => (u.includes('pages.json') ? Response.json(pages) : u.includes('indexnow') ? (sent.push(JSON.parse(o.body)), fail ? Promise.reject(new Error('rede')) : new Response('', { status: code })) : base(u, o)); const tick = (t, x) => go(w, t, { key: 'k', fetcher, ...x });
+  await tick('2026-12-24T18:00:00Z', { only: 'rosters' }); assert.equal(sent.length, 0);
+  await tick('2026-12-24T18:10:00Z'); assert.deepEqual(sent[0], { host: 's', key: 'k', keyLocation: 'https://s/k.txt', urlList: ['https://s/', 'https://s/teams/'] });
+  const saved = w.writes; await tick('2026-12-24T18:30:00Z'); assert.equal(sent.length, 1); assert.equal(w.writes, saved);
+  w.built = B; await tick('2026-12-24T18:40:00Z'); assert.equal(sent.length, 1); assert.match((await w.kv.get('state')).notice.error, /antiga/);
+  pages = { ...pages, '/teams/': ['i', B] }; code = 429; await tick('2026-12-24T18:50:00Z'); assert.equal(sent.length, 1); await tick('2026-12-24T19:40:00Z'); assert.equal(sent.length, 2); fail = true; await tick('2026-12-24T20:40:00Z'); assert.equal(sent.length, 3);
+  fail = false; code = 200; await tick('2026-12-24T21:40:00Z'); assert.deepEqual(sent[3].urlList, ['https://s/teams/']); assert.equal((await w.kv.get('state')).notice.error, undefined); await tick('2026-12-24T21:50:00Z'); assert.equal(sent.length, 4);
 });

@@ -1,5 +1,0 @@
-// Tells Bing and other IndexNow engines which pages changed. The key is public by design. Never fails a deploy.
-import { readdir, readFile } from 'node:fs/promises';
-const root = new URL('../', import.meta.url); const key = (await readdir(new URL('public/', root))).find((f) => /^[0-9a-f]{32}\.txt$/.test(f))?.slice(0, 32);
-try { const xml = await readFile(new URL('dist/sitemap.xml', root), 'utf8'); const day = new Date().toISOString().slice(0, 10); const urlList = [...xml.matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)].filter((m) => m[2] >= day).map((m) => m[1]);
-  if (!key || !urlList.length) console.log('IndexNow: nothing to send'); else { const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: 'usnflguide.com', key, keyLocation: `https://usnflguide.com/${key}.txt`, urlList }) }); console.log(`IndexNow: ${urlList.length} URLs, HTTP ${r.status}`); } } catch (e) { console.warn('IndexNow skipped:', e.message); }
