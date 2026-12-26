@@ -1,6 +1,6 @@
 ---
 // Share buttons: plain links, so no network loads anything until the reader clicks. The first and last need the browser and are hidden without it.
-const { url, title } = Astro.props; const u = encodeURIComponent(url), t = encodeURIComponent(title);
+const { url, title, what = 'page', choices = false } = Astro.props; const u = encodeURIComponent(url), t = encodeURIComponent(title);
 const line = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`; const fill = (d) => `<path d="${d}" fill="currentColor"/>`;
 const svg = (p) => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${p}</svg>`;
 const L = [
@@ -11,12 +11,15 @@ const L = [
 ];
 const html = `<button type="button" data-share hidden aria-label="Share">${svg(line('M8.700 10.700l6.600-3.900M8.700 13.300l6.600 3.900M9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 5.300a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 18.700a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'))}</button>${L.map(([n, h, p]) => `<a href="${h}" target="_blank" rel="noopener nofollow" aria-label="Share on ${n}">${svg(p)}</a>`).join('')}<a href="mailto:?subject=${t}&amp;body=${u}" aria-label="Share by email">${svg(line('M4 4.500h16a1.500 1.500 0 0 1 1.500 1.500v12a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V6A1.500 1.500 0 0 1 4 4.500zM3 6.500l9 6.500 9-6.500'))}</a><button type="button" data-copy hidden aria-label="Copy link">${svg(line('M9.500 7H7a5 5 0 0 0 0 10h2.500M14.500 7H17a5 5 0 0 1 0 10h-2.500M8.500 12h7'))}</button><span role="status"></span>`;
 ---
-<div class="share" role="group" aria-label="Share this article" data-url={url} data-title={title} set:html={html} />
+<div class="share" role="group" aria-label={`Share this ${what}`} data-url={url} data-title={title} data-choices={choices ? '' : undefined} set:html={html} />
 <script>
   document.querySelectorAll('.share').forEach((box) => {
-    const { url, title } = box.dataset; const say = box.querySelector('[role=status]'); const native = box.querySelector('[data-share]'), copy = box.querySelector('[data-copy]');
-    if (navigator.share) { native.hidden = false; native.onclick = () => navigator.share({ title, url }).catch(() => {}); }
-    if (navigator.clipboard) { copy.hidden = false; copy.onclick = async () => { try { await navigator.clipboard.writeText(url); say.textContent = 'Link copied'; } catch { say.textContent = 'Could not copy the link'; } setTimeout(() => { say.textContent = ''; }, 2500); }; }
+    // Pages that keep the reader's choices in the address (compare, simulator, predictor) share them too.
+    const { url, title, choices } = box.dataset; const link = () => url + (choices === undefined ? '' : location.search);
+    if (choices !== undefined) box.querySelectorAll('a').forEach((a) => { const h = a.href; a.addEventListener('click', () => { a.href = h.replace(encodeURIComponent(url), encodeURIComponent(link())); }); });
+    const say = box.querySelector('[role=status]'); const native = box.querySelector('[data-share]'), copy = box.querySelector('[data-copy]');
+    if (navigator.share) { native.hidden = false; native.onclick = () => navigator.share({ title, url: link() }).catch(() => {}); }
+    if (navigator.clipboard) { copy.hidden = false; copy.onclick = async () => { try { await navigator.clipboard.writeText(link()); say.textContent = 'Link copied'; } catch { say.textContent = 'Could not copy the link'; } setTimeout(() => { say.textContent = ''; }, 2500); }; }
   });
 </script>
-<style is:global>.share{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:0 0 1.2rem -.6rem}.share a,.share button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#4a6285;cursor:pointer}.share [hidden]{display:none}.share a:hover,.share button:hover{background:var(--sky);color:var(--navy)}.share span{font-size:.92rem;color:var(--mute)}@media (max-width:400px){.share{gap:0;justify-content:space-between;margin-inline:-.4rem}.share span:empty{display:none}.share span{width:100%;padding-left:.6rem}}</style>
+<style is:global>.share{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:0 0 1.2rem -.6rem}.share a,.share button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#4a6285;cursor:pointer}.head .share{margin:.8rem 0 -.6rem -.6rem}.share [hidden]{display:none}.share a:hover,.share button:hover{background:var(--sky);color:var(--navy)}.share span{font-size:.92rem;color:var(--mute)}@media (max-width:400px){.share{gap:0;justify-content:space-between;margin-inline:-.4rem}.head .share{margin-inline:-.4rem}.share span:empty{display:none}.share span{width:100%;padding-left:.6rem}}</style>

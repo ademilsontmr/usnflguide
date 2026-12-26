@@ -1,8 +1,7 @@
-import profiles from '../data/generated/profiles.json'; import ros from '../data/generated/rosters.json'; import { teams, meta, fmt, ord } from './data.mjs'; import { passerRating } from './model.mjs'; import { COLS, MAIN, val } from './pcols.mjs';
+import profiles from '../data/generated/profiles.json'; import ros from '../data/generated/rosters.json'; import { teams, meta, fmt, ord } from './data.mjs'; import { passerRating } from './model.mjs'; import { COLS, MAIN, val } from './pcols.mjs'; import { posName } from './positions.mjs';
 export { COLS, MAIN, val };
 export const { rosters, inj } = ros;
-const POS = { QB: 'quarterback', RB: 'running back', FB: 'fullback', WR: 'wide receiver', TE: 'tight end', K: 'kicker', DE: 'defensive end', DT: 'defensive tackle', NT: 'nose tackle', DL: 'defensive lineman', LB: 'linebacker', ILB: 'inside linebacker', OLB: 'outside linebacker', MLB: 'middle linebacker', CB: 'cornerback', FS: 'free safety', SS: 'strong safety', S: 'safety', SAF: 'safety', DB: 'defensive back' };
-export const posName = (p) => POS[p] ?? p;
+export { posName };
 export const ageOn = (b, d = meta.updated.slice(0, 10)) => (b ? +d.slice(0, 4) - +b.slice(0, 4) - (d.slice(5) < b.slice(5) ? 1 : 0) : null);
 export const height = (h) => (h ? `${Math.floor(h / 12)}′${h % 12}″` : null);
 export const total = (rows) => { const o = {}; for (const s of rows) for (const k in s) if (k === 'fgl') o[k] = Math.max(o[k] ?? 0, s[k]); else if (k !== 'rate') o[k] = +((o[k] ?? 0) + s[k]).toFixed(1); if (o.att) o.rate = +passerRating({ cmp: o.cmp ?? 0, att: o.att, yds: o.py ?? 0, td: o.ptd ?? 0, int: o.int ?? 0 }).toFixed(1); return o; };

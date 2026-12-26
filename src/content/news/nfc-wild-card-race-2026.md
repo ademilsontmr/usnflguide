@@ -9,7 +9,7 @@ keyword: "NFC wild card race"
 secondary: ["NFC playoff picture", "Vikings clinching scenarios", "Seahawks playoff chances", "Packers playoff scenarios", "Rams playoff hopes"]
 intent: "informational"
 teams: ["MIN", "SEA", "GB", "LA", "DET"]
-sources: [["nflverse: game results and schedule data", "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"]]
+sources: [["nflverse: game results and schedule data", "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"], ["NFL: 2026 playoff picture", "https://www.nfl.com/standings/playoff-picture"], ["NFL: tie-breaking procedures", "https://www.nfl.com/standings/tie-breaking-procedures"]]
 ---
 The NFC wild card race changed shape on Christmas Day. Chicago beat Green Bay 21-19 and Seattle beat Los Angeles 20-13, leaving the Packers and Rams at 8-7 with no margin for error.
 

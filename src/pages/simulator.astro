@@ -5,7 +5,7 @@ const g = [...season.games.filter((g) => g.hs == null)].filter((g) => g.week ===
 const a = CT[g.away], b = CT[g.home]; const p = winp(a.elo - b.elo - HFA); const pc = (x) => `${(100 * x).toFixed(0)}%`;
 const schema = [{ '@type': 'WebApplication', name: 'NFL Game Simulator', url: 'https://usnflguide.com/simulator/', applicationCategory: 'SportsApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Simulates any NFL matchup 10,000 times from ratings built on every result since 1999.' }];
 ---
-<Base title="NFL Game Simulator: Who Would Win? Free Predictions" description="Free NFL simulator. Pick any two teams and run the game 10,000 times using ratings built from every result since 1999. Win odds, projected score and margins." h1="NFL game simulator" lede="Choose the teams and the venue. We play the game 10,000 times and show you how often each side wins." crumbs={[['Simulator', '/simulator/']]} schema={schema} og="simulator" stamp>
+<Base choices title="NFL Game Simulator: Who Would Win? Free Predictions" description="Free NFL simulator. Pick any two teams and run the game 10,000 times using ratings built from every result since 1999. Win odds, projected score and margins." h1="NFL game simulator" lede="Choose the teams and the venue. We play the game 10,000 times and show you how often each side wins." crumbs={[['Simulator', '/simulator/']]} schema={schema} stamp>
   <section><div class="wrap"><div class="panel">
     <Picker a={a.id} b={b.id} la="Away team" lb="Home team" />
     <label class="chk"><input type="checkbox" id="neutral" /> Neutral field, like a Super Bowl</label>

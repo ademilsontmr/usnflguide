@@ -1,15 +1,15 @@
 ---
-import Base from '../../layouts/Base.astro'; import Rich from '../../components/Rich.astro'; import Share from '../../components/Share.astro'; import { news } from '../../lib/news.mjs'; import { teams, longDate } from '../../lib/data.mjs';
+import Base from '../../layouts/Base.astro'; import Rich from '../../components/Rich.astro'; import Share from '../../components/Share.astro'; import { ogOf } from '../../lib/og.mjs'; import { news } from '../../lib/news.mjs'; import { teams, longDate } from '../../lib/data.mjs';
 export function getStaticPaths() { return news.map((a) => ({ params: { slug: a.slug } })); }
 const i = news.findIndex((x) => x.slug === Astro.params.slug); const a = news[i]; const { Content } = a; const url = `https://usnflguide.com${a.url}`; const ID = 'tag:usnflguide.com,2026:';
 const older = news[i + 1], newer = news[i - 1]; // neighbours only, so a new article changes one old page and not all of them
-const modified = a.updated ?? a.published; const og = a.teams.length ? teams[a.teams[0]].slug : 'news';
-const schema = [{ '@type': 'NewsArticle', '@id': `${ID}article:${a.url}`, headline: a.h1, description: a.description, mainEntityOfPage: { '@id': url }, image: [`https://usnflguide.com/og/${og}.jpg`], datePublished: a.published, dateModified: modified, author: { '@id': `${ID}organization` }, publisher: { '@id': `${ID}organization` }, inLanguage: 'en-US', keywords: [a.keyword, ...a.secondary].join(', ') }];
+const modified = a.updated ?? a.published;
+const schema = [{ '@type': 'NewsArticle', '@id': `${ID}article:${a.url}`, headline: a.h1, description: a.description, mainEntityOfPage: { '@id': url }, image: [`https://usnflguide.com${ogOf(a.url)}`], datePublished: a.published, dateModified: modified, author: { '@id': `${ID}organization` }, publisher: { '@id': `${ID}organization` }, inLanguage: 'en-US', keywords: [a.keyword, ...a.secondary].join(', ') }];
 ---
-<Base title={a.title} description={a.description} h1={a.h1} lede={a.blurb} crumbs={[['News', '/news/'], [a.h1, a.url]]} type="article" og={og} schema={schema} modified={modified}>
+<Base title={a.title} description={a.description} h1={a.h1} lede={a.blurb} crumbs={[['News', '/news/'], [a.h1, a.url]]} type="article" schema={schema} modified={modified} share={false}>
   <section><div class="wrap two"><article class="prose">
     <p class="by">By US NFL Guide, <time datetime={a.published}>{longDate(a.published)}</time>{a.updated && <>. Updated <time datetime={a.updated}>{longDate(a.updated)}</time></>}</p>
-    <Share url={url} title={a.h1} />
+    <Share url={url} title={a.h1} what="article" />
     <Rich><Content /></Rich>
     {a.sources.length > 0 && <><h2>Sources</h2><ul>{a.sources.map(([n, u]) => <li><a href={u} rel="noopener">{n}</a></li>)}</ul></>}
     <p class="note">Records and odds are as of the publication date. Spotted a mistake? <a href="/contact/">Tell us</a>.</p>

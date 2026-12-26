@@ -1,11 +1,11 @@
 ---
-import { symbol } from '../lib/logo.mjs'; import Footer from '../components/Footer.astro'; import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
+import { symbol } from '../lib/logo.mjs'; import Footer from '../components/Footer.astro'; import Share from '../components/Share.astro'; import { ogOf } from '../lib/og.mjs'; import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
 import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { superBowls, meta, updatedText } from '../lib/data.mjs';
-const { title, description, h1, lede, crumbs = [], schema = [], og = 'default', type = 'website', stamp = false, noindex = false, modified, bare = false } = Astro.props;
+const { title, description, h1, lede, crumbs = [], schema = [], type = 'website', stamp = false, noindex = false, modified, bare = false, share = !bare && !noindex, choices = false } = Astro.props;
 const SITE = 'https://usnflguide.com'; const ID = 'tag:usnflguide.com,2026:';
-const path = Astro.url.pathname; const url = SITE + path; const img = `${SITE}/og/${og}.jpg`;
+const path = Astro.url.pathname; const url = SITE + path; const img = SITE + ogOf(path); // drawn by scripts/og.mjs after the build
 const trail = [['Home', '/'], ...crumbs];
 const graph = [
   { '@type': 'Organization', '@id': `${ID}organization`, name: 'US NFL Guide', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 }, description: 'Independent, fan-made guide to American professional football.' },
@@ -46,6 +46,7 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
     <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>
     <slot name="head-body"><h1>{h1}</h1>{lede && <p class="lede">{lede}</p>}</slot>
     {stamp && <p class="stamp">Data updated <time datetime={meta.updated}>{updatedText}</time></p>}
+    {share && <Share url={url} title={h1 ?? title} choices={choices} />}
   </div></div>}
   <slot />
 </main>

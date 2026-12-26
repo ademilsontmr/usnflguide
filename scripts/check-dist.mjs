@@ -1,11 +1,14 @@
 // Fails the build if a page breaks our SEO rules or an internal link is dead.
-import { readdir, readFile } from 'node:fs/promises'; import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises'; import { existsSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { ogOf } from '../src/lib/og.mjs';
 const D = new URL('../dist/', import.meta.url).pathname; const SITE = 'https://usnflguide.com'; const err = [], warn = [];
-const files = (await readdir(D, { recursive: true })).filter((f) => f.endsWith('.html')); const seen = { title: {}, desc: {}, h1: {} }; const ids = {}; const links = []; const incoming = new Set(['/']);
+const files = (await readdir(D, { recursive: true })).filter((f) => f.endsWith('.html')); const seen = { title: {}, desc: {}, h1: {} }; const ids = {}; const links = []; const incoming = new Set(['/']); const pics = {};
 const de = (s) => s.replace(/&#38;|&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;|&#34;/g, '"');
 for (const f of files) {
   const h = await readFile(D + f, 'utf8'); const path = '/' + f.replace(/index\.html$/, ''); const is404 = f === '404.html'; const e = (m) => err.push(`${path}: ${m}`);
   const g = (r) => h.match(r)?.[1]; const title = de(g(/<title>(.*?)<\/title>/s) ?? ''), desc = de(g(/<meta name="description" content="(.*?)"/s) ?? ''), can = g(/<link rel="canonical" href="(.*?)"/);
+  // Every page has its own share image, different from all the others.
+  const pic = ogOf(path); if (g(/<meta property="og:image" content="(.*?)"/) !== SITE + pic) e('og:image is not its own'); if (!existsSync(D + pic)) e(`missing share image ${pic}`); else { const k = createHash('sha256').update(await readFile(D + pic)).digest('hex'); if (pics[k]) e(`same share image as ${pics[k]}`); pics[k] = path; }
+  for (const m of h.matchAll(/https:\/\/usnflguide\.com(\/og\/[^"\s]+)/g)) if (!existsSync(D + m[1])) e(`missing image ${m[1]}`);
   const h1 = [...h.matchAll(/<h1[^>]*>(.*?)<\/h1>/gs)]; if (h1.length !== 1) e(`${h1.length} h1 tags`);
   if (!is404) { if (can !== SITE + path) e(`canonical ${can}`); if (!path.endsWith('/')) e('no trailing slash'); for (const [k, v] of [['title', title], ['desc', desc], ['h1', h1[0]?.[1].replace(/<[^>]+>/g, '')]]) { if (!v) e(`missing ${k}`); if (seen[k][v]) e(`duplicate ${k} with ${seen[k][v]}`); seen[k][v] = path; } }
   if (title.length > 65) warn.push(`${path}: title ${title.length}`); if (desc.length > 165 || (desc.length < 90 && !is404)) warn.push(`${path}: description ${desc.length}`);

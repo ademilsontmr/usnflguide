@@ -63,6 +63,14 @@ for testing only.
 - If the Action refuses an article, nothing changes on the site and GitHub e-mails the owner. The Control Center warns after 40 hours without a new article.
 - To pause: https://claude.ai/code/routines.
 
+## Share images (og:image)
+
+`scripts/og.mjs` runs after `astro build` and draws `dist/og/<page address>.jpg` for every page, new ones included. Nothing is stored in git. Visitors do not download them: only the apps where a link is shared, and search engines.
+
+- Drawings of fixed pages and guides: `scripts/og-art.mjs`. A page without one gets a football and its own title. News, players, teams, stadiums, seasons and rivalries need nothing.
+- Use only facts that rarely change, because apps keep a copy for days.
+- `check-dist.mjs` stops the build when a page has no image or shares one with another page.
+
 ## Free plan use
 
 | Limit | Allowed | This system |

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Team from '../../components/Team.astro'; import Game from '../../components/Game.astro'; import { rosters, inj, linkOf, why, practice, ageOn, posName } from '../../lib/people.mjs';
 import { teamList, teams, season, players, h2h, key, record, rec3, ord, pctOdds, fmt, date, longDate, clock, kickoff, weekName, gamesOf, METRICS, ranks, show, stadiumOf, titlesOf, superBowls, meta } from '../../lib/data.mjs';
+import { gameEvent } from '../../lib/events.mjs';
 export function getStaticPaths() { return teamList.map((t) => ({ params: { slug: t.slug }, props: { id: t.id } })); }
 const { id } = Astro.props; const t = teams[id];
 const docs = import.meta.glob('../../content/teams/*.md', { eager: true }); const doc = docs[`../../content/teams/${id}.md`]; const Story = doc.Content;
@@ -19,11 +20,11 @@ const sbs = superBowls.filter((x) => x.w === id || x.l === id);
 const sum = `${t.full} are ${record(t)} and ${ord(place)} in the ${t.division}. See ${meta.season} schedule, stats, playoff odds, championships, history and stadium facts.`;
 const S = 'https://usnflguide.com';
 const schema = [{ '@type': 'SportsTeam', '@id': `tag:usnflguide.com,2026:team:${id}`, name: t.full, sport: 'American football', url: S + t.url, logo: `${S}/logos/${id}.webp`, foundingDate: String(t.founded), memberOf: { '@type': 'SportsOrganization', name: 'National Football League', alternateName: 'NFL' }, location: { '@type': 'StadiumOrArena', '@id': `tag:usnflguide.com,2026:stadium:${st.id}`, url: `${S}/stadiums/${st.id}/`, name: st.name, address: st.city, maximumAttendeeCapacity: st.cap }, coach: { '@type': 'Person', name: coach } },
-  ...next.slice(0, 5).filter((g) => g.time).map((g) => ({ '@type': 'SportsEvent', name: `${teams[g.away].full} at ${teams[g.home].full}`, startDate: kickoff(g), eventStatus: 'https://schema.org/EventScheduled', sport: 'American football', location: { '@type': 'StadiumOrArena', name: g.stadium, address: g.neutral ? g.stadium : stadiumOf(teams[g.home]).city }, homeTeam: { '@type': 'SportsTeam', name: teams[g.home].full }, awayTeam: { '@type': 'SportsTeam', name: teams[g.away].full }, url: S + t.url }))];
+  ...next.slice(0, 5).filter((g) => g.time).map((g) => gameEvent(g, { home: teams[g.home], away: teams[g.away], start: kickoff(g), week: weekName(g), stadium: stadiumOf(teams[g.home]), url: t.url }))];
 const hist = t.elo.hist; const lo = Math.min(...hist) - 15, hi = Math.max(...hist) + 15; const pts = hist.map((v, i) => `${(10 + (i * 580) / Math.max(1, hist.length - 1)).toFixed(1)},${(130 - ((v - lo) * 115) / (hi - lo)).toFixed(1)}`);
 const move = hist.at(-1) - hist[0];
 ---
-<Base title={`${t.full}: ${meta.season} Record, Schedule, Stats & History`} description={sum.length > 158 ? sum.replace(' and stadium facts', '') : sum} h1={t.full} crumbs={[['Teams', '/teams/'], [t.full, t.url]]} schema={schema} og={t.slug} stamp>
+<Base title={`${t.full}: ${meta.season} Record, Schedule, Stats & History`} description={sum.length > 158 ? sum.replace(' and stadium facts', '') : sum} h1={t.full} crumbs={[['Teams', '/teams/'], [t.full, t.url]]} schema={schema} stamp>
   <Fragment slot="head-body"><div class="th" style={`--c:${t.color};--c2:${t.alt}`}><Logo id={id} size={150} eager alt={`${t.full} logo`} /><div><h1>{t.full}</h1><p class="lede">{doc.frontmatter.tagline}</p><button class="btn ghost favb" id="fv" type="button" data-id={id} aria-pressed="false">Make this my team</button></div></div></Fragment>
   <div class="bar" style={`background:linear-gradient(90deg,${t.color} 70%,${t.alt} 70%)`} aria-hidden="true"></div>
   <section><div class="wrap"><h2 class="vh">Team facts</h2><dl class="facts">

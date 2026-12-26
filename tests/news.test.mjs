@@ -7,6 +7,8 @@ test('a bad article is refused with the reasons', () => {
   has(ok.replace(/\n---\n[\s\S]*/, '\n---\nToo short.\n'), /600 at least/); has(`${ok}\n<script>x</script>`, /no HTML/); has(`${ok}\n[x](http://a.b)`, /link not accepted/); has(ok, /already an article/, { others: [{ ...parse(ok).meta, slug: 'x' }] }); has(ok, /today in New York/, { today: '2020-01-01' }); has('hello', /front matter/); has(ok.replace(/^intent: /m, 'photo: "x"\nintent: '), /no images/); has(`${ok}\n![x](/x.png)`, /no images/);
   assert.equal(count('| a | b |\n| --- | --- |\n## One [two](/x/) three'), 5);
 });
+test('an article needs two sources from different sites', () => { const ok = read(files[0]); const src = (l) => check(ok.replace(/^sources: .*$/m, () => `sources: ${JSON.stringify(l)}`), ctx).filter((p) => /^sources/.test(p)).length; const A = ['Data', 'https://github.com/nflverse/nfldata'], B = ['NFL', 'https://www.nfl.com/standings/'], C = ['NFL 2', 'https://nfl.com/x'];
+  assert.equal(src([A, B]), 0); assert.equal(src([A]), 1); assert.equal(src([B, C]), 1); assert.equal(src([]), 1); assert.equal(src([A, ['x', 'http://a.b']]), 1); });
 test('the daily article counts as the robot and has its own line in the history', () => {
   const t = '2026-12-27T10:20:00Z'; const h = chronicle({ prev: { sha: 'a', events: [] }, old: { '/': ['h', t] }, changed: ['/', '/news/x/'], titles: { '/': 'Home', '/news/x/': 'X' }, now: t, cats: { news: [2, 1] }, sha: 'b', note: '[CF-Pages-Skip] News: X' });
   assert.deepEqual(h.events.map((e) => [e.new, e.by, e.why]), [[true, 'robot', 'Artigo do dia'], [false, 'robot', 'Dados novos: artigos (1)']]);

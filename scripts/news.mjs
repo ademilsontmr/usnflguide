@@ -25,7 +25,8 @@ export function check(raw, { file, others = [], teams = {}, today } = {}) {
   need(count(body) >= 600, `the text has ${count(body)} words; 600 at least`); need(!/^# /m.test(body), 'no H1 inside the text'); need((body.match(/^## /gm) ?? []).length >= 3, 'use at least 3 H2 headings'); need(!/<[a-z!/]/i.test(body), 'no HTML in the text'); need(!/!\[/.test(body), 'no images: News articles have text only'); need(!('photo' in meta), 'remove photo: News articles have no images');
   const links = [...body.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]); need(new Set(links.filter((l) => l.startsWith('/'))).size >= 3, 'use at least 3 different internal links');
   for (const l of links) need(l.startsWith('/') ? /^\/([\w-]+\/)*$/.test(l) : /^https:\/\/[^#]+$/.test(l), `link not accepted: ${l}`);
-  need(meta.sources.length > 0 && meta.sources.every((s) => Array.isArray(s) && s.length === 2 && /^https:\/\/[^#\s]+$/.test(s[1])), 'sources: at least one ["Name", "https://..."], without #');
+  const okSources = meta.sources.every((s) => Array.isArray(s) && s.length === 2 && /^https:\/\/[^#\s]+$/.test(s[1])); need(okSources, 'sources: write each one as ["Name", "https://..."], without #');
+  if (okSources) need(new Set(meta.sources.map((s) => new URL(s[1]).host.replace(/^www\./, ''))).size >= 2, 'sources: at least 2 from different sites, both opened and used; for example nflverse data and an official nfl.com page');
   need(!/\b(as an ai|language model|artificial intelligence|lorem ipsum|TODO|TBD)\b/i.test(`${body} ${meta.h1}`), 'remove leftovers or remarks about how the text was written');
   for (const t of meta.teams) need(teams[t], `unknown team ${t}`);
   for (const o of others) for (const k of ['slug', 'title', 'h1', 'description', 'keyword']) need(low(o[k]) !== low(meta[k]), `${k} is already used by ${o.slug}`); need(!others.some((o) => o.published === meta.published), `there is already an article dated ${meta.published}`);

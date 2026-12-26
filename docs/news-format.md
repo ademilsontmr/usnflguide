@@ -15,7 +15,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `secondary` | At least 3 related keywords |
 | `intent` | `informational`, `commercial`, `transactional` or `navigational` |
 | `teams` | Team codes from `src/data/teams.json`, the most important first (its card is the social image). `[]` when none |
-| `sources` | `[["Name", "https://..."]]`, pages really used, without `#` |
+| `sources` | `[["Name", "https://..."]]`, pages really used, without `#`. At least 2 from different sites: normally the nflverse data plus an official page (nfl.com, operations.nfl.com, a team site) that you opened and that confirms the key facts. Never list a page you did not open |
 
 Text in Markdown: 600 words or more, at least 3 `##` headings, `###` for details, tables and lists when they help, at least 3 internal links with a slash at both ends, no `#` in links, no HTML, no H1.
 
