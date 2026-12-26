@@ -9,7 +9,6 @@ keyword: "AFC North playoff race"
 secondary: ["AFC North standings", "Bengals playoff chances", "Steelers playoff scenarios", "Browns playoff chances", "NFL division tiebreakers"]
 intent: "informational"
 teams: ["CIN", "PIT", "CLE", "BAL"]
-photo: "paycor-stadium"
 sources: [["nflverse: game results and schedule data", "https://github.com/nflverse/nfldata"], ["NFL: tie-breaking procedures", "https://www.nfl.com/standings/tie-breaking-procedures"]]
 ---
 The AFC North playoff race is the tightest division fight left in the conference. Cincinnati is 9-5, Pittsburgh is 8-5-1 and Cleveland is 8-6, with three games each to play. All three can still win the division, and all three can do it without waiting for much help.

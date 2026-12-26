@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro'; import Game from '../components/Game.astro'; import { season, cards, weekName, date } from '../lib/data.mjs';
+// The week being played, plus the next one when few games are left.
+const open = season.games.filter((g) => g.hs == null); const weeks = [...new Set(open.map((g) => g.week))]; let next = open.filter((g) => g.week === weeks[0]); if (next.length < 4 && weeks[1]) next = [...next, ...open.filter((g) => g.week === weeks[1])];
+const done = season.games.filter((g) => g.hs != null); const last = done.slice(-6).reverse(); const two = new Set(next.map((g) => g.week)).size > 1; const first = season.future[0];
+---
+<Base title="NFL Live Now: Games Being Played and Next Kickoffs" description="See which NFL games are live right now, when the next one kicks off in your time zone, who is favored to win and the latest final scores of the week." h1="NFL games live now" lede="Which games are on, what comes next and how the last ones ended." crumbs={[['Live', '/live/']]} og="season" stamp>
+  <section><div class="wrap"><div id="ls" role="status"><p><b>{next.length ? 'Games in progress are marked Live below.' : 'No game is scheduled right now.'}</b></p></div>
+    {next.length > 0 ? <><div class="sec-h"><h2>{two ? 'Next games' : `${weekName(next[0])} games`}</h2><a href="/schedule/">Full schedule</a><p class="tz">Kickoff times are US Eastern.</p></div><div class="games" id="lg">{cards(next).map((g) => <Game g={g} week={two} />)}</div></> : <p>{first ? <>The {first.season} season opens on {date(first.day, { weekday: 'long', month: 'long', day: 'numeric' })}. </> : 'The next schedule is not out yet. '}See the <a href="/schedule/">schedule and results</a>.</p>}</div></section>
+  {last.length > 0 && <section class="band"><div class="wrap"><div class="sec-h"><h2>Latest final scores</h2><a href="/standings/">Standings</a></div><div class="games">{last.map((g) => <Game g={g} week />)}</div></div></section>}
+  <section><div class="wrap prose"><h2>What “live” means here</h2><p>A game is marked live from its scheduled kickoff and for the next 3 hours and 15 minutes, about as long as a game takes. We do not show the score during play: our data source publishes final scores only, usually a few hours after the last whistle. A delayed start or a long overtime can make the mark a little early or late.</p><p>For the action itself, see <a href="/guide/how-to-watch-nfl/">how to watch the NFL</a>. While you wait for a kickoff, <a href="/simulator/">simulate the game</a> or check the <a href="/playoff-picture/">playoff picture</a>.</p></div></section>
+</Base>
+<script>
+  import { phase, upNext } from '../lib/live.mjs';
+  const box = document.getElementById('ls')!, grid = document.getElementById('lg');
+  const games = grid ? [...grid.querySelectorAll<HTMLElement>('.game')].map((g) => ({ d: Date.parse(g.querySelector<HTMLTimeElement>('time[data-z]')?.dateTime ?? ''), n: [...g.querySelectorAll('.tm')].map((t) => t.textContent!.trim()).join(' at ') })).filter((g) => g.d) : [];
+  const span = (ms: number) => { const m = Math.max(1, Math.round(ms / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `${d} d ${h % 24} h` : h ? `${h} h ${m % 60} min` : `${m} min`; };
+  const list = (l: { n: string }[]) => (l.length > 3 ? `${l.length} games` : l.map((g) => g.n).join(', '));
+  const tick = () => { const now = Date.now(), on = games.filter((g) => phase(g.d, now) === 'live'), k = upNext(games.map((g) => g.d), now), nx = games.filter((g) => g.d === k); if (!games.length) return;
+    const b = document.createElement('b'), s = document.createElement('span'); b.textContent = on.length ? `${on.length} ${on.length === 1 ? 'game is' : 'games are'} on now${on.length < 4 ? `: ${list(on)}` : ''}` : 'No game is being played right now.'; s.textContent = k ? `Next kickoff in ${span(k - now)}: ${list(nx)}.` : '';
+    const text = b.textContent + s.textContent; if (box.dataset.t === text) return; box.dataset.t = text; box.classList.toggle('on', on.length > 0); const p = document.createElement('p'); p.append(b, s); box.replaceChildren(p); };
+  tick(); if (games.length) setInterval(tick, 6e4);
+</script>
+<style is:global>#ls{border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:var(--r);background:var(--wash);padding:1rem 1.2rem;margin-bottom:1.8rem}#ls.on{border-color:var(--red);background:#fff8f9}#ls p{margin:0;display:grid;gap:.25rem}#ls b{font:700 1.2rem/1.35 var(--display);color:var(--navy)}#ls span{color:var(--mute)}</style>

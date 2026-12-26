@@ -15,9 +15,10 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `secondary` | At least 3 related keywords |
 | `intent` | `informational`, `commercial`, `transactional` or `navigational` |
 | `teams` | Team codes from `src/data/teams.json`, the most important first (its card is the social image). `[]` when none |
-| `photo` | A key of `src/data/photos.json`. These are the only licensed photos; ALT text and credit come from there. Choose the stadium that fits the story |
 | `sources` | `[["Name", "https://..."]]`, pages really used, without `#` |
 
-Text in Markdown: 600 words or more, at least 3 `##` headings, `###` for details, tables and lists when they help, at least 3 internal links with a slash at both ends, no `#` in links, no HTML, no images, no H1.
+Text in Markdown: 600 words or more, at least 3 `##` headings, `###` for details, tables and lists when they help, at least 3 internal links with a slash at both ends, no `#` in links, no HTML, no H1.
+
+No images: News articles and the News list have text only. There is no `photo` key and the checker refuses one.
 
 See `src/content/news/afc-north-playoff-race-2026.md` for a complete example.

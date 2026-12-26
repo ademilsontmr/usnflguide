@@ -1,10 +1,13 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { phase, upNext, inOrder, cardOf } from '../src/lib/live.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { phase, badge, upNext, inOrder, cardOf } from '../src/lib/live.mjs';
 const k = Date.parse('2026-12-24T20:15:00-05:00'), m = 6e4;
 test('a game is live from kickoff for 3 h 15 min, then waits for its score', () => {
   assert.equal(phase(k, k - 1), ''); assert.equal(phase(k, k), 'live'); assert.equal(phase(k, k + 194 * m), 'live');
   assert.equal(phase(k, k + 195 * m), 'wait'); assert.equal(phase(k, k + 30 * 60 * m), ''); assert.equal(phase(NaN, k), ''); });
 test('up next is the earliest kickoff to come, however far', () => {
   assert.equal(upNext([k + 60 * m, k + 30 * m, k - m], k), k + 30 * m); assert.equal(upNext([k + 72 * 60 * m, k - m], k), k + 72 * 60 * m); assert.equal(upNext([k - m], k), null); assert.equal(upNext([], k), null); });
+test('header button: live wins, then a kickoff within 3 hours, otherwise nothing', () => {
+  assert.equal(badge([k, k + 240 * m], k + 100 * m), 'live'); assert.equal(badge([k], k - 180 * m), k); assert.equal(badge([k], k - 181 * m), null); assert.equal(badge([k], k), 'live');
+  assert.equal(badge([k, k + 240 * m], k + 200 * m), k + 240 * m); assert.equal(badge([k], k + 200 * m), null); assert.equal(badge([], k), null); });
 test('cards: live, up next, waiting, later, finals from the newest', () => {
   const H = 60 * m, c = (n, h, final = false) => ({ n, d: k + h * H, timed: true, final }); const names = (l, now) => inOrder(l, now).map((x) => x.n).join();
   const week = [c('old', -72, true), c('new', -24, true), c('a', 0), c('b', 4), c('c', 8), c('d', 8)];

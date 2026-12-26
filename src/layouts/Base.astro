@@ -15,7 +15,7 @@ const graph = [
   ...schema,
 ];
 const nav = [['Teams', '/teams/'], ['Players', '/players/'], ['Schedule', '/schedule/'], ['Standings', '/standings/'], ['Playoffs', '/playoff-picture/'], ['Compare', '/compare/'], ['Simulator', '/simulator/'], ['Champions', '/champions/'], ['News', '/news/'], ['Guide', '/guide/'], ['Tools', '/tools/']];
-const more = [['Predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Seasons', '/seasons/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/']];
+const more = [['Live games', '/live/'], ['Predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Seasons', '/seasons/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/']];
 const tabs = [['Scores', '/schedule/', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'], ['Standings', '/standings/', 'M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6'], ['Teams', '/teams/', 'M12 3l8 3v6c0 5-3.500 7.700-8 9-4.500-1.300-8-4-8-9V6z'], ['Simulate', '/simulator/', 'M7 4l13 8-13 8z'], ['Guide', '/guide/', 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14']];
 const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefined);
 ---
@@ -39,7 +39,7 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="US NFL Guide home"><svg viewBox="0 0 64 64" aria-hidden="true" set:html={symbol()} /><span>US NFL <b>Guide</b></span></a>
   <nav class="nav" aria-label="Main"><ul>{nav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav>
-  <div class="rt"><button class="sbtn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg></button><details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{[...nav, ...more].map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details></div>
+  <div class="rt"><a class="lv" href="/live/" hidden aria-current={cur('/live/')}>Live</a><button class="sbtn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg></button><details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{[...nav, ...more].map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details></div>
 </div></header>
 <main id="main" tabindex="-1">
   {!bare && <div class="head"><div class="wrap">

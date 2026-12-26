@@ -1,11 +1,4 @@
 ---
-import Base from '../../layouts/Base.astro'; import { news } from '../../lib/news.mjs'; import { longDate } from '../../lib/data.mjs';
-const [first, ...rest] = news;
-const schema = [{ '@type': 'ItemList', name: 'NFL news and analysis', itemListElement: news.slice(0, 30).map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.h1, url: `https://usnflguide.com${a.url}` })) }];
+import NewsList from '../../components/NewsList.astro';
 ---
-<Base title="NFL News & Analysis: Playoff Races, Teams and Players" description="Fresh NFL news and analysis every day: playoff races, team form, player numbers and the rules behind the headlines, explained in plain English." h1="NFL news and analysis" lede="One new article a day on the races, the teams and the numbers behind them." crumbs={[['News', '/news/']]} type="collection" og="news" schema={schema} modified={first.published}>
-  <section><div class="wrap"><a class="lead" href={first.url}><picture><source type="image/avif" srcset={[480, 800, 1200].map((s) => `/photos/${first.photo}-${s}.avif ${s}w`).join(', ')} sizes="(max-width:819px) calc(100vw - 32px), 560px" /><img src={`/photos/${first.photo}.webp`} width="800" height="450" alt="" /></picture><span><small><time datetime={first.published}>{longDate(first.published)}</time></small><b>{first.h1}</b><span>{first.blurb}</span></span></a>
-  {rest.length > 0 && <><h2 class="more">Earlier articles</h2><ul class="links cols">{rest.map((a) => <li><a href={a.url}><b>{a.h1}</b><span>{a.blurb}</span><small><time datetime={a.published}>{longDate(a.published)}</time></small></a></li>)}</ul></>}</div></section>
-  <section class="band"><div class="wrap prose"><h2>Follow the season</h2><p>Scores and kickoff times are on the <a href="/schedule/">schedule</a>, every race is in the <a href="/playoff-picture/">playoff picture</a>, and the <a href="/guide/">football guide</a> explains any rule you meet along the way.</p></div></section>
-</Base>
-<style>.lead{display:grid;gap:1.2rem;color:var(--ink);text-decoration:none;align-items:center}.lead img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#e3e9f4}.lead>span{display:grid;gap:.5rem}.lead b{font:800 clamp(1.4rem,1.1rem + 1.4vw,2.1rem)/1.2 var(--display);color:var(--navy);text-wrap:balance}.lead:hover b{color:var(--blue);text-decoration:underline}.lead span span{color:var(--mute)}small{color:var(--mute);font-size:.9rem}.more{margin:2.4rem 0 1rem}@media (min-width:820px){.lead{grid-template-columns:1.1fr 1fr;gap:2.2rem}}</style>
+<NewsList />

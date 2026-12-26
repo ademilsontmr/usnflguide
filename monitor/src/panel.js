@@ -107,7 +107,7 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
   const pages = (isNew) => (events ?? []).filter((x) => x.new === isNew).reduce((s, x) => s + x.n, 0);
   const outcome = runs.find((r) => r.result && r.result !== 'publicando');
   // An article counts from the page itself, so a day in which the writer delivered nothing also shows.
-  const article = Math.max(0, ...(history?.events ?? []).filter((x) => x.new && x.pages.some(([p]) => /^\/news\/./.test(p))).map((x) => Date.parse(x.t)));
+  const article = Math.max(0, ...(history?.events ?? []).filter((x) => x.new && x.pages.some(([p]) => /^\/news\/(?!page\/)./.test(p))).map((x) => Date.parse(x.t)));
   const cycle = runs.find((r) => r.kind === 'ciclo');
   const errs = runs.flatMap((r) => r.errors.map((x) => [when(r.t), e(x)])).slice(0, 25);
   const hours = (c) => Object.entries(SLOTS).filter(([, l]) => l.includes(c)).map(([h]) => `${h.padStart(2, '0')}:20`).join(', ');

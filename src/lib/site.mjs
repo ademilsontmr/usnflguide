@@ -1,5 +1,5 @@
 // Runs on every page: search box and local kickoff times.
-import { search } from './search.mjs'; import { markLive } from './live.mjs';
+import { search } from './search.mjs'; import { markLive, badge } from './live.mjs';
 const D = document; const dl = D.getElementById('sd'), inp = D.getElementById('sq'), ul = D.getElementById('sr'); let idx = null;
 const show = () => { const { list: r, close } = idx ? search(idx, inp.value) : { list: [] }; ul.replaceChildren(...r.map((e) => { const li = D.createElement('li'), a = D.createElement('a'), b = D.createElement('b'), s = D.createElement('span'); a.href = e[2]; b.textContent = e[1]; s.textContent = e[0] === 'Player' ? e[3] : e[0]; a.append(b, s); li.append(a); return li; })); D.getElementById('sm').textContent = inp.value.trim() ? (idx ? (r.length ? (close ? `No exact match for “${inp.value.trim()}”. Closest results:` : '') : 'Nothing found. Try a team, a player’s last name or a topic.') : 'Loading…') : 'Teams, players, seasons, rules and tools.'; };
 const load = () => idx || fetch('/data/search.json').then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => { idx = x; show(); }).catch(() => { D.getElementById('sm').textContent = 'Search could not be loaded. Check your connection.'; });
@@ -14,6 +14,8 @@ export function localTimes(root = D) { const et = new Intl.DateTimeFormat('en-US
   if (n) D.querySelectorAll('.tz').forEach((e) => (e.textContent = 'Kickoff times are shown in your time zone.'));
   return markLive(root); }
 if (localTimes()) setInterval(() => markLive(D), 6e4);
+// "Live" in the header while a game is on, or "Next" with the local time in the 3 hours before a kickoff. The kickoffs come from a small file, so pages do not change when a game ends.
+const lv = D.querySelector('.lv'); fetch('/data/live.json').then((r) => (r.ok ? r.json() : [])).then((K) => { const tick = () => { const b = badge(K), t = b > 0 ? `<small>Next</small> ${new Date(b).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Live'; if (lv.innerHTML !== t) lv.innerHTML = t; lv.classList.toggle('nx', b > 0); lv.hidden = !b; D.documentElement.classList.toggle('islive', Boolean(b)); }; tick(); if (K.length) setInterval(tick, 6e4); }).catch(() => {});
 // Jumps inside a page and to a part of another page, without adding anything to the address.
 const jump = (id, smooth) => { const e = D.getElementById(id); if (!e) return; e.closest('details')?.setAttribute('open', ''); if (!e.hasAttribute('tabindex')) e.tabIndex = -1; e.focus({ preventScroll: true }); if (id === 'main') scrollTo(0, 0); else e.scrollIntoView(smooth ? {} : { behavior: 'instant' }); };
 D.addEventListener('click', (e) => { const b = e.target.closest?.('[data-go]'); if (b) return jump(b.dataset.go, true); const a = e.target.closest?.('a[data-at]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) try { sessionStorage.setItem('at', `${a.pathname} ${a.dataset.at}`); } catch {} });

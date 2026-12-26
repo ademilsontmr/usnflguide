@@ -3,7 +3,7 @@ import { symbol, RED_ON_NAVY } from '../lib/logo.mjs'; import Logo from './Logo.
 const divs = ['AFC', 'NFC'].flatMap((c) => ['East', 'North', 'South', 'West'].map((d) => [`${c} ${d}`, teamList.filter((t) => t.conf === c && t.div === d)]));
 const path = Astro.url.pathname; const cur = (h) => (path === h ? 'page' : undefined);
 const cols = [
-  ['Season', [['Schedule and scores', '/schedule/'], ['Standings', '/standings/'], ['Playoff picture', '/playoff-picture/'], ['Playoff predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/']]],
+  ['Season', [['Live games', '/live/'], ['Schedule and scores', '/schedule/'], ['Standings', '/standings/'], ['Playoff picture', '/playoff-picture/'], ['Playoff predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/']]],
   ['Explore', [['News', '/news/'], ['All 32 teams', '/teams/'], ['Players', '/players/'], ['Champions', '/champions/'], ['Past seasons', '/seasons/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/'], ['Football guide', '/guide/']]],
   ['Tools', [['Team comparison', '/compare/'], ['Player comparison', '/compare-players/'], ['Game simulator', '/simulator/'], ['Pick a team quiz', '/tools/which-nfl-team-should-i-support/'], ['Super Bowl squares', '/tools/super-bowl-squares/'], ['All tools', '/tools/']]],
   ['About', [['About us', '/about/'], ['Our data', '/methodology/'], ['How we compare', '/how-we-compare/'], ['Contact', '/contact/']]],

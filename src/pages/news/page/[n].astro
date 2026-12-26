@@ -1,0 +1,5 @@
+---
+import NewsList from '../../../components/NewsList.astro'; import { pages } from '../../../lib/news.mjs';
+export function getStaticPaths() { return pages.slice(1).map((_, i) => ({ params: { n: String(i + 2) } })); }
+---
+<NewsList n={Number(Astro.params.n)} />

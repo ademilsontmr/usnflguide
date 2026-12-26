@@ -4,6 +4,8 @@ export const LIVE = 195 * 6e4, WAIT = 30 * 36e5, SOON = 24 * 36e5;
 export const phase = (start, now = Date.now()) => { const m = now - start; return !(m >= 0) || m >= WAIT ? '' : m < LIVE ? 'live' : 'wait'; };
 /** The earliest kickoff still to come; every game at that time is up next. */
 export const upNext = (starts, now = Date.now()) => { const s = starts.filter((d) => d > now); return s.length ? Math.min(...s) : null; };
+/** The header button: 'live' while a game is on, the next kickoff when it is at most 3 hours away, otherwise null. */
+export const badge = (starts, now = Date.now()) => { if (starts.some((d) => phase(d, now) === 'live')) return 'live'; const n = upNext(starts, now); return n && n - now <= 108e5 ? n : null; };
 /** Card order: live, up next, waiting for a score, later games, then finals from the newest. Each item is { d: kickoff, timed, final }.
     Without a clock (now = 0, at build time) no game is live. A list with nothing left to play keeps its order. */
 export function inOrder(list, now = 0) { if (list.every((x) => x.final)) return list; const open = (x) => !x.final && x.timed; const first = upNext(list.filter(open).map((x) => x.d), now);
