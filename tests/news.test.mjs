@@ -1,0 +1,13 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { check, parse, count } from '../scripts/news.mjs'; import { chronicle } from '../scripts/finish.mjs';
+const dir = new URL('../src/content/news/', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url))); const files = readdirSync(dir).filter((f) => f.endsWith('.md')); const read = (f) => readFileSync(new URL(f, dir), 'utf8');
+const ctx = { teams: json('../src/data/teams.json'), photos: json('../src/data/photos.json') };
+test('every published article follows the format and is unique', () => { for (const f of files) assert.deepEqual(check(read(f), { ...ctx, file: f, others: files.filter((x) => x !== f).map((x) => parse(read(x)).meta) }), [], f); });
+test('a bad article is refused with the reasons', () => {
+  const ok = read(files[0]); const has = (raw, m, x) => assert.ok(check(raw, { ...ctx, ...x }).some((p) => m.test(p)), String(m));
+  has(ok.replace(/\n---\n[\s\S]*/, '\n---\nToo short.\n'), /600 at least/); has(`${ok}\n<script>x</script>`, /no HTML/); has(`${ok}\n[x](http://a.b)`, /link not accepted/); has(ok, /already an article/, { others: [{ ...parse(ok).meta, slug: 'x' }] }); has(ok, /today in New York/, { today: '2020-01-01' }); has('hello', /front matter/); has(ok.replace(/photo: .*/, 'photo: "nope"'), /photo must be/);
+  assert.equal(count('| a | b |\n| --- | --- |\n## One [two](/x/) three'), 5);
+});
+test('the daily article counts as the robot and has its own line in the history', () => {
+  const t = '2026-12-27T10:20:00Z'; const h = chronicle({ prev: { sha: 'a', events: [] }, old: { '/': ['h', t] }, changed: ['/', '/news/x/'], titles: { '/': 'Home', '/news/x/': 'X' }, now: t, cats: { news: [2, 1] }, sha: 'b', note: '[CF-Pages-Skip] News: X' });
+  assert.deepEqual(h.events.map((e) => [e.new, e.by, e.why]), [[true, 'robot', 'Artigo do dia'], [false, 'robot', 'Dados novos: artigos (1)']]);
+});

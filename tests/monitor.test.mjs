@@ -73,7 +73,7 @@ test('page history separates new from updated pages, robot from person, and forg
 test('the panel shows alerts, history and buttons, and escapes what it prints', () => {
   const t = Date.parse('2026-12-24T18:00:00Z'); const r = { t: t - 6e5, kind: 'ciclo', sources: 6, changed: ['games.csv'], finals: [], errors: [], action: 'Nada novo' }; const status = { built: '2026-12-24T17:00:00Z', next: [], review: [], changes: [['scores', '<b>x']], cats: {}, sources: { [GAMES]: 'a' } };
   const history = { events: [{ t: '2026-12-24T17:00:00Z', new: false, why: '<i>w', n: 50, pages: [['/a/', 'A']] }] }; const S = { runs: [r], builds: 3, month: '2026-12', pending: null }; const ok = panel({ S, status, history, t, ready: true });
-  assert.match(ok, /Tudo em dia/); assert.match(ok, /e mais 49/); assert.match(ok, /3 de 400/); assert.ok(!ok.includes('<i>w') && !ok.includes('<b>x')); assert.equal(ok.match(/action="\/run"/g).length, 8); assert.ok(!/undefined|NaN/.test(ok));
+  assert.match(ok, /Tudo em dia/); assert.match(ok, /e mais 49/); assert.match(ok, /3 de 400/); assert.ok(!ok.includes('<i>w') && !ok.includes('<b>x')); assert.equal(ok.match(/action="\/run"/g).length, 9); assert.ok(!/undefined|NaN/.test(ok));
   const bad = panel({ S: { ...S, runs: [{ ...r, t: t - 11 * 36e5, result: 'falhou' }] }, status: { ...status, review: ['z'] }, history: null, t, ready: true }); assert.match(bad, /Precisa de atenção/); assert.match(bad, /atrasado/); assert.match(bad, /não chegou ao site/); assert.match(bad, /id="revisar"/);
   assert.match(panel({ S: { runs: [], builds: 0, pending: null }, status: null, error: 'HTTP 500', history: null, t, ready: false }), /DEPLOY_HOOK_URL/);
 });

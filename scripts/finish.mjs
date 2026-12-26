@@ -12,17 +12,17 @@ const unescape = (s) => s.replace(/&#38;|&amp;/g, '&').replace(/&#39;/g, "'").re
 const event = (t, isNew, why, paths, titles, more = {}) => ({ t, new: isNew, why, n: paths.length, pages: paths.slice(0, LIST).map((p) => [p, titles[p] ?? p]), ...more });
 /** Why the robot published, from the counts in status.json. */
 export function reason(cats = {}) {
-  const N = [['schedule', 'jogos e placares'], ['rosters', 'elencos'], ['injuries', 'lesões'], ['players', 'estatísticas de jogadores'], ['teams', 'estatísticas de times']];
+  const N = [['news', 'artigos'], ['schedule', 'jogos e placares'], ['rosters', 'elencos'], ['injuries', 'lesões'], ['players', 'estatísticas de jogadores'], ['teams', 'estatísticas de times']];
   const l = N.filter(([k]) => cats[k]?.[1]).map(([k, x]) => `${x} (${cats[k][1]})`); return l.length ? `Dados novos: ${l.join(', ')}` : null;
 }
 /** Pages created or updated in the last days, for the Control Center. Without a previous history it starts from the dates in pages.json. */
 export function chronicle({ prev, old, changed, titles, now, cats, sha = null, note = null }) {
   const events = prev?.events ? [...prev.events] : []; const by = {};
   if (!prev && old) { for (const [p, [, t]] of Object.entries(old)) if (p in titles && p !== '/404.html') (by[t] ??= []).push(p); for (const t in by) events.push(event(t, false, 'Motivo não registrado: anterior ao histórico', by[t], titles)); }
-  const person = Boolean(sha && prev?.sha && sha !== prev.sha); const who = !sha || !prev?.sha ? {} : person ? { by: 'person', note, sha } : { by: 'robot' }; const data = reason(cats);
+  const daily = /^\[CF-Pages-Skip\] News: /i.test(note ?? ''); const person = Boolean(sha && prev?.sha && sha !== prev.sha && !daily); const who = !sha || !prev?.sha ? {} : person ? { by: 'person', note, sha } : { by: 'robot' }; const data = reason(cats);
   const why = person ? `Mudança no site${data ? `. ${data}` : ''}` : data ?? 'Conteúdo recalculado';
   const list = changed.filter((p) => p !== '/404.html'); const fresh = old ? list.filter((p) => !old[p]) : [], upd = list.filter((p) => !fresh.includes(p));
-  if (old && fresh.length) events.push(event(now, true, person ? why : 'Página criada nesta publicação', fresh, titles, who)); if (old && upd.length) events.push(event(now, false, why, upd, titles, who));
+  const posts = fresh.filter((p) => /^\/news\/./.test(p)), rest = fresh.filter((p) => !posts.includes(p)); if (posts.length) events.push(event(now, true, 'Artigo do dia', posts, titles, who)); if (rest.length) events.push(event(now, true, person ? why : 'Página criada nesta publicação', rest, titles, who)); if (old && upd.length) events.push(event(now, false, why, upd, titles, who));
   return { t: now, sha: sha ?? prev?.sha ?? null, events: events.filter((x) => Date.parse(now) - Date.parse(x.t) <= WEEK).sort((a, b) => b.t.localeCompare(a.t)) };
 }
 async function main() {

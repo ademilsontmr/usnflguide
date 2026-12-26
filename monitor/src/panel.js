@@ -106,6 +106,8 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
   const events = history?.events.filter((x) => now - Date.parse(x.t) <= 7 * DAY);
   const pages = (isNew) => (events ?? []).filter((x) => x.new === isNew).reduce((s, x) => s + x.n, 0);
   const outcome = runs.find((r) => r.result && r.result !== 'publicando');
+  // An article counts from the page itself, so a day in which the writer delivered nothing also shows.
+  const article = Math.max(0, ...(history?.events ?? []).filter((x) => x.new && x.pages.some(([p]) => /^\/news\/./.test(p))).map((x) => Date.parse(x.t)));
   const cycle = runs.find((r) => r.kind === 'ciclo');
   const errs = runs.flatMap((r) => r.errors.map((x) => [when(r.t), e(x)])).slice(0, 25);
   const hours = (c) => Object.entries(SLOTS).filter(([, l]) => l.includes(c)).map(([h]) => `${h.padStart(2, '0')}:20`).join(', ');
@@ -116,6 +118,7 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
     cycle && now - cycle.t > 10 * H && `O ciclo diário está atrasado. O último foi ${relative(cycle.t, now)}.`, // the longest gap between cycles is 8 h
     outcome?.result === 'falhou' && `A atualização pedida em ${when(outcome.t)} não chegou ao site. Veja o erro no Cloudflare Pages.`,
     last?.errors.length > 0 && `A última verificação teve ${plural(last.errors.length, 'erro', 'erros')}: ${e(last.errors.join('; '))}`,
+    article > 0 && now - article > 40 * H && `Nenhum artigo novo desde ${when(article)}. ${link('https://claude.ai/code/routines', 'Ver a rotina')}`,
     builds >= MONTH_CAP && 'O robô chegou ao limite de publicações do mês.',
     N?.error && `O último aviso ao IndexNow falhou, em ${when(N.t)}: ${e(N.error)}. Tento de novo em 20 minutos.`,
     review.length > 0 && `<a href="#revisar">${plural(review.length, 'dado precisa', 'dados precisam')} da sua revisão</a>`,

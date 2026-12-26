@@ -1,6 +1,6 @@
 // Decision logic of the monitor, free of Cloudflare specifics so it can be tested anywhere.
 export const CATS = {
-  news: { name: 'Notícias', src: null }, injuries: { name: 'Lesões', src: /\/injuries\// }, rosters: { name: 'Elencos', src: /\/rosters\// },
+  news: { name: 'Notícias', src: /\/content\/news\// }, injuries: { name: 'Lesões', src: /\/injuries\// }, rosters: { name: 'Elencos', src: /\/rosters\// },
   standings: { name: 'Classificação', src: /games\.csv/ }, players: { name: 'Estatísticas de jogadores', src: /\/stats_player\// }, teams: { name: 'Estatísticas de times', src: /\/stats_team\// },
   schedule: { name: 'Jogos e placares', src: /games\.csv/ }, records: { name: 'Recordes e histórico', src: /games\.csv/ },
 };

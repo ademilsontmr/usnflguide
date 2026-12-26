@@ -6,7 +6,7 @@ Cron (10 min) -> monitor Worker -> did a source change? -> deploy hook -> Pages 
                   KV: 1 key (last 60 runs)                 reads what the live site already shows
 ```
 
-No D1, no R2, no AI, no paid API. Visitors only ever receive static files.
+The site itself uses no D1, no R2, no AI and no paid API. A Claude scheduled task writes one article a day (see below). Visitors only ever receive static files.
 
 ## Where data lives
 
@@ -27,10 +27,10 @@ Raw source files are never stored. After each season, add its finals to `history
 
 | Time | Categories |
 | --- | --- |
-| 04:20 | All seven categories that have a source: last night's statistics (02:33) and rosters and injuries (04:04) |
-| 07:20 | All seven: the daily statistics (07:03) |
-| 14:20 | All seven: rosters and injuries (14:04) |
-| 22:20 | All seven: Sunday statistics (22:03) and the day's schedule changes |
+| 04:20 | All eight categories: last night's statistics (02:33) and rosters and injuries (04:04) |
+| 07:20 | All eight: the daily statistics (07:03) and the article of the day |
+| 14:20 | All eight: rosters and injuries (14:04) |
+| 22:20 | All eight: Sunday statistics (22:03) and the day's schedule changes |
 | Every 10 minutes | Only if a game should have ended, until its score is published |
 
 In brackets, when the source publishes, taken from its runs in December 2026. It follows New York time, so from March to
@@ -48,7 +48,20 @@ early November everything comes out one hour earlier in Brasilia. All pages come
 ## Sources
 
 nflverse (CC BY 4.0, credited on the site). SportsDataIO and Sportradar need a commercial contract; their trials are
-for testing only. News has no source: reproducing articles needs a licence, so the category is shown as inactive.
+for testing only.
+
+## Daily article (/news/)
+
+```
+05:30 Claude scheduled task -> claude/ branch with one file -> GitHub Action checks and builds -> main, without a Cloudflare build
+07:20 monitor sees latest.json change -> the same build that updates the data publishes the article
+```
+
+- Articles are original, written from our own data and official sources. Never reproduce text from other sites.
+- Format and editorial rules: [news-format.md](news-format.md). Checker: `node scripts/news.mjs check <file>`.
+- Commits start with `[CF-Pages-Skip]`, so the push uses no build. Cloudflare never skips deploy hooks, so the next update includes the article.
+- If the Action refuses an article, nothing changes on the site and GitHub e-mails the owner. The Control Center warns after 40 hours without a new article.
+- To pause: https://claude.ai/code/routines.
 
 ## Free plan use
 

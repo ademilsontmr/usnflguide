@@ -4,7 +4,7 @@ const divs = ['AFC', 'NFC'].flatMap((c) => ['East', 'North', 'South', 'West'].ma
 const path = Astro.url.pathname; const cur = (h) => (path === h ? 'page' : undefined);
 const cols = [
   ['Season', [['Schedule and scores', '/schedule/'], ['Standings', '/standings/'], ['Playoff picture', '/playoff-picture/'], ['Playoff predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/']]],
-  ['Explore', [['All 32 teams', '/teams/'], ['Players', '/players/'], ['Champions', '/champions/'], ['Past seasons', '/seasons/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/'], ['Football guide', '/guide/']]],
+  ['Explore', [['News', '/news/'], ['All 32 teams', '/teams/'], ['Players', '/players/'], ['Champions', '/champions/'], ['Past seasons', '/seasons/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/'], ['Football guide', '/guide/']]],
   ['Tools', [['Team comparison', '/compare/'], ['Player comparison', '/compare-players/'], ['Game simulator', '/simulator/'], ['Pick a team quiz', '/tools/which-nfl-team-should-i-support/'], ['Super Bowl squares', '/tools/super-bowl-squares/'], ['All tools', '/tools/']]],
   ['About', [['About us', '/about/'], ['Our data', '/methodology/'], ['How we compare', '/how-we-compare/'], ['Contact', '/contact/']]],
 ];

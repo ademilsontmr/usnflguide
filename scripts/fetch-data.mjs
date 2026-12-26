@@ -1,6 +1,6 @@
 // Downloads open NFL data, validates it, and writes compact JSON for the static build.
 // If any source is down or looks wrong, the last good snapshot committed to the repo is used.
-import { writeFile, readFile, mkdir } from 'node:fs/promises';
+import { writeFile, readFile, mkdir, readdir } from 'node:fs/promises';
 import { parseCsv } from '../src/lib/csv.mjs';
 import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs'; import { holiday } from './holiday.mjs';
 import { live, guardTimes, kickoffTimes, guardGames, guardPlayers, snapshot } from './guard.mjs'; import { kickoffs } from './kickoffs.mjs';
@@ -10,6 +10,8 @@ const OUT = new URL('../src/data/generated/', import.meta.url);
 const PUB = new URL('../public/data/', import.meta.url);
 const teams = JSON.parse(await readFile(new URL('../src/data/teams.json', import.meta.url), 'utf8'));
 const GAMES = 'https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv';
+// The daily article is a source too: the monitor sees this file change and the next data update publishes the article.
+const NEWS = 'https://raw.githubusercontent.com/ademilsontmr/usnflguide/main/src/content/news/latest.json';
 const REL = 'https://github.com/nflverse/nflverse-data/releases/download';
 const teamUrl = (s) => `${REL}/stats_team/stats_team_week_${s}.csv`;
 const playerUrl = (s) => `${REL}/stats_player/stats_player_reg_${s}.csv`;
@@ -104,7 +106,7 @@ async function main() {
   src[teamUrl(season)] = ts.etag; src[playerUrl(season)] = ps.etag;
 
   const regRows = parseCsv(ps.text); const X = await extra({ get, games, season, teams, regNow: regRows, slugs: ledger?.slugs, must: Object.keys(before?.sources ?? {}) });
-  const snap = snapshot({ rosters: X.rosters, inj: X.inj, regRows }); const L = guardPlayers(snap, ledger, ledger?.season === season); Object.assign(src, X.src);
+  const snap = snapshot({ rosters: X.rosters, inj: X.inj, regRows }); const L = guardPlayers(snap, ledger, ledger?.season === season); Object.assign(src, X.src); try { src[NEWS] = (await get(NEWS)).etag; } catch (e) { console.warn(`Article list not read: ${e.message}`); if (before?.sources?.[NEWS]) src[NEWS] = before.sources[NEWS]; }
   const { ratings, snaps } = runElo(games);
   const cur = games.filter((g) => g.season === season);
   const margin = (g) => (g.hs == null ? null : g.hs - g.as);
@@ -146,8 +148,9 @@ async function main() {
   ]);
   const changes = [...G.changes, ...guardTimes(cur, ledger?.times), ...L.changes], review = [...G.review, ...L.review]; const count = (...k) => changes.filter((c) => k.includes(c[0])).length; const finals = count('scores');
   const teamChange = ledger && before?.sources?.[teamUrl(season)] !== ts.etag ? 32 : 0;
+  const articles = (await readdir(new URL('../src/content/news/', import.meta.url))).filter((f) => f.endsWith('.md')).length;
   await save(PUB, 'status.json', { built: meta.updated, season, first: !ledger, sources: src, next: kickoffs(games), review,
-    cats: { news: null, injuries: [Object.keys(snap.hurt).length, count('injuries')], rosters: [Object.keys(snap.roster).length, count('rosters')], standings: [32, finals ? 32 : 0], players: [regRows.length, count('players')], teams: [32, teamChange], schedule: [games.length, finals + count('times')], records: [Object.keys(history).length + meta.played, finals] },
+    cats: { news: [articles, before?.sources?.[NEWS] !== src[NEWS] ? 1 : 0], injuries: [Object.keys(snap.hurt).length, count('injuries')], rosters: [Object.keys(snap.roster).length, count('rosters')], standings: [32, finals ? 32 : 0], players: [regRows.length, count('players')], teams: [32, teamChange], schedule: [games.length, finals + count('times')], records: [Object.keys(history).length + meta.played, finals] },
     changes: [...changes.filter((c) => c[0] !== 'players').slice(0, 80), ...(count('players') ? [['players', `${count('players')} jogadores com novos totais na temporada`]] : [])] });
   review.forEach((r) => console.warn(`REVIEW: ${r}`)); console.log(`Compared with the live site: ${changes.length} changes, ${review.length} to review`);
   console.log(`Data ok: season ${season}, ${meta.played}/${meta.scheduled} games, last ${meta.lastGame}`);

@@ -1,0 +1,48 @@
+# Receives the daily article from a claude/ branch, checks it and puts it in main without starting a build.
+# [CF-Pages-Skip] stops the push from using a Cloudflare build; the next data update publishes the article (docs/automation.md).
+name: Daily article
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["src/content/news/*.md"]
+permissions:
+  contents: write
+concurrency: news
+jobs:
+  accept:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Take only the new article from the branch
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          git diff --name-status "$(git merge-base HEAD "$SHA")" "$SHA" > "$RUNNER_TEMP/changes"
+          cat "$RUNNER_TEMP/changes"
+          [ "$(wc -l < "$RUNNER_TEMP/changes")" -eq 1 ] || { echo "The branch must change exactly one file"; exit 1; }
+          file=$(sed -nE 's/^A\t(src\/content\/news\/[a-z0-9-]+\.md)$/\1/p' "$RUNNER_TEMP/changes")
+          [ -n "$file" ] || { echo "The change must be one new article in src/content/news/"; exit 1; }
+          git checkout "$SHA" -- "$file"
+          echo "FILE=$file" >> "$GITHUB_ENV"
+      - run: node scripts/news.mjs check "$FILE"
+      - name: Build the whole site with the article
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+      - name: Put it in main
+        run: |
+          h1=$(node scripts/news.mjs mark "$FILE")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git reset -q && git add "$FILE" src/content/news/latest.json
+          git commit -qm "[CF-Pages-Skip] News: $h1"
+          git restore . && git pull -q --rebase origin main && git push origin HEAD:main
