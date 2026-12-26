@@ -7,7 +7,8 @@ export const CATS = {
 // Brasilia hours of the full cycles, each shortly after the source publishes: statistics at 02:33 (after game nights), 07:03 and,
 // on Sundays, 19:03 and 22:03; rosters and injuries at 04:04 and 14:04. Any build refreshes everything, so every cycle checks every source.
 const ALL = Object.keys(CATS).filter((c) => CATS[c].src); export const SLOTS = { 4: ALL, 7: ALL, 14: ALL, 22: ALL };
-const MIN = 6e4, H = 60 * MIN; export const GAME_LENGTH = 2.6 * H, GIVE_UP = 30 * H, BUILD_TIMEOUT = 20 * MIN, MONTH_CAP = 400, KEEP = 60;
+const MIN = 6e4, H = 60 * MIN; export const GAME_LENGTH = 2.6 * H, GIVE_UP = 30 * H, BUILD_TIMEOUT = 20 * MIN, GAME_GAP = 30 * MIN, MONTH_CAP = 200, KEEP = 60;
+// Games that end close together share an update: the first score goes out at once, the others at most 30 minutes later.
 export const brt = (t) => new Date(t - 3 * H); // Brazil has had no daylight saving since 2019
 // The trigger fires every ten minutes; a full cycle starts only at minute 20 of its hour.
 export const slotOf = (t) => (Math.floor(brt(t).getUTCMinutes() / 10) === 2 ? SLOTS[brt(t).getUTCHours()] : null) ?? null;
@@ -15,6 +16,8 @@ export const ended = (next, t) => next.filter(([, k]) => t - k > GAME_LENGTH && 
 export function nextRun(t, next = []) {
   for (let x = Math.floor(t / (10 * MIN)) * 10 * MIN; ; x += 10 * MIN) if (x > t && (slotOf(x) || ended(next, x).length)) return x;
 }
+/** Updates the month still needs for its cycles, today included. Game updates never use them. */
+export const reserved = (t) => { const d = brt(t); return Object.keys(SLOTS).length * (new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate() - d.getUTCDate() + 1); };
 /** Which of these games already have both scores in this piece of games.csv? Columns 9 and 11 are the scores. */
 export function finished(csv, ids) {
   return ids.filter((id) => { const i = csv.indexOf(`\n${id},`); if (i < 0) return false; const c = csv.slice(i + 1, i + 200).split(','); return /^\d+$/.test(c[8]) && /^\d+$/.test(c[10]); });
@@ -60,14 +63,16 @@ export async function run({ kv, site, hook, t = Date.now(), fetcher = fetch, onl
   }
   if (!only && await announce({ S, status, site, key, t, fetcher })) note = true; // never blocks an update
   if (!slot && !ended(status.next, t).length) return done(false);
+  if (!slot && t - (S.last ?? 0) < GAME_GAP) return done(false);
   if (S.pending) { log.action = 'Uma atualização já está em andamento'; return done(Boolean(only)); }
   const c = await check({ status, cats: slot ?? [], games: !only || only === 'schedule' || only === 'standings', t, fetcher }); Object.assign(log, { sources: c.urls.length + (slot ? 0 : 1), changed: c.changed.map((u) => u.split('/').pop()), finals: c.finals, errors: c.errors });
   const month = brt(t).toISOString().slice(0, 7); if (S.month !== month) { S.month = month; S.builds = 0; }
   if (!c.changed.length && !c.finals.length && !force) { log.action = 'Nada novo'; return done(Boolean(slot) || c.errors.length > 0); }
   if (!slot && S.fails >= 2) { log.action = 'Pausado até o próximo ciclo: duas falhas seguidas'; return done(false); }
+  if (!slot && S.builds + reserved(t) >= MONTH_CAP) { log.action = 'Placares ficam para o próximo ciclo: limite do mês'; return done(false); }
   if (S.builds >= MONTH_CAP) { log.action = `Limite de segurança de ${MONTH_CAP} atualizações no mês`; return done(true); }
   if (!hook) { log.errors.push('Falta o segredo DEPLOY_HOOK_URL'); log.action = 'Há novidades, mas a publicação não está ligada'; return done(true); }
-  try { const r = await fetcher(hook, { method: 'POST' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); S.pending = t; S.builds++; log.action = 'Atualização pedida'; log.result = 'publicando'; } catch (e) { log.errors.push(`Publicação: ${e.message}`); log.action = 'Não consegui pedir a atualização'; }
+  try { const r = await fetcher(hook, { method: 'POST' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); S.pending = S.last = t; S.builds++; log.action = 'Atualização pedida'; log.result = 'publicando'; } catch (e) { log.errors.push(`Publicação: ${e.message}`); log.action = 'Não consegui pedir a atualização'; }
   return done(true);
   async function done(write) { if (write) S.runs = [log, ...S.runs].slice(0, KEEP); if (write || note) await kv.put('state', JSON.stringify(S)); return { state: S, log, status }; }
 }

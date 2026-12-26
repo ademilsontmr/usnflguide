@@ -31,7 +31,7 @@ Raw source files are never stored. After each season, add its finals to `history
 | 07:20 | All eight: the daily statistics (07:03) and the article of the day |
 | 14:20 | All eight: rosters and injuries (14:04) |
 | 22:20 | All eight: Sunday statistics (22:03) and the day's schedule changes |
-| Every 10 minutes | Only if a game should have ended, until its score is published |
+| Every 10 minutes | Only if a game should have ended, until its score is published. After an update, the next one for scores waits 30 minutes, so games that end together share it |
 
 In brackets, when the source publishes, taken from its runs in December 2026. It follows New York time, so from March to
 early November everything comes out one hour earlier in Brasilia. All pages come from one build, so a build always refreshes every category.
@@ -70,7 +70,7 @@ for testing only.
 | Cron triggers per account | 5 | 1 |
 | Worker requests per day | 100,000 | 144 plus panel visits |
 | KV writes per day | 1,000 | About 5 to 15 |
-| Pages builds per month | 500 per account | Stops itself at 400 |
+| Pages builds per month | 500 per account | Stops itself at 200. Score updates stop earlier, so the four daily cycles always fit |
 | Worker CPU per run | 10 ms | Reads headers and a 150 KB tail, never whole files |
 
 ## Install

@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { guardGames, guardPlayers, guardTimes, kickoffTimes } from '../scripts/guard.mjs'; import { settle, text, chronicle } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
-import { readFileSync } from 'node:fs'; import { run, slotOf, finished, nextRun, CATS, SLOTS } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js';
+import { readFileSync } from 'node:fs'; import { run, slotOf, finished, nextRun, reserved, CATS, SLOTS } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js';
 const now = Date.parse('2026-12-24T12:00:00Z'); const g = (id, day, as, hs) => ({ id, day, as, hs, away: 'NYJ', home: 'DET', season: 2026, week: 3 });
 test('settled scores are never overwritten, recent ones may be corrected', () => {
   const old = g('old', '2020-01-01', 10, 7), late = g('late', '2026-12-01', 1, 2), fresh = g('fresh', '2026-12-23', 21, 20), gone = g('gone', '2026-12-23', null, null);
@@ -46,6 +46,15 @@ test('a build that never arrives is marked as failed and retried only twice in g
   const next = [['G1', Date.parse('2026-12-25T01:15:00Z')]]; const w = world({ next, csv: `\n${row('G1', 17, 20)}\n` }); for (const h of ['05:00', '05:30', '06:00', '06:30', '07:00']) await go(w, `2026-12-25T${h}:00Z`); assert.equal(w.calls.filter((c) => c.startsWith('POST')).length, 2);
   assert.equal((await w.kv.get('state')).runs.filter((r) => r.result === 'falhou').length, 2);
 });
+test('games that end close together share an update', async () => {
+  const k = Date.parse('2026-12-20T18:00:00Z'); const w = world({ next: [['G1', k], ['G2', k], ['G3', k]], csv: `\n${row('G1', 1, 2)}\n${row('G2', 1, 2)}\n${row('G3', 1, 2)}\n` }); const hits = [];
+  for (const m of [0, 10, 20, 30, 40, 50]) { const n = w.calls.length; const t = Date.parse('2026-12-20T21:00:00Z') + m * 6e4; await go(w, new Date(t).toISOString()); if (w.calls.slice(n).includes('POST https://hook')) { hits.push(m); w.built = new Date(t + 12e4).toISOString(); } } assert.deepEqual(hits, [0, 30]);
+});
+test('score updates leave room for every cycle of the month', async () => {
+  assert.equal(reserved(Date.parse('2026-12-01T12:00:00Z')), 124); assert.equal(reserved(Date.parse('2027-01-01T01:00:00Z')), 4);
+  const w = world({ next: [['G1', Date.parse('2026-12-31T01:15:00Z')]], csv: `\n${row('G1', 1, 2)}\n`, etag: { [ROST]: 'z' } }); await w.kv.put('state', JSON.stringify({ runs: [], pending: null, month: '2026-12', builds: 197 }));
+  await go(w, '2026-12-31T04:30:00Z'); assert.ok(!w.calls.includes('POST https://hook')); await go(w, '2026-12-31T07:20:00Z'); assert.ok(w.calls.includes('POST https://hook'));
+});
 test('the panel is closed without the password and refuses other origins', async () => {
   const env = { ADMIN_PASSWORD: 'fixture-only-value', KV: world().kv, SITE: 'https://s' }; const auth = { authorization: `Basic ${btoa('admin:fixture-only-value')}` }; const f = (p, o) => monitor.fetch(new Request(`https://m${p}`, o), env);
   assert.equal((await f('/')).status, 401); assert.equal((await f('/run', { method: 'POST' })).status, 401); assert.equal((await f('/run', { method: 'POST', headers: { ...auth, origin: 'https://evil' } })).status, 403); assert.equal((await monitor.fetch(new Request('https://m/'), {})).status, 503);
@@ -73,7 +82,7 @@ test('page history separates new from updated pages, robot from person, and forg
 test('the panel shows alerts, history and buttons, and escapes what it prints', () => {
   const t = Date.parse('2026-12-24T18:00:00Z'); const r = { t: t - 6e5, kind: 'ciclo', sources: 6, changed: ['games.csv'], finals: [], errors: [], action: 'Nada novo' }; const status = { built: '2026-12-24T17:00:00Z', next: [], review: [], changes: [['scores', '<b>x']], cats: {}, sources: { [GAMES]: 'a' } };
   const history = { events: [{ t: '2026-12-24T17:00:00Z', new: false, why: '<i>w', n: 50, pages: [['/a/', 'A']] }] }; const S = { runs: [r], builds: 3, month: '2026-12', pending: null }; const ok = panel({ S, status, history, t, ready: true });
-  assert.match(ok, /Tudo em dia/); assert.match(ok, /e mais 49/); assert.match(ok, /3 de 400/); assert.ok(!ok.includes('<i>w') && !ok.includes('<b>x')); assert.equal(ok.match(/action="\/run"/g).length, 9); assert.ok(!/undefined|NaN/.test(ok));
+  assert.match(ok, /Tudo em dia/); assert.match(ok, /e mais 49/); assert.match(ok, /3 de 200/); assert.ok(!ok.includes('<i>w') && !ok.includes('<b>x')); assert.equal(ok.match(/action="\/run"/g).length, 9); assert.ok(!/undefined|NaN/.test(ok));
   const bad = panel({ S: { ...S, runs: [{ ...r, t: t - 11 * 36e5, result: 'falhou' }] }, status: { ...status, review: ['z'] }, history: null, t, ready: true }); assert.match(bad, /Precisa de atenção/); assert.match(bad, /atrasado/); assert.match(bad, /não chegou ao site/); assert.match(bad, /id="revisar"/);
   assert.match(panel({ S: { runs: [], builds: 0, pending: null }, status: null, error: 'HTTP 500', history: null, t, ready: false }), /DEPLOY_HOOK_URL/);
 });
