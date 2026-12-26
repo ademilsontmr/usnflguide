@@ -20,8 +20,8 @@ export default {
       const { log } = await run({ kv: env.KV, site: env.SITE, hook: env.DEPLOY_HOOK_URL, only: cat, force: f.get('force') === '1' });
       return new Response(null, { status: 303, headers: { location: `/?m=${encodeURIComponent(`${CATS[cat].name}: ${log.action}`)}` } });
     }
-    const S = (await env.KV.get('state', 'json')) ?? { runs: [], builds: 0, pending: null }; let status = null, error = null;
-    try { const r = await fetch(`${env.SITE}/data/status.json?t=${Date.now()}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); status = await r.json(); } catch (x) { error = x.message; }
-    return new Response(panel({ S, status, error, t: Date.now(), msg: url.searchParams.get('m')?.slice(0, 200), ready: Boolean(env.DEPLOY_HOOK_URL) }), { headers: HEAD });
+    const read = async (name) => { const r = await fetch(`${env.SITE}/data/${name}?t=${Date.now()}`); if (r.status === 404) return null; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
+    const [S, status, history] = await Promise.all([env.KV.get('state', 'json'), ...['status.json', 'history.json'].map((f) => read(f).then((value) => ({ value }), (x) => ({ value: null, error: x.message })))]);
+    return new Response(panel({ S: S ?? { runs: [], builds: 0, pending: null }, status: status.value, error: status.error ?? (status.value ? null : 'HTTP 404'), history: history.value, historyError: history.error, t: Date.now(), msg: url.searchParams.get('m')?.slice(0, 200), ready: Boolean(env.DEPLOY_HOOK_URL), site: env.SITE }), { headers: HEAD });
   },
 };

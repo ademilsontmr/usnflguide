@@ -15,6 +15,7 @@ No D1, no R2, no AI, no paid API. Visitors only ever receive static files.
 | Final scores 1999-2025 | `src/data/history.json` (git) | Forever, never overwritten |
 | Finals of later seasons, player status, player URLs | `/data/ledger.json`, published with the site | Replaced on each build |
 | Date of the last real change of each page | `/data/pages.json` | Replaced on each build |
+| Pages created or updated in the last 8 days, with the reason (shown in the Control Center) | `/data/history.json` | Replaced on each build |
 | Counts, changes and items to review | `/data/status.json` | Replaced on each build |
 | Run log | KV key `state` | Last 60 runs |
 
@@ -66,7 +67,7 @@ for testing only. News has no source: reproducing articles needs a licence, so t
    no build command. The first deploy creates the KV namespace.
 3. In the new Worker > Settings > Variables and Secrets, add two secrets: `DEPLOY_HOOK_URL` and
    `ADMIN_PASSWORD` (12 characters or more). Any user name works with that password.
-4. Open the Worker address and press "Atualizar o site inteiro agora".
+4. Open the Worker address and press "Atualizar agora".
 
 ## Rollback
 

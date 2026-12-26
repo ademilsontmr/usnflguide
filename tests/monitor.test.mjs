@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { guardGames, guardPlayers, guardTimes, kickoffTimes } from '../scripts/guard.mjs'; import { settle, text } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
-import { readFileSync } from 'node:fs'; import { run, slotOf, finished, nextRun, CATS, SLOTS } from '../monitor/src/core.js'; import monitor, { allowed } from '../monitor/src/index.js';
+import { guardGames, guardPlayers, guardTimes, kickoffTimes } from '../scripts/guard.mjs'; import { settle, text, chronicle } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
+import { readFileSync } from 'node:fs'; import { run, slotOf, finished, nextRun, CATS, SLOTS } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js';
 const now = Date.parse('2026-12-24T12:00:00Z'); const g = (id, day, as, hs) => ({ id, day, as, hs, away: 'NYJ', home: 'DET', season: 2026, week: 3 });
 test('settled scores are never overwritten, recent ones may be corrected', () => {
   const old = g('old', '2020-01-01', 10, 7), late = g('late', '2026-12-01', 1, 2), fresh = g('fresh', '2026-12-23', 21, 20), gone = g('gone', '2026-12-23', null, null);
@@ -62,4 +62,18 @@ test('IndexNow gets only changed pages, once per version, and other engines are 
   pages = { ...pages, '/teams/': ['i', B] }; code = 429; await tick('2026-12-24T18:50:00Z'); assert.equal(sent.length, 1); await tick('2026-12-24T19:00:00Z'); assert.equal(sent.length, 4); assert.match((await w.kv.get('state')).notice.error, /bing.com 429/);
   await tick('2026-12-24T19:10:00Z'); assert.equal(sent.length, 4); fail = true; await tick('2026-12-24T19:30:00Z'); assert.equal(sent.length, 7);
   fail = false; code = [429, 200]; await tick('2026-12-24T19:50:00Z'); assert.equal(sent.length, 9); assert.deepEqual(sent[8].urlList, ['https://s/teams/']); const N = (await w.kv.get('state')).notice; assert.equal(N.error, undefined); assert.equal(N.via, 'www.bing.com'); await tick('2026-12-24T20:20:00Z'); assert.equal(sent.length, 9);
+});
+test('page history separates new from updated pages, robot from person, and forgets old days', () => {
+  const D = (d) => `2026-12-${d}T12:00:00.000Z`; const titles = { '/': 'Home', '/a/': 'A & B', '/b/': 'B' }; const old = { '/': ['h', D(20)], '/a/': ['h', D(10)] };
+  const first = chronicle({ prev: null, old, changed: ['/a/'], titles, now: D(24), cats: { schedule: [1, 2] }, sha: 'x' }); assert.deepEqual(first.events.map((v) => [v.t, v.n]), [[D(24), 1], [D(20), 1]]); assert.match(first.events[0].why, /jogos e placares \(2\)/);
+  const robot = chronicle({ prev: first, old, changed: ['/a/', '/b/', '/404.html'], titles, now: D(25), cats: {}, sha: 'x' }); assert.deepEqual(robot.events.slice(0, 2).map((v) => [v.new, v.by, v.pages[0][0], v.n]), [[true, 'robot', '/b/', 1], [false, 'robot', '/a/', 1]]);
+  const person = chronicle({ prev: robot, old, changed: ['/a/'], titles, now: D(29), cats: {}, sha: 'y', note: 'Fix' }); assert.deepEqual([person.events[0].by, person.events[0].note, person.sha], ['person', 'Fix', 'y']); assert.ok(!person.events.some((v) => v.t === D(20)));
+  assert.equal(chronicle({ prev: person, old, changed: [], titles, now: D(30), cats: {}, sha: 'z' }).sha, 'z');
+});
+test('the panel shows alerts, history and buttons, and escapes what it prints', () => {
+  const t = Date.parse('2026-12-24T18:00:00Z'); const r = { t: t - 6e5, kind: 'ciclo', sources: 6, changed: ['games.csv'], finals: [], errors: [], action: 'Nada novo' }; const status = { built: '2026-12-24T17:00:00Z', next: [], review: [], changes: [['scores', '<b>x']], cats: {}, sources: { [GAMES]: 'a' } };
+  const history = { events: [{ t: '2026-12-24T17:00:00Z', new: false, why: '<i>w', n: 50, pages: [['/a/', 'A']] }] }; const S = { runs: [r], builds: 3, month: '2026-12', pending: null }; const ok = panel({ S, status, history, t, ready: true });
+  assert.match(ok, /Tudo em dia/); assert.match(ok, /e mais 49/); assert.match(ok, /3 de 400/); assert.ok(!ok.includes('<i>w') && !ok.includes('<b>x')); assert.equal(ok.match(/action="\/run"/g).length, 8); assert.ok(!/undefined|NaN/.test(ok));
+  const bad = panel({ S: { ...S, runs: [{ ...r, t: t - 11 * 36e5, result: 'falhou' }] }, status: { ...status, review: ['z'] }, history: null, t, ready: true }); assert.match(bad, /Precisa de atenção/); assert.match(bad, /atrasado/); assert.match(bad, /não chegou ao site/); assert.match(bad, /id="revisar"/);
+  assert.match(panel({ S: { runs: [], builds: 0, pending: null }, status: null, error: 'HTTP 500', history: null, t, ready: false }), /DEPLOY_HOOK_URL/);
 });
