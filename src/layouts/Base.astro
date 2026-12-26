@@ -41,6 +41,7 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
   <nav class="nav" aria-label="Main"><ul>{nav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav>
   <div class="rt"><a class="lv" href="/live/" hidden aria-current={cur('/live/')}>Live</a><button class="sbtn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg></button><details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{[...nav, ...more].map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details></div>
 </div></header>
+<script is:inline>try{const[t,n,u]=JSON.parse(sessionStorage.getItem('lv'));if(Date.now()<u){const e=document.querySelector('.lv');e.innerHTML=t;e.classList.toggle('nx',n);e.hidden=false;document.documentElement.classList.add('islive')}}catch{}</script>
 <main id="main" tabindex="-1">
   {!bare && <div class="head"><div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>
