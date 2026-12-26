@@ -14,7 +14,7 @@ export function localTimes(root = D) { const et = new Intl.DateTimeFormat('en-US
   if (n) D.querySelectorAll('.tz').forEach((e) => (e.textContent = 'Kickoff times are shown in your time zone.'));
   return markLive(root); }
 if (localTimes()) setInterval(() => markLive(D), 6e4);
-// "Live" in the header while a game is on, or "Next" with the local time in the 3 hours before a kickoff. The kickoffs come from a small file, so pages do not change when a game ends.
+// "Live" in the header while a game is on, or "Next" with the local time in the 12 hours before a kickoff. The kickoffs come from a small file, so pages do not change when a game ends.
 const lv = D.querySelector('.lv'); fetch('/data/live.json').then((r) => (r.ok ? r.json() : [])).then((K) => { const tick = () => { const b = badge(K), t = b > 0 ? `<small>Next</small> ${new Date(b).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Live'; if (lv.innerHTML !== t) lv.innerHTML = t; lv.classList.toggle('nx', b > 0); lv.hidden = !b; D.documentElement.classList.toggle('islive', Boolean(b)); }; tick(); if (K.length) setInterval(tick, 6e4); }).catch(() => {});
 // Jumps inside a page and to a part of another page, without adding anything to the address.
 const jump = (id, smooth) => { const e = D.getElementById(id); if (!e) return; e.closest('details')?.setAttribute('open', ''); if (!e.hasAttribute('tabindex')) e.tabIndex = -1; e.focus({ preventScroll: true }); if (id === 'main') scrollTo(0, 0); else e.scrollIntoView(smooth ? {} : { behavior: 'instant' }); };
