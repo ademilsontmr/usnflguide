@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro'; import TG from '../../data/generated/thanksgiving.json'; import Thanksgiving from '../../components/Thanksgiving.astro'; import { guides } from '../../lib/content.mjs'; import { season, teams, date, longDate, meta } from '../../lib/data.mjs';
+import Base from '../../layouts/Base.astro'; import Rich from '../../components/Rich.astro'; import TG from '../../data/generated/thanksgiving.json'; import Thanksgiving from '../../components/Thanksgiving.astro'; import { guides } from '../../lib/content.mjs'; import { season, teams, date, longDate, meta } from '../../lib/data.mjs';
 export function getStaticPaths() { return guides.map((g) => ({ params: { slug: g.slug } })); }
 const g = guides.find((x) => x.slug === Astro.params.slug); const { Content } = g; const url = `https://usnflguide.com/guide/${g.slug}/`;
 const same = guides.filter((x) => x.slug !== g.slug); const i = guides.indexOf(g); const rel = [...same.filter((x) => x.group === g.group), ...same.filter((x) => x.group !== g.group)].slice(0, 5); const nx = guides[(i + 1) % guides.length];
@@ -13,7 +13,7 @@ if (g.slug === 'football-glossary') { const raw = import.meta.glob('../../conten
   <section><div class="wrap two"><article class="prose">
     {intl && <div class="tw"><table><caption>International games, {meta.season} season</caption><thead><tr><th scope="col">Date</th><th scope="col">Game</th><th scope="col">Stadium</th></tr></thead><tbody>{intl.map((x) => <tr><td>{date(x.day)}</td><td>{x.hs != null ? `${teams[x.away].name} ${x.as}, ${teams[x.home].name} ${x.hs}` : `${teams[x.away].name} at ${teams[x.home].name}`}</td><td>{x.stadium.replace('Maracana', 'Maracanã').replace('Bernabeu', 'Bernabéu, Madrid')}</td></tr>)}</tbody></table></div>}
     {tg && <Thanksgiving part="top" />}
-    <Content />
+    <Rich><Content /></Rich>
     {tg && <Thanksgiving part="data" />}
     <p class="note">Last reviewed {longDate(g.updated)}. Spotted a mistake? <a href="/contact/">Tell us</a>.</p>
     <p><a class="btn ghost" href={`/guide/${nx.slug}/`}>Next: {nx.h1}</a></p>

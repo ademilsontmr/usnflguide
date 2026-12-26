@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { check, parse, count } from '../scripts/news.mjs'; import { chronicle } from '../scripts/finish.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { check, parse, count } from '../scripts/news.mjs'; import { dress } from '../src/lib/tables.mjs'; import { chronicle } from '../scripts/finish.mjs';
 const dir = new URL('../src/content/news/', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url))); const files = readdirSync(dir).filter((f) => f.endsWith('.md')); const read = (f) => readFileSync(new URL(f, dir), 'utf8');
 const ctx = { teams: json('../src/data/teams.json'), photos: json('../src/data/photos.json') };
 test('every published article follows the format and is unique', () => { for (const f of files) assert.deepEqual(check(read(f), { ...ctx, file: f, others: files.filter((x) => x !== f).map((x) => parse(read(x)).meta) }), [], f); });
@@ -10,4 +10,8 @@ test('a bad article is refused with the reasons', () => {
 test('the daily article counts as the robot and has its own line in the history', () => {
   const t = '2026-12-27T10:20:00Z'; const h = chronicle({ prev: { sha: 'a', events: [] }, old: { '/': ['h', t] }, changed: ['/', '/news/x/'], titles: { '/': 'Home', '/news/x/': 'X' }, now: t, cats: { news: [2, 1] }, sha: 'b', note: '[CF-Pages-Skip] News: X' });
   assert.deepEqual(h.events.map((e) => [e.new, e.by, e.why]), [[true, 'robot', 'Artigo do dia'], [false, 'robot', 'Dados novos: artigos (1)']]);
+});
+test('Markdown tables get row headings, logos and centred numbers', () => {
+  const h = dress('<p>a</p><table><thead><tr><th>Team</th><th>W-L</th><th>Next</th></tr></thead><tbody><tr><td>Bengals</td><td>9-5</td><td>at Colts (4-10)</td></tr></tbody></table>', { Bengals: { id: 'CIN', url: '/t/' } });
+  assert.match(h, /^<p>a<\/p><div class="tw md">/); assert.match(h, /<th scope="row"><a class="tm" href="\/t\/"><img src="\/logos\/sm\/CIN.webp"/); assert.match(h, /<td class="n"><span class="nb1">9-5</); assert.match(h, /<td>at Colts <span class="nb1">\(4-10\)</); assert.equal(dress('<a href="/x-1-2/">b</a>'), '<a href="/x-1-2/">b</a>');
 });

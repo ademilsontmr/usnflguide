@@ -1,0 +1,6 @@
+---
+import { dress } from '../lib/tables.mjs'; import { teamList } from '../lib/data.mjs';
+const T = Object.fromEntries(teamList.flatMap((t) => [[t.name, t], [t.full, t]]));
+---
+<Fragment set:html={dress(await Astro.slots.render('default'), T)} />
+<style is:global>.nb1{white-space:nowrap}.prose .md{margin:1.4rem 0 1.6rem;border-color:#c9d4e6;box-shadow:0 10px 24px -20px #0b1b3766}.prose .md th,.prose .md td{padding:.75rem .9rem;min-width:0;vertical-align:middle}.prose .md thead th{background:var(--navy);color:#fff;font-size:.86rem;font-weight:650;line-height:1.3}.prose .md tbody th{color:var(--navy);font-weight:650;text-align:left;background:none}.prose .md tbody tr:nth-child(even){background:var(--wash)}.prose .md tbody tr:hover{background:var(--sky)}.prose .md .n{text-align:center;white-space:nowrap}.prose .md thead .n{white-space:normal}@media (max-width:640px){.prose .md th,.prose .md td{padding:.65rem .4rem}.prose .md :is(th,td):first-child{padding-left:.75rem}.prose .md :is(th,td):last-child{padding-right:.75rem}.prose .md thead th{font-size:.8rem}}</style>
