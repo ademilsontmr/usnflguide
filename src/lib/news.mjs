@@ -11,3 +11,5 @@ for (let i = PER + 1; i < news.length; i += PER) pages.push(news.slice(i, i + PE
 export const newsUrl = (n) => (n > 1 ? `/news/page/${n}/` : '/news/');
 /** Address of the article about each game, by game id. */
 export const recapOf = Object.fromEntries(news.filter((a) => a.game).map((a) => [a.game, a.url]));
+/** The newest articles about a team, for its page. */
+export const newsOf = (id, n = 3) => news.filter((a) => a.teams.includes(id)).slice(0, n);
