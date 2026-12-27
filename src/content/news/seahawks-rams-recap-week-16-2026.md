@@ -5,6 +5,7 @@ h1: "Seahawks vs Rams: a fourth-down stop and Smith-Njigba seal a 20-13 win"
 description: "Seahawks vs Rams recap: Seattle won 20-13 on Christmas night as a late fourth-and-1 stop set up Jaxon Smith-Njigba's go-ahead 29-yard touchdown."
 blurb: "Seattle stuffed Matthew Stafford on fourth-and-1, then Sam Darnold hit Jaxon Smith-Njigba for 29 yards on the very next snap."
 published: "2026-12-27"
+at: "2026-12-27T14:54:51Z"
 keyword: "Seahawks vs Rams"
 secondary: ["Seahawks Rams score", "Seahawks Rams recap", "Jaxon Smith-Njigba stats", "Matthew Stafford stats", "NFL Week 16 scores"]
 intent: "informational"

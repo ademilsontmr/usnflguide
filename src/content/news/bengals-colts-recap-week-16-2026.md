@@ -5,6 +5,7 @@ h1: "Bengals vs Colts: five takeaways and four Burrow TD passes in a 41-23 rout"
 description: "Bengals vs Colts recap: Cincinnati won 41-23 as Joe Burrow threw four touchdown passes, Samaje Perine ran for 137 and the defense took five balls."
 blurb: "A 20-16 halftime edge became a rout when Cincinnati's defense kept taking the ball from Anthony Richardson."
 published: "2026-12-27"
+at: "2026-12-27T14:54:51Z"
 keyword: "Bengals vs Colts"
 secondary: ["Bengals Colts score", "Bengals Colts recap", "Joe Burrow stats", "Samaje Perine stats", "Anthony Richardson stats"]
 intent: "informational"

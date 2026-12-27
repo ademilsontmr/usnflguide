@@ -5,6 +5,7 @@ h1: "NFC wild card race: what the Vikings, Seahawks, Packers and Rams need"
 description: "The NFC wild card race has two spots still open and four teams after them. See what the Vikings, Seahawks, Packers and Rams need in the final weeks."
 blurb: "The Vikings can clinch Saturday night. The Seahawks need one win. The Packers and Rams have no room left for a defeat."
 published: "2026-12-26"
+at: "2026-12-26T08:37:58Z"
 keyword: "NFC wild card race"
 secondary: ["NFC playoff picture", "Vikings clinching scenarios", "Seahawks playoff chances", "Packers playoff scenarios", "Rams playoff hopes"]
 intent: "informational"

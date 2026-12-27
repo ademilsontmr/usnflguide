@@ -5,6 +5,7 @@ h1: "AFC North playoff race: how the Bengals, Steelers and Browns can each win i
 description: "The AFC North playoff race has three teams and three weeks left. See what the Bengals, Steelers and Browns need, who they play and how ties break."
 blurb: "Three teams, one game apart in the win column, three weeks to go. We worked through every combination of results."
 published: "2026-12-25"
+at: "2026-12-26T04:02:15Z"
 keyword: "AFC North playoff race"
 secondary: ["AFC North standings", "Bengals playoff chances", "Steelers playoff scenarios", "Browns playoff chances", "NFL division tiebreakers"]
 intent: "informational"

@@ -5,6 +5,7 @@ h1: "Commanders vs Vikings: Williams' TD and a goal-line pick win it 17-10"
 description: "Commanders vs Vikings recap: Washington rallied from 10-0 down to win 17-10 behind Jayden Daniels, Antonio Williams and Jacory Croskey-Merritt."
 blurb: "Washington scored 17 straight points, then K'Lavon Chaisson intercepted Kirk Cousins at the goal line to keep Minnesota from clinching."
 published: "2026-12-27"
+at: "2026-12-27T14:54:51Z"
 keyword: "Commanders vs Vikings"
 secondary: ["Commanders Vikings score", "Commanders Vikings recap", "Jayden Daniels stats", "Kirk Cousins stats", "Croskey-Merritt rushing yards"]
 intent: "informational"

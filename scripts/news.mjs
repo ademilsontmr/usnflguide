@@ -1,6 +1,6 @@
 // Checks an article (the daily one or the one about a game) and marks it for the next site update.
 //   node scripts/news.mjs check src/content/news/<slug>.md    prints every problem, or OK
-//   node scripts/news.mjs mark  src/content/news/<slug>.md    writes latest.json, the file the monitor watches
+//   node scripts/news.mjs mark  src/content/news/<slug>.md    writes the time of publication and latest.json, the file the monitor watches
 import { readFile, writeFile, readdir } from 'node:fs/promises'; import { basename } from 'node:path'; import { pathToFileURL } from 'node:url';
 const ROOT = new URL('../', import.meta.url); const DIR = new URL('src/content/news/', ROOT); const json = async (p) => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
 const TEXT = ['slug', 'title', 'h1', 'description', 'blurb', 'published', 'keyword', 'intent'], LISTS = ['secondary', 'teams', 'sources'], INTENTS = ['informational', 'commercial', 'transactional', 'navigational'];
@@ -10,6 +10,8 @@ export function parse(raw) {
   const meta = {}; for (const l of m[1].split('\n')) { const k = l.match(/^(\w+): (.+)$/); if (!k) throw new Error(`Front matter line not understood: ${l}`); try { meta[k[1]] = JSON.parse(k[2]); } catch { throw new Error(`${k[1]}: write the value in double quotes or as a JSON list`); } }
   return { meta, body: m[2] };
 }
+/** Writes the time of publication under `published`, in place of any time already there. */
+export const stamp = (raw, now) => raw.replace(/^at: .*\n/m, '').replace(/^published: .*$/m, (l) => `${l}\nat: "${now.toISOString().slice(0, 19)}Z"`);
 export const plain = (md) => md.replace(/\]\([^)]*\)/g, ' ').replace(/^[|\s:-]+$/gm, ' ').replace(/[#*_`|[\]>]/g, ' ');
 export const count = (md) => plain(md).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 /** Returns the list of problems. `others` holds the front matter of the articles already on the site. */
@@ -21,6 +23,7 @@ export function check(raw, { file, others = [], teams = {}, photos = {}, today }
   need(meta.title.length <= 60, `title has ${meta.title.length} characters; 60 at most`); need(meta.description.length >= 140 && meta.description.length <= 160, `description has ${meta.description.length} characters; use 140 to 160`); need(meta.blurb.length <= 200, 'blurb: 200 characters at most');
   need(/^\d{4}-\d\d-\d\d$/.test(meta.published), 'published must be YYYY-MM-DD'); if (today) need(meta.published === today || (meta.game && Date.parse(today) - Date.parse(meta.published) === 864e5), `published must be today in New York (${today})`); // night games are written around midnight
   need(INTENTS.includes(meta.intent), `intent must be one of ${INTENTS.join(', ')}`);
+  need(meta.at == null || (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(meta.at) && !Number.isNaN(Date.parse(meta.at))), 'at: leave it out; the GitHub Action writes the time of publication');
   const low = (s) => s.toLowerCase().replace(/[’']/g, "'"); const kw = low(meta.keyword); const paras = body.trim().split(/\n\s*\n/);
   need(low(meta.h1).includes(kw), 'h1 must contain the keyword'); need(low(meta.description).includes(kw), 'description must contain the keyword'); need(low(plain(paras[0])).includes(kw), 'the first paragraph must contain the keyword'); need(meta.secondary.length >= 3, 'secondary: at least 3 keywords');
   need(count(body) >= 600, `the text has ${count(body)} words; 600 at least`); need(!/^# /m.test(body), 'no H1 inside the text'); need((body.match(/^## /gm) ?? []).length >= 3, 'use at least 3 H2 headings'); need(!/<[a-z!/]/i.test(body), 'no HTML in the text'); need(!/!\[/.test(body), 'no images in the text: the site draws them from cover and chart'); need(!('photo' in meta), 'remove photo: the site draws the images');
@@ -57,6 +60,7 @@ async function main([cmd, file]) {
   if (problems.length) { console.error(problems.map((p) => `- ${p}`).join('\n')); process.exit(1); }
   const { meta, body } = parse(raw);
   if (cmd === 'check' && meta.game) { const G = await import('./game.mjs'); let bad; try { bad = G.compare(body, await G.facts(meta.game), [meta.h1, meta.title]); } catch (e) { bad = [`game not confirmed: ${e.message}`]; } if (bad.length) { console.error(bad.map((p) => `- ${p}`).join('\n')); process.exit(1); } }
+  if (cmd === 'mark') await writeFile(file, stamp(raw, new Date()));
   if (cmd === 'mark') await writeFile(new URL('latest.json', DIR), `${JSON.stringify({ slug: meta.slug, published: meta.published, total: others.length + 1 })}\n`); console.log(cmd === 'mark' ? meta.h1 : `OK, ${count(parse(raw).body)} words`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); }); // no await: game.mjs imports this file

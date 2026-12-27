@@ -12,6 +12,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `description` | Meta description, 140 to 160 characters, with the main keyword |
 | `blurb` | One or two sentences shown under the headline and in lists, 200 characters at most |
 | `published` | Today in New York, `YYYY-MM-DD`. One daily article per day; recaps do not count |
+| `at` | Never write it. The GitHub Action adds the time when it accepts the article; the site shows it in New York time, as 9:54 AM ET |
 | `updated` | Optional, only after a real correction |
 | `keyword` | Main keyword. In the h1, the description and the first paragraph |
 | `secondary` | At least 3 related keywords |

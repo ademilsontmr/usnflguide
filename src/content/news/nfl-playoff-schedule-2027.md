@@ -5,6 +5,7 @@ h1: "NFL playoff schedule 2027: every date from Week 18 to Super Bowl LXI"
 description: "The NFL playoff schedule 2027, from Week 18 to Super Bowl LXI: Wild Card, Divisional and title game dates, how seeding works and who is already in."
 blurb: "Wild Card Weekend starts January 16 and Super Bowl LXI is February 14. Here is the full calendar, the format and the race for the places still open."
 published: "2026-12-27"
+at: "2026-12-27T11:02:04Z"
 keyword: "NFL playoff schedule 2027"
 secondary: ["Super Bowl LXI date", "Wild Card Weekend 2027", "Week 18 schedule 2026", "NFL playoff format", "teams that have clinched"]
 intent: "informational"
