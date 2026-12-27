@@ -86,3 +86,10 @@ test('the panel shows alerts, history and buttons, and escapes what it prints', 
   const bad = panel({ S: { ...S, runs: [{ ...r, t: t - 11 * 36e5, result: 'falhou' }] }, status: { ...status, review: ['z'] }, history: null, t, ready: true }); assert.match(bad, /Precisa de atenção/); assert.match(bad, /atrasado/); assert.match(bad, /não chegou ao site/); assert.match(bad, /id="revisar"/);
   assert.match(panel({ S: { runs: [], builds: 0, pending: null }, status: null, error: 'HTTP 500', history: null, t, ready: false }), /DEPLOY_HOOK_URL/);
 });
+test('a new article is published between cycles, once', async () => {
+  const NEWS = 'https://x/content/news/latest.json'; const w = world(); const plain = w.fetcher; let tag = 'n1'; let live = 'n1';
+  w.fetcher = async (u, o = {}) => { if (u === NEWS) return new Response(null, { headers: { etag: tag } }); const r = await plain(u, o); if (!u.includes('status.json')) return r; const s = await r.json(); return Response.json({ ...s, sources: { ...s.sources, [NEWS]: live } }); };
+  const posts = () => w.calls.filter((c) => c.startsWith('POST')).length; await go(w, '2026-12-24T18:30:00Z'); assert.equal(posts(), 0); assert.equal(w.writes, 0);
+  tag = 'n2'; const { log } = await go(w, '2026-12-24T18:40:00Z'); assert.deepEqual([posts(), log.result, log.changed], [1, 'publicando', ['latest.json']]); await go(w, '2026-12-24T18:50:00Z'); assert.equal(posts(), 1);
+  live = 'n2'; w.built = '2026-12-24T18:42:00Z'; await go(w, '2026-12-24T19:30:00Z'); assert.equal(posts(), 1);
+});

@@ -35,6 +35,12 @@ export async function check({ status, cats, games, t, fetcher }) {
   return { urls, changed, finals, errors };
 }
 
+/** Is there an article in the repository that the site does not have yet? */
+async function fresh(status, fetcher) {
+  const u = Object.keys(status.sources).find((x) => CATS.news.src.test(x)); if (!u) return false;
+  try { const r = await fetcher(u, { method: 'HEAD' }); const e = clean(r.headers.get('etag')); return r.ok && Boolean(e) && e !== clean(status.sources[u]); } catch { return false; }
+}
+
 // Engines share what they receive, so one acceptance is enough. Cloudflare's outgoing addresses are shared and are often refused with 429.
 const ENGINES = ['https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow', 'https://yandex.com/indexnow'];
 /** Tells Bing and the other IndexNow engines which pages changed since the last accepted notice. Returns true when there is something to save. */
@@ -62,14 +68,16 @@ export async function run({ kv, site, hook, t = Date.now(), fetcher = fetch, onl
     else if (t - S.pending > BUILD_TIMEOUT) { if (r) r.result = 'falhou'; S.pending = null; S.fails = (S.fails ?? 0) + 1; note = true; }
   }
   if (!only && await announce({ S, status, site, key, t, fetcher })) note = true; // never blocks an update
-  if (!slot && !ended(status.next, t).length) return done(false);
+  // Between cycles, a new article (one is written after each game) is published on its own, without waiting for the next cycle.
+  const article = !slot && !S.pending && t - (S.last ?? 0) >= GAME_GAP && await fresh(status, fetcher); if (article) log.cats = [...log.cats, 'news'];
+  if (!slot && !article && !ended(status.next, t).length) return done(false);
   if (!slot && t - (S.last ?? 0) < GAME_GAP) return done(false);
   if (S.pending) { log.action = 'Uma atualização já está em andamento'; return done(Boolean(only)); }
-  const c = await check({ status, cats: slot ?? [], games: !only || only === 'schedule' || only === 'standings', t, fetcher }); Object.assign(log, { sources: c.urls.length + (slot ? 0 : 1), changed: c.changed.map((u) => u.split('/').pop()), finals: c.finals, errors: c.errors });
+  const c = await check({ status, cats: slot ?? (article ? ['news'] : []), games: !only || only === 'schedule' || only === 'standings', t, fetcher }); Object.assign(log, { sources: c.urls.length + (slot ? 0 : 1), changed: c.changed.map((u) => u.split('/').pop()), finals: c.finals, errors: c.errors });
   const month = brt(t).toISOString().slice(0, 7); if (S.month !== month) { S.month = month; S.builds = 0; }
   if (!c.changed.length && !c.finals.length && !force) { log.action = 'Nada novo'; return done(Boolean(slot) || c.errors.length > 0); }
   if (!slot && S.fails >= 2) { log.action = 'Pausado até o próximo ciclo: duas falhas seguidas'; return done(false); }
-  if (!slot && S.builds + reserved(t) >= MONTH_CAP) { log.action = 'Placares ficam para o próximo ciclo: limite do mês'; return done(false); }
+  if (!slot && S.builds + reserved(t) >= MONTH_CAP) { log.action = 'Placares e artigos ficam para o próximo ciclo: limite do mês'; return done(false); }
   if (S.builds >= MONTH_CAP) { log.action = `Limite de segurança de ${MONTH_CAP} atualizações no mês`; return done(true); }
   if (!hook) { log.errors.push('Falta o segredo DEPLOY_HOOK_URL'); log.action = 'Há novidades, mas a publicação não está ligada'; return done(true); }
   try { const r = await fetcher(hook, { method: 'POST' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); S.pending = S.last = t; S.builds++; log.action = 'Atualização pedida'; log.result = 'publicando'; } catch (e) { log.errors.push(`Publicação: ${e.message}`); log.action = 'Não consegui pedir a atualização'; }

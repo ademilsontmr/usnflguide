@@ -10,7 +10,7 @@ const when = (t) => (t ? `${date(t)}, ${clock(t)}` : 'Nunca');
 const n = (v) => (v == null ? '–' : v.toLocaleString('pt-BR'));
 const plural = (v, one, many) => `${n(v)} ${v === 1 ? one : many}`;
 const KINDS = { scores: 'Placar', times: 'Horário', rosters: 'Elenco', injuries: 'Lesão', players: 'Jogadores' };
-const RUNS = { ciclo: 'Ciclo diário', jogos: 'Fim de jogo', manual: 'Manual' };
+const RUNS = { ciclo: 'Ciclo diário', jogos: 'Fim de jogo ou artigo novo', manual: 'Manual' };
 
 /** "há 3 h", "em 40 min". */
 function relative(t, now) {

@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { check, parse, count } from '../scripts/news.mjs'; import { dress } from '../src/lib/tables.mjs'; import { chronicle } from '../scripts/finish.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { check, parse, count } from '../scripts/news.mjs'; import { dress } from '../src/lib/tables.mjs'; import { chronicle } from '../scripts/finish.mjs'; import { compare, missing, pageOf, read as page, scorers } from '../scripts/game.mjs';
 const dir = new URL('../src/content/news/', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url))); const files = readdirSync(dir).filter((f) => f.endsWith('.md')); const read = (f) => readFileSync(new URL(f, dir), 'utf8');
 const ctx = { teams: json('../src/data/teams.json') };
 test('every published article follows the format and is unique', () => { for (const f of files) assert.deepEqual(check(read(f), { ...ctx, file: f, others: files.filter((x) => x !== f).map((x) => parse(read(x)).meta) }), [], f); });
@@ -11,9 +11,23 @@ test('an article needs two sources from different sites', () => { const ok = rea
   assert.equal(src([A, B]), 0); assert.equal(src([A]), 1); assert.equal(src([B, C]), 1); assert.equal(src([]), 1); assert.equal(src([A, ['x', 'http://a.b']]), 1); });
 test('the daily article counts as the robot and has its own line in the history', () => {
   const t = '2026-12-27T10:20:00Z'; const h = chronicle({ prev: { sha: 'a', events: [] }, old: { '/': ['h', t] }, changed: ['/', '/news/x/'], titles: { '/': 'Home', '/news/x/': 'X' }, now: t, cats: { news: [2, 1] }, sha: 'b', note: '[CF-Pages-Skip] News: X' });
-  assert.deepEqual(h.events.map((e) => [e.new, e.by, e.why]), [[true, 'robot', 'Artigo do dia'], [false, 'robot', 'Dados novos: artigos (1)']]);
+  assert.deepEqual(h.events.map((e) => [e.new, e.by, e.why]), [[true, 'robot', 'Artigo novo'], [false, 'robot', 'Dados novos: artigos (1)']]);
 });
 test('Markdown tables get row headings, logos and centred numbers', () => {
   const h = dress('<p>a</p><table><thead><tr><th>Team</th><th>W-L</th><th>Next</th></tr></thead><tbody><tr><td>Bengals</td><td>9-5</td><td>at Colts (4-10)</td></tr></tbody></table>', { Bengals: { id: 'CIN', url: '/t/' } });
   assert.match(h, /^<p>a<\/p><div class="tw md">/); assert.match(h, /<th scope="row"><a class="tm" href="\/t\/"><img src="\/logos\/sm\/CIN.webp"/); assert.match(h, /<td class="n"><span class="nb1">9-5</); assert.match(h, /<td>at Colts <span class="nb1">\(4-10\)</); assert.equal(dress('<a href="/x-1-2/">b</a>'), '<a href="/x-1-2/">b</a>');
+});
+const play = (when, text) => [when, text]; const SC = [{ plays: [play('07:34 1st', 'K.Cousins up the middle for 1 yard, TOUCHDOWN.'), play('07:33 1st', 'W.Reichard extra point is GOOD, Center-A.DePaola.')] }, { plays: [play('01:46 2nd', 'R.Patterson 33 yard field goal is GOOD, Center-T.Ott.')] }, { plays: [play('06:32 4th', 'J.Daniels pass short right to A.Williams for 22 yards, TOUCHDOWN.')] }, { plays: [play('02:00 4th', 'J.Croskey-Merritt right tackle for 2 yards, TOUCHDOWN.')] }];
+test('a recap must give the real score and name who scored', () => {
+  assert.deepEqual(scorers(SC), ['Cousins', 'Patterson', 'Daniels', 'Williams', 'Croskey-Merritt']); const F = { as: 24, hs: 10, scoring: SC };
+  assert.deepEqual(compare('Washington won 24-10.\n\nCousins, Patterson, Daniels, Williams and Croskey-Merritt scored.', F, ['A 24-10 win']), []); assert.equal(compare('Washington won 24-13.\n\nCousins, Patterson, Daniels and Williams.', F, ['A 24-13 win']).length, 3);
+});
+test('several recaps fit in one day, but only one for each game', () => {
+  const ok = read(files[0]); const m = parse(ok).meta; const as = (id, t) => ok.replace(/^teams: .*$/m, `teams: ${JSON.stringify(t)}\ngame: "${id}"`); const has = (raw, others) => check(raw, { ...ctx, others }).join(' ');
+  const other = { slug: 'x', title: 'x', h1: 'x', description: 'x', keyword: 'x', published: m.published }; assert.match(has(ok, [other]), /already an article/); assert.doesNotMatch(has(ok, [{ ...other, game: '2026_16_WAS_MIN' }]), /already an article/);
+  assert.doesNotMatch(has(as('2026_16_WAS_MIN', ['WAS', 'MIN']), [other]), /already/); assert.match(has(as('2026_16_WAS_MIN', ['WAS', 'MIN']), [{ ...other, game: '2026_16_WAS_MIN' }]), /already has an article/); assert.match(has(as('2026_16_WAS_MIN', ['WAS']), []), /two of the game/);
+});
+test('finished games without an article are listed for 40 hours', () => {
+  const g = (id, day) => ({ id, day, time: '13:00' }); const now = Date.parse('2026-12-28T00:00:00Z'); assert.deepEqual(missing([g('new', '2026-12-27'), g('done', '2026-12-27'), g('old', '2026-12-25')], ['done'], now).map((x) => x.id), ['new']);
+  assert.equal(pageOf({ away: 'SF', home: 'KC', season: 2026, type: 'REG', week: 16 }, ctx.teams), 'https://www.nfl.com/games/49ers-at-chiefs-2026-reg-16'); assert.match(pageOf({ away: 'SEA', home: 'NE', season: 2025, type: 'SB', week: 22 }, ctx.teams), /2025-post-4$/); assert.throws(() => page('<html></html>'), /no box score/);
 });

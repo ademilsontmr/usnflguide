@@ -6,7 +6,7 @@ Cron (10 min) -> monitor Worker -> did a source change? -> deploy hook -> Pages 
                   KV: 1 key (last 60 runs)                 reads what the live site already shows
 ```
 
-The site itself uses no D1, no R2, no AI and no paid API. A Claude scheduled task writes one article a day (see below). Visitors only ever receive static files.
+The site itself uses no D1, no R2, no AI and no paid API. Claude scheduled tasks write one article a day and one after each game (see below). Visitors only ever receive static files.
 
 ## Where data lives
 
@@ -31,7 +31,7 @@ Raw source files are never stored. After each season, add its finals to `history
 | 07:20 | All eight: the daily statistics (07:03) and the article of the day |
 | 14:20 | All eight: rosters and injuries (14:04) |
 | 22:20 | All eight: Sunday statistics (22:03) and the day's schedule changes |
-| Every 10 minutes | Only if a game should have ended, until its score is published. After an update, the next one for scores waits 30 minutes, so games that end together share it |
+| Every 10 minutes | Only if a game should have ended, until its score is published, or if there is a new article. After an update, the next one of these waits 30 minutes, so games that end together share it |
 
 In brackets, when the source publishes, taken from its runs in December 2026. It follows New York time, so from March to
 early November everything comes out one hour earlier in Brasilia. All pages come from one build, so a build always refreshes every category.
@@ -63,6 +63,18 @@ for testing only.
 - If the Action refuses an article, nothing changes on the site and GitHub e-mails the owner. The Control Center warns after 40 hours without a new article.
 - To pause: https://claude.ai/code/routines.
 
+## Recap after each game (/news/)
+
+```
+00:45, 13:45, 16:45, 19:45, 20:45 and 23:45 New York time, September to February
+Claude scheduled task -> node scripts/game.mjs list -> one article for each finished game without one
+-> claude/ branch with up to 4 files -> GitHub Action checks the score in two sources -> main -> monitor publishes in about 10 to 40 minutes
+```
+
+- A run without finished games stops at once. A game missed by one run is taken by the next, up to 40 hours after its kickoff.
+- `scripts/game.mjs` reads the data inside the official NFL.com game page. If NFL.com changes its page, the script stops and no recap is written; nothing wrong goes live.
+- Game cards on the schedule, team and home pages link to the recap.
+
 ## Share images (og:image)
 
 `scripts/og.mjs` runs after `astro build` and draws `dist/og/<page address>.jpg` for every page, new ones included. Nothing is stored in git. Visitors do not download them: only the apps where a link is shared, and search engines.
@@ -78,7 +90,7 @@ for testing only.
 | Cron triggers per account | 5 | 1 |
 | Worker requests per day | 100,000 | 144 plus panel visits |
 | KV writes per day | 1,000 | About 5 to 15 |
-| Pages builds per month | 500 per account | Stops itself at 200. Score updates stop earlier, so the four daily cycles always fit |
+| Pages builds per month | 500 per account | Stops itself at 200. Score and article updates stop earlier, so the four daily cycles always fit |
 | Worker CPU per run | 10 ms | Reads headers and a 150 KB tail, never whole files |
 
 ## Install

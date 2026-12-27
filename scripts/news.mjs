@@ -1,4 +1,4 @@
-// Checks the daily article and marks it for the next site update.
+// Checks an article (the daily one or the one about a game) and marks it for the next site update.
 //   node scripts/news.mjs check src/content/news/<slug>.md    prints every problem, or OK
 //   node scripts/news.mjs mark  src/content/news/<slug>.md    writes latest.json, the file the monitor watches
 import { readFile, writeFile, readdir } from 'node:fs/promises'; import { basename } from 'node:path'; import { pathToFileURL } from 'node:url';
@@ -19,7 +19,7 @@ export function check(raw, { file, others = [], teams = {}, today } = {}) {
   for (const k of TEXT) need(typeof meta[k] === 'string' && meta[k].trim(), `${k} is missing`); for (const k of LISTS) need(Array.isArray(meta[k]), `${k} must be a list`); if (P.length) return P;
   need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.slug) && meta.slug.length <= 70, 'slug: lowercase words and hyphens, 70 characters at most'); if (file) need(basename(file) === `${meta.slug}.md`, 'the file name must be <slug>.md');
   need(meta.title.length <= 60, `title has ${meta.title.length} characters; 60 at most`); need(meta.description.length >= 140 && meta.description.length <= 160, `description has ${meta.description.length} characters; use 140 to 160`); need(meta.blurb.length <= 200, 'blurb: 200 characters at most');
-  need(/^\d{4}-\d\d-\d\d$/.test(meta.published), 'published must be YYYY-MM-DD'); if (today) need(meta.published === today, `published must be today in New York (${today})`); need(INTENTS.includes(meta.intent), `intent must be one of ${INTENTS.join(', ')}`);
+  need(/^\d{4}-\d\d-\d\d$/.test(meta.published), 'published must be YYYY-MM-DD'); if (today) need(meta.published === today || (meta.game && Date.parse(today) - Date.parse(meta.published) === 864e5), `published must be today in New York (${today})`); // night games are written around midnight need(INTENTS.includes(meta.intent), `intent must be one of ${INTENTS.join(', ')}`);
   const low = (s) => s.toLowerCase().replace(/[’']/g, "'"); const kw = low(meta.keyword); const paras = body.trim().split(/\n\s*\n/);
   need(low(meta.h1).includes(kw), 'h1 must contain the keyword'); need(low(meta.description).includes(kw), 'description must contain the keyword'); need(low(plain(paras[0])).includes(kw), 'the first paragraph must contain the keyword'); need(meta.secondary.length >= 3, 'secondary: at least 3 keywords');
   need(count(body) >= 600, `the text has ${count(body)} words; 600 at least`); need(!/^# /m.test(body), 'no H1 inside the text'); need((body.match(/^## /gm) ?? []).length >= 3, 'use at least 3 H2 headings'); need(!/<[a-z!/]/i.test(body), 'no HTML in the text'); need(!/!\[/.test(body), 'no images: News articles have text only'); need(!('photo' in meta), 'remove photo: News articles have no images');
@@ -29,7 +29,8 @@ export function check(raw, { file, others = [], teams = {}, today } = {}) {
   if (okSources) need(new Set(meta.sources.map((s) => new URL(s[1]).host.replace(/^www\./, ''))).size >= 2, 'sources: at least 2 from different sites, both opened and used; for example nflverse data and an official nfl.com page');
   need(!/\b(as an ai|language model|artificial intelligence|lorem ipsum|TODO|TBD)\b/i.test(`${body} ${meta.h1}`), 'remove leftovers or remarks about how the text was written');
   for (const t of meta.teams) need(teams[t], `unknown team ${t}`);
-  for (const o of others) for (const k of ['slug', 'title', 'h1', 'description', 'keyword']) need(low(o[k]) !== low(meta[k]), `${k} is already used by ${o.slug}`); need(!others.some((o) => o.published === meta.published), `there is already an article dated ${meta.published}`);
+  for (const o of others) for (const k of ['slug', 'title', 'h1', 'description', 'keyword']) need(low(o[k]) !== low(meta[k]), `${k} is already used by ${o.slug}`); if (meta.game == null) need(!others.some((o) => o.game == null && o.published === meta.published), `there is already an article dated ${meta.published}`);
+  else { const m = String(meta.game).match(/^\d{4}_\d\d_([A-Z]{2,3})_([A-Z]{2,3})$/); need(m, 'game: write the id printed by scripts/game.mjs, for example 2026_16_WAS_MIN'); if (m) need(meta.teams.length === 2 && meta.teams.includes(m[1]) && meta.teams.includes(m[2]), `teams must be the two of the game, winner first: ${m[1]} and ${m[2]}`); need(!others.some((o) => o.game === meta.game), `the game ${meta.game} already has an article`); need(/\d+-\d+/.test(meta.h1) && /\d+-\d+/.test(meta.title), 'title and h1 must show the final score'); }
   return P;
 }
 async function main([cmd, file]) {
@@ -37,6 +38,8 @@ async function main([cmd, file]) {
   const raw = await readFile(file, 'utf8'); const others = []; for (const f of await readdir(DIR)) if (f.endsWith('.md') && f !== basename(file)) others.push(parse(await readFile(new URL(f, DIR), 'utf8')).meta);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); const problems = check(raw, { file, others, teams: await json('src/data/teams.json'), today });
   if (problems.length) { console.error(problems.map((p) => `- ${p}`).join('\n')); process.exit(1); }
-  const { meta } = parse(raw); if (cmd === 'mark') await writeFile(new URL('latest.json', DIR), `${JSON.stringify({ slug: meta.slug, published: meta.published })}\n`); console.log(cmd === 'mark' ? meta.h1 : `OK, ${count(parse(raw).body)} words`);
+  const { meta, body } = parse(raw);
+  if (cmd === 'check' && meta.game) { const G = await import('./game.mjs'); let bad; try { bad = G.compare(body, await G.facts(meta.game), [meta.h1, meta.title]); } catch (e) { bad = [`game not confirmed: ${e.message}`]; } if (bad.length) { console.error(bad.map((p) => `- ${p}`).join('\n')); process.exit(1); } }
+  if (cmd === 'mark') await writeFile(new URL('latest.json', DIR), `${JSON.stringify({ slug: meta.slug, published: meta.published, total: others.length + 1 })}\n`); console.log(cmd === 'mark' ? meta.h1 : `OK, ${count(parse(raw).body)} words`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));

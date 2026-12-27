@@ -1,5 +1,5 @@
-# Receives the daily article from a claude/ branch, checks it and puts it in main without starting a build.
-# [CF-Pages-Skip] stops the push from using a Cloudflare build; the next data update publishes the article (docs/automation.md).
+# Receives new articles from a claude/ branch (the daily one, or one for each game that ended), checks them and puts them in main without starting a build.
+# [CF-Pages-Skip] stops the push from using a Cloudflare build; the monitor sees latest.json change and publishes (docs/automation.md).
 name: Daily article
 on:
   push:
@@ -11,7 +11,7 @@ concurrency: news
 jobs:
   accept:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,28 +21,31 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Take only the new article from the branch
+      - name: Take only the new articles from the branch
         env:
           SHA: ${{ github.sha }}
         run: |
           git diff --name-status "$(git merge-base HEAD "$SHA")" "$SHA" > "$RUNNER_TEMP/changes"
           cat "$RUNNER_TEMP/changes"
-          [ "$(wc -l < "$RUNNER_TEMP/changes")" -eq 1 ] || { echo "The branch must change exactly one file"; exit 1; }
-          file=$(sed -nE 's/^A\t(src\/content\/news\/[a-z0-9-]+\.md)$/\1/p' "$RUNNER_TEMP/changes")
-          [ -n "$file" ] || { echo "The change must be one new article in src/content/news/"; exit 1; }
-          git checkout "$SHA" -- "$file"
-          echo "FILE=$file" >> "$GITHUB_ENV"
-      - run: node scripts/news.mjs check "$FILE"
-      - name: Build the whole site with the article
+          files=$(sed -nE 's/^A\t(src\/content\/news\/[a-z0-9-]+\.md)$/\1/p' "$RUNNER_TEMP/changes")
+          n=$(printf '%s' "$files" | grep -c . || true)
+          [ "$n" -ge 1 ] && [ "$n" -le 16 ] && [ "$n" -eq "$(wc -l < "$RUNNER_TEMP/changes")" ] || { echo "The branch must only add new articles in src/content/news/, 16 at most"; exit 1; }
+          git checkout "$SHA" -- $files
+          echo "FILES=$(echo $files)" >> "$GITHUB_ENV"
+      - name: Check each article, and the score of each game in two sources
+        run: |
+          for f in $FILES; do echo "$f"; node scripts/news.mjs check "$f"; done
+      - name: Build the whole site with the articles
         run: |
           npm ci --no-audit --no-fund
           npm test
           npm run build
       - name: Put it in main
         run: |
-          h1=$(node scripts/news.mjs mark "$FILE")
+          n=0; for f in $FILES; do h1=$(node scripts/news.mjs mark "$f"); n=$((n + 1)); done
+          [ "$n" -eq 1 ] || h1="$n new articles"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git reset -q && git add "$FILE" src/content/news/latest.json
+          git reset -q && git add $FILES src/content/news/latest.json
           git commit -qm "[CF-Pages-Skip] News: $h1"
           git restore . && git pull -q --rebase origin main && git push origin HEAD:main
