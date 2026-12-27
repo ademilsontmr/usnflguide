@@ -7,7 +7,7 @@ const guides = [['/guide/how-football-works/', 'How football works', 'Downs, sco
 const mine = Object.fromEntries(Object.values(teams).map((t) => { const l = gamesOf(t.id), g = l.find((x) => x.hs == null), d = l.filter((x) => x.hs != null).at(-1); return [t.id, { n: t.full, c: t.color, u: t.url, r: record(t), p: `${ord(season.standings[t.conf].div[t.div].indexOf(t.id) + 1)} in the ${t.division}`, o: pctOdds(t.odds.po), g: g && [`${g.home === t.id ? 'vs' : 'at'} ${teams[g.home === t.id ? g.away : g.home].name}`, kickoff(g), g.time ? clock(g) : null, date(g.day, { weekday: 'short', month: 'short', day: 'numeric' })], l: d && `${teams[d.away].name} ${d.as}, ${teams[d.home].name} ${d.hs}` }]; }));
 const stripes = Array.from({ length: 13 }, (_, i) => i);
 ---
-<Base bare title="US NFL Guide: Scores, Standings, Teams & Playoff Odds" description="Independent NFL guide with all 32 teams, live-season standings, playoff odds, a game simulator, team comparisons, every champion and football explained simply.">
+<Base bare title="US NFL Guide: News, Scores, Standings & Playoff Odds" description="NFL news, scores and standings for all 32 teams, plus playoff odds, a game simulator, player stats and the rules of football explained in plain English.">
   <div class="hero"><div class="wrap hg">
     <div><h1>The NFL, from first down to <span class="u">last champion<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C80 2 210 2 297 7" fill="none" stroke="#cf1f3b" stroke-width="5" stroke-linecap="round" /></svg></span></h1>
       <p class="lede">Follow all 32 teams, compare any two, simulate the next game or learn the rules from zero. An independent guide by fans, updated as games finish.</p>

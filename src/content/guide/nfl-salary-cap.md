@@ -5,8 +5,17 @@ h1: "The NFL salary cap, explained simply"
 description: "The NFL salary cap is $301.2 million per team in 2026. See the cap by year since 2015 and learn about dead money, signing bonuses and the franchise tag."
 blurb: "Why teams cut good players in March."
 group: "League"
-order: 10
-updated: 2026-12-24
+order: 30
+updated: 2026-12-27
+faq:
+  - q: "What is the NFL salary cap in 2026?"
+    a: "$301.2 million for each team, up from $279.2 million in 2025."
+  - q: "Can a team go over the cap?"
+    a: "No. It is a hard cap, without a luxury tax. Teams move charges into later years to fit under it."
+  - q: "What is dead money?"
+    a: "Cap space taken by a player who has already left, usually from a bonus that was not fully counted yet."
+  - q: "What is the lowest salary in the NFL?"
+    a: "The rookie minimum is $885,000 in 2026. More experienced players have a higher minimum."
 ---
 Every team may spend the same amount on players. In 2026 that is **$301.2 million**, the first time the figure has passed 300 million. It is the main reason a small city can beat a big one.
 

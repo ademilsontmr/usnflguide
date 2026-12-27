@@ -5,8 +5,17 @@ h1: "NFL Thanksgiving games {next}"
 description: "NFL Thanksgiving games {next} are on Thursday, {day}. See who can visit the Lions and Cowboys, kickoff times, {last} results and every score since 1999."
 blurb: "The {next} games are on Thursday, {day}. Who can play, when they kick off, and every score since 1999."
 group: "History"
-order: 17
-updated: 2026-12-24
+order: 35
+updated: 2026-12-27
+faq:
+  - q: "How many NFL games are played on Thanksgiving?"
+    a: "Three: Detroit first, Dallas in the late afternoon and a third game at night."
+  - q: "Do the Lions and Cowboys ever play each other on Thanksgiving?"
+    a: "Not normally, since both are hosts. Each one receives a different opponent."
+  - q: "Is there an NFL game on Black Friday?"
+    a: "Yes, one in the afternoon, every year since 2023."
+  - q: "When did the night game start?"
+    a: "In 2006. It has no fixed host."
 ---
 ## Who plays on Thanksgiving every year?
 Two teams always host: the [Detroit Lions](/teams/detroit-lions/) in the early game and the [Dallas Cowboys](/teams/dallas-cowboys/) in the late afternoon. Their opponents change every year. A third game at night has no fixed host, so the league can give it to anybody.

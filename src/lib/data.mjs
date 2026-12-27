@@ -26,6 +26,8 @@ export const rec3 = (w, l, d) => `${w}-${l}${d ? `-${d}` : ''}`;
 export const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 >> 3) ^ 1 && n % 10] || 'th');
 export const pctOdds = (p) => (p >= 0.995 ? '>99%' : p <= 0 ? '<1%' : p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
 export const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/** White or navy, whichever reads better on a team colour. */
+export const inkOn = (hex) => { const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0); const l = lum(hex), white = 1.05 / (l + 0.05), navy = (l + 0.05) / (lum("#12284c") + 0.05); return white >= 3 || white >= navy ? "#ffffff" : "#12284c"; };
 export const date = (d, o = { month: 'short', day: 'numeric' }) => new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
 export const longDate = (d) => date(d, { month: 'long', day: 'numeric', year: 'numeric' });
 export const updatedText = `${new Date(meta.updated).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} ET`;

@@ -1,0 +1,15 @@
+---
+// Button for a long table: its rows after the first `first` are rendered with `hidden`, and each click shows `step` more.
+// Every row stays in the page's HTML, and without JavaScript the page's head shows the whole table.
+const { step = 12, total, first } = Astro.props;
+---
+{total > first && <button class="btn ghost more" type="button" data-step={step}>Show {Math.min(step, total - first)} more</button>}
+<style>.more{display:flex;width:100%;max-width:22rem;margin:1rem auto 0}</style>
+<script>
+document.querySelectorAll<HTMLButtonElement>('.more[data-step]').forEach((b) => b.addEventListener('click', () => {
+  const box = b.previousElementSibling!; const step = +b.dataset.step!; const l = [...box.querySelectorAll<HTMLElement>('tr[hidden]')];
+  l.slice(0, step).forEach((r) => { r.hidden = false; });
+  const left = l.length - step; if (left > 0) { b.textContent = `Show ${Math.min(step, left)} more`; return; }
+  const to = l[0].querySelector<HTMLElement>('a'); b.remove(); to?.focus({ preventScroll: true });
+}));
+</script>

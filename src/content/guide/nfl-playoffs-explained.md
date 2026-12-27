@@ -5,8 +5,17 @@ h1: "How the NFL playoffs work"
 description: "How the NFL playoffs work: 14 teams, seven seeds per conference, one bye, wild card round, reseeding and home field, explained with a simple bracket example."
 blurb: "Seeds, byes, wild cards and what breaks a tie."
 group: "Rules"
-order: 4
-updated: 2026-12-24
+order: 27
+updated: 2026-12-27
+faq:
+  - q: "How many teams make the NFL playoffs?"
+    a: "Fourteen, seven from each conference: four division winners and three wild cards."
+  - q: "Can a team with a losing record make the playoffs?"
+    a: "Yes. A division winner gets in whatever its record is, and it even plays its first game at home."
+  - q: "Which teams get a bye?"
+    a: "Only the No. 1 seed in each conference."
+  - q: "Are playoff rounds a series, as in the NBA?"
+    a: "No. Every round is a single game, and the loser goes home."
 ---
 Fourteen of the 32 teams reach the playoffs, seven from each conference. Every round is a single game. Lose and you go home.
 
@@ -16,6 +25,8 @@ Each conference sends its four division winners and three more teams with the ne
 When records are level, a long list of [tiebreakers](/guide/nfl-tiebreakers/) decides.
 
 ## The four rounds
+[[art:bracket]]
+
 
 | Round | Games | What happens |
 | --- | --- | --- |

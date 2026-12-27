@@ -5,8 +5,17 @@ h1: "A short history of the NFL"
 description: "NFL history from the 1920 meeting in Canton, Ohio, through the 1958 final, the AFL merger and the Super Bowl to the 17-game season. Key dates and turns."
 blurb: "From a car showroom in Ohio to the biggest TV audience in America."
 group: "History"
-order: 2
-updated: 2026-12-24
+order: 25
+updated: 2026-12-27
+faq:
+  - q: "When was the NFL founded?"
+    a: "On September 17, 1920, in Canton, Ohio. It was called the American Professional Football Association and took the name NFL in 1922."
+  - q: "What is the oldest NFL team?"
+    a: "The Cardinals and the Bears are the two clubs left from the first season. The Cardinals are older as a club."
+  - q: "Why is the Hall of Fame in Canton?"
+    a: "Because the league was founded there."
+  - q: "When did the NFL and AFL merge?"
+    a: "They agreed in 1966 and became one league in 1970."
 ---
 The richest sports league on earth was arranged in an automobile showroom where the delegates had no chairs and sat on the running boards of the cars.
 

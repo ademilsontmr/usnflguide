@@ -17,6 +17,9 @@
 /news-img/*
   Cache-Control: public, max-age=604800
 
+/drawings/*
+  Cache-Control: public, max-age=604800
+
 /og/*
   Cache-Control: public, max-age=604800
 

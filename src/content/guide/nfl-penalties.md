@@ -5,12 +5,23 @@ h1: "NFL penalties in plain English"
 description: "The most common NFL penalties explained: false start, holding, pass interference, roughing the passer and more, with yardage and automatic first downs."
 blurb: "The yellow flags you will see most, and what they cost."
 group: "Rules"
-order: 7
-updated: 2026-12-24
+order: 9
+updated: 2026-12-27
+faq:
+  - q: "What is the most a penalty can cost?"
+    a: "Fifteen yards for most serious fouls. Pass interference can cost far more, because the ball goes to the spot of the foul."
+  - q: "What happens when both teams commit a foul?"
+    a: "The penalties normally cancel out and the down is played again."
+  - q: "Can a team refuse a penalty?"
+    a: "Yes. It can decline if the result of the play is better than the yards. The referee announces the choice."
+  - q: "What color is a penalty flag?"
+    a: "Yellow. Coaches carry a red one, which is only for challenging a call."
 ---
 A yellow flag on the grass means an official saw a foul. The other team can usually accept the penalty or decline it if the result of the play was better for them.
 
 ## The ones you will see every game
+[[art:flags]]
+
 
 | Penalty | Side | Cost |
 | --- | --- | --- |
@@ -42,6 +53,8 @@ Lowering the helmet to hit someone, landing with full body weight on a quarterba
 
 ## Intentional grounding
 A quarterback under pressure cannot throw the ball to nobody to avoid a sack. He may do so if he has left the pocket and the ball reaches the line of scrimmage. From his own end zone, grounding is a safety and costs two points.
+
+Officials announce fouls with their arms. See the [signals, drawn](/guide/nfl-referee-signals/).
 
 ## Can a game end on a penalty?
 Not on a defensive one. If the defense fouls on the last play and the flag is accepted, the offense gets one more untimed down.

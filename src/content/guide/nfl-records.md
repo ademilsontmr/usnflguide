@@ -5,8 +5,17 @@ h1: "The NFL records that matter"
 description: "The biggest NFL records: passing, rushing, receiving, sacks and field goals for a season and a career, plus the marks least likely to fall."
 blurb: "The biggest numbers in the book, and which will last."
 group: "History"
-order: 16
-updated: 2026-12-24
+order: 34
+updated: 2026-12-27
+faq:
+  - q: "Who has the most passing yards in NFL history?"
+    a: "Tom Brady, with 89,214 in the regular season."
+  - q: "What is the record for rushing yards in a season?"
+    a: "2,105, by Eric Dickerson of the Los Angeles Rams in 1984."
+  - q: "Who holds the single-season sack record?"
+    a: "Myles Garrett of Cleveland, with 23 in 2025."
+  - q: "Has any team had a perfect season?"
+    a: "Only Miami in 1972, with 17 wins and no losses including the playoffs."
 ---
 Longer seasons and friendlier passing rules have rewritten half the book. The other half looks carved in stone. All figures are for the regular season and run through the end of the 2025 season.
 
@@ -50,4 +59,4 @@ The longest field goal in a regular-season game is 68 yards, by Jacksonville's C
 Garrett's 23 sacks came in a 17-game season. T.J. Watt had 22½ in 2021 while missing two games, and Michael Strahan had 22½ in 16. Sacks were not counted officially until 1982. Researchers who went back through film credit Detroit's Al Baker with 23 in 1978, over 16 games.
 
 ## The team mark nobody touches
-Miami's 17–0 of 1972. New England reached 18–0 in the 2007 season and lost the last one. See [who leads the league this year](/stats/).
+Miami's 17–0 of 1972. New England reached 18–0 in the 2007 season and lost the last one. See [who leads the league this year](/stats/), or read about the [greatest players ever](/guide/greatest-nfl-players/).

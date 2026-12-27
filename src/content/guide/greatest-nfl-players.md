@@ -5,8 +5,17 @@ h1: "Fifteen of the greatest NFL players"
 description: "Our pick of 15 great NFL players, from Jim Brown and Jerry Rice to Tom Brady and Lawrence Taylor, with the numbers and moments behind each choice."
 blurb: "Fifteen careers that changed how the game is played."
 group: "History"
-order: 3
-updated: 2026-12-24
+order: 26
+updated: 2026-12-27
+faq:
+  - q: "Who is the greatest NFL player of all time?"
+    a: "There is no official answer. Tom Brady has the most titles, and Jerry Rice has the strongest case for best ever at his position."
+  - q: "Who has won the most Super Bowls as a player?"
+    a: "Tom Brady, with seven."
+  - q: "Who is the best running back ever?"
+    a: "Jim Brown, Walter Payton, Barry Sanders and Emmitt Smith are the usual names. Smith has the most yards."
+  - q: "Why are current players not on this list?"
+    a: "We wait until a career is finished. For this season, look at the statistical leaders."
 ---
 Any list like this starts arguments, which is half the fun. We asked one question of each candidate: did the sport look different after him? They are grouped by job and are not ranked. Active players are left out until their stories are finished.
 

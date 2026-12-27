@@ -1,5 +1,5 @@
 // Fails the build if a page breaks our SEO rules or an internal link is dead.
-import { readdir, readFile } from 'node:fs/promises'; import { existsSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { ogOf } from '../src/lib/og.mjs';
+import { readdir, readFile } from 'node:fs/promises'; import { existsSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { ogOf } from '../src/lib/og.mjs'; import { validate } from './schema.mjs';
 const D = new URL('../dist/', import.meta.url).pathname; const SITE = 'https://usnflguide.com'; const err = [], warn = [];
 const files = (await readdir(D, { recursive: true })).filter((f) => f.endsWith('.html')); const seen = { title: {}, desc: {}, h1: {} }; const ids = {}; const links = []; const incoming = new Set(['/']); const pics = {};
 const de = (s) => s.replace(/&#38;|&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;|&#34;/g, '"');
@@ -13,7 +13,10 @@ for (const f of files) {
   const h1 = [...h.matchAll(/<h1[^>]*>(.*?)<\/h1>/gs)]; if (h1.length !== 1) e(`${h1.length} h1 tags`);
   if (!is404) { if (can !== SITE + path) e(`canonical ${can}`); if (!path.endsWith('/')) e('no trailing slash'); for (const [k, v] of [['title', title], ['desc', desc], ['h1', h1[0]?.[1].replace(/<[^>]+>/g, '')]]) { if (!v) e(`missing ${k}`); if (seen[k][v]) e(`duplicate ${k} with ${seen[k][v]}`); seen[k][v] = path; } }
   if (title.length > 65) warn.push(`${path}: title ${title.length}`); if (desc.length > 165 || (desc.length < 90 && !is404)) warn.push(`${path}: description ${desc.length}`);
-  for (const m of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(m[1]); } catch { e('invalid JSON-LD'); }
+  const tags = h.replace(/<script.*?<\/script>|<style.*?<\/style>/gs, ''); const body = de(tags.replace(/<[^>]+>/g, '')).replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  for (const m of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) { let d; try { d = JSON.parse(m[1]); } catch { e('invalid JSON-LD'); continue; } validate(d, body).forEach(e); for (const u of m[1].matchAll(/"https:\/\/usnflguide\.com(\/[^"]*)"/g)) if (/\.\w+$/.test(u[1])) { if (!existsSync(D + u[1])) e(`schema: missing file ${u[1]}`); } else if (!is404) links.push([path, u[1]]); }
+  { const hs = [...tags.matchAll(/<h([1-6])[\s>]/g)].map((m) => +m[1]); hs.forEach((n, i) => { if (i && n > hs[i - 1] + 1) e(`heading level jumps from h${hs[i - 1]} to h${n}`); }); }
+  { const all = [...tags.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]); for (const x of new Set(all)) if (all.indexOf(x) !== all.lastIndexOf(x)) e(`id ${x} is used twice`); }
   for (const m of h.matchAll(/<img(?![^>]*\balt[=\s>])[^>]*>/g)) e(`img without alt ${m[0].slice(0, 80)}`);
   if (/undefined|NaN|\[object/.test(h.replace(/<script.*?<\/script>/gs, ''))) e('undefined/NaN in markup');
   const im = path; ids[im] = new Set([...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));

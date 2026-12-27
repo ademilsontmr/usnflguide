@@ -5,10 +5,19 @@ h1: "NFL tiebreakers, step by step"
 description: "NFL tiebreaker rules in order for division and wild card ties: head-to-head, division record, common games, conference record, strength of victory and more."
 blurb: "The order of checks when two teams finish level."
 group: "Rules"
-order: 5
-updated: 2026-12-24
+order: 14
+updated: 2026-12-27
+faq:
+  - q: "What is the first tiebreaker in the NFL?"
+    a: "Head to head: who won the games between the tied teams."
+  - q: "Does point difference matter?"
+    a: "Almost never. It comes around eighth on the list, after records and strength of schedule."
+  - q: "How does a tie game count in the standings?"
+    a: "As half a win and half a loss."
+  - q: "Can a coin toss decide a playoff place?"
+    a: "Yes, it is the very last step. The earlier steps nearly always settle it first."
 ---
-With only 17 games, ties in the table are normal. The league has a fixed order of questions and stops at the first one that separates the teams.
+With only [17 games](/guide/how-nfl-schedule-works/), ties in the table are normal. The league has a fixed order of questions and stops at the first one that separates the teams.
 
 ## Two teams in the same division
 1. **Head to head.** Who won the games between them?
@@ -21,7 +30,7 @@ With only 17 games, ties in the table are normal. The league has a fixed order o
 After that come rankings of points scored and allowed, then net points, then net touchdowns, and at the very end a coin toss.
 
 ## Two teams chasing a wild card
-If they are from the same division, use the list above. If not, division record means nothing, so the order changes: head to head if they met, conference record, common games (at least four are needed), strength of victory, strength of schedule.
+The last three places in the [playoffs](/guide/nfl-playoffs-explained/) go to wild cards. If they are from the same division, use the list above. If not, division record means nothing, so the order changes: head to head if they met, conference record, common games (at least four are needed), strength of victory, strength of schedule.
 
 Notice that conference record jumps ahead. That is why a loss to a team from the other conference hurts less than it seems.
 

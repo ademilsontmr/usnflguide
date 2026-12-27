@@ -5,8 +5,17 @@ h1: "The new NFL kickoff, explained"
 description: "The dynamic kickoff explained for 2026: where players line up, landing zone, touchbacks at the 35 or 20, and why teams can now try an onside kick any time."
 blurb: "Why kickoffs look strange now, and what changed in 2026."
 group: "Rules"
-order: 12
-updated: 2026-12-24
+order: 11
+updated: 2026-12-27
+faq:
+  - q: "Why does the ball come out to the 35-yard line?"
+    a: "That is the touchback spot when a kick reaches the end zone in the air. It was moved from the 30 in 2025 to encourage kicks that can be returned."
+  - q: "Can you still do an onside kick?"
+    a: "Yes. Since 2026 a team can try one at any time, but it must tell the officials first."
+  - q: "What happens if the kick lands short of the landing zone?"
+    a: "The receiving team gets the ball at its own 40-yard line, the same as for a kick out of bounds."
+  - q: "Who kicks off to start the game?"
+    a: "The team that lost the coin toss usually does, because most winners choose to wait and receive in the second half."
 ---
 If you have not watched for a few years, the kickoff will look wrong. The kicker is alone and most of the other players face each other 25 yards away, not moving. This is deliberate.
 
@@ -19,6 +28,8 @@ On old kickoffs, ten men sprinted 60 yards and crashed into blockers. It was the
 3. At least nine receiving players stand in the **setup zone**, between their own 35 and 30.
 4. Up to two returners wait in the **landing zone**, from the goal line to the 20.
 5. Nobody except the kicker and returners may move until the ball lands or is touched.
+
+[[art:kickoff]]
 
 ## Where the ball ends up
 

@@ -1,0 +1,15 @@
+---
+// Three team cards in the team colors, the same idea as the leader cards on the players page.
+// items: [{ t, rank, stat, unit, note }]
+import Logo from './Logo.astro'; import { inkOn } from '../lib/data.mjs';
+const { items } = Astro.props;
+---
+<ol class="tpod">{items.map(({ t, rank, stat, unit, note }) => <li><div class="tc3"><span class="top3" style={`background:${t.color};color:${inkOn(t.color)}`}><b>{rank}</b><i><Logo id={t.id} size={64} /></i></span><span class="bod"><a href={t.url}><small>{t.full.slice(0, -t.name.length).trim()}</small>{' '}{t.name}</a><span class="stt"><b>{stat}</b> {unit}</span>{note && <span class="nt">{note}</span>}</span></div></li>)}</ol>
+<style>
+.tpod{list-style:none;margin:0 0 1.6rem;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.tc3{position:relative;height:100%;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:0 12px 24px -20px #0b1b3788;transition:transform .18s,box-shadow .18s}.tc3:hover{transform:translateY(-3px);box-shadow:0 18px 28px -18px #0b1b3799}
+.top3{display:flex;align-items:center;justify-content:space-between;height:92px;padding:0 1.1rem}.top3 b{font:800 3.4rem/1 var(--display);letter-spacing:-.04em}.top3 i{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#fff}.top3 :global(img){width:50px;height:50px;object-fit:contain}
+.bod{display:block;padding:.9rem 1.1rem 1.05rem}.bod a{display:block;font:800 1.4rem/1.1 var(--display);color:var(--navy);text-decoration:none}.bod a small{display:block;font-size:.95rem;font-weight:700;margin-bottom:.1rem}.bod a::after{content:"";position:absolute;inset:0;border-radius:var(--r)}.bod a:focus-visible{outline:0}.bod a:focus-visible::after{outline:3px solid var(--blue);outline-offset:-3px}
+.stt{display:block;margin-top:.7rem;color:var(--mute);font-size:.9rem}.stt b{font:800 1.7rem/1.1 var(--display);color:var(--navy);font-variant-numeric:tabular-nums}.nt{display:block;margin-top:.15rem;font-size:.88rem;color:var(--mute)}
+@media (max-width:640px){.tpod{grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.2rem}.tpod li:first-child{grid-column:1/-1}.top3{height:84px}li:not(:first-child) .top3{height:66px;padding-inline:.8rem}li:not(:first-child) .top3 b{font-size:2.3rem}li:not(:first-child) .top3 i{width:46px;height:46px}li:not(:first-child) .top3 :global(img){width:34px;height:34px}li:not(:first-child) .bod{padding:.7rem .8rem .8rem}li:not(:first-child) .bod a{font-size:clamp(.95rem,4.5vw,1.15rem)}li:not(:first-child) .bod a small{font-size:.82rem}li:not(:first-child) .stt b{font-size:1.35rem}}
+</style>

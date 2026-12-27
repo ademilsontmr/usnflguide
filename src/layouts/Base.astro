@@ -7,12 +7,15 @@ const { title, description, h1, lede, crumbs = [], schema = [], type = 'website'
 const SITE = 'https://usnflguide.com'; const ID = 'tag:usnflguide.com,2026:';
 const path = Astro.url.pathname; const url = SITE + path; const img = SITE + ogOf(path); // drawn by scripts/og.mjs after the build
 const trail = [['Home', '/'], ...crumbs];
+const main = schema.find((s) => s['@id'] && ['Article', 'NewsArticle', 'ItemList'].includes(s['@type'])); // what the page is about
+// A page may describe itself or the organization: those fields join the ones below, so each thing appears once.
+const self = schema.find((s) => /Page$/.test(s['@type']) && s['@type'] !== 'FAQPage' && (s['@id'] ?? s.url) === url), org = schema.find((s) => s['@id'] === `${ID}organization`);
 const graph = [
-  { '@type': 'Organization', '@id': `${ID}organization`, name: 'US NFL Guide', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 }, description: 'Independent, fan-made guide to American professional football.' },
+  { '@type': 'Organization', '@id': `${ID}organization`, name: 'US NFL Guide', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 }, description: 'Independent, fan-made guide to American professional football.', ...org },
   { '@type': 'WebSite', '@id': `${ID}website`, name: 'US NFL Guide', alternateName: 'usnflguide.com', url: `${SITE}/`, inLanguage: 'en-US', publisher: { '@id': `${ID}organization` } },
-  { '@type': type === 'collection' ? 'CollectionPage' : 'WebPage', '@id': url, url, name: title, description, isPartOf: { '@id': `${ID}website` }, inLanguage: 'en-US', primaryImageOfPage: { '@type': 'ImageObject', url: img, width: 1200, height: 630 }, dateModified: modified ?? meta.updated, ...(crumbs.length ? { breadcrumb: { '@id': `${ID}breadcrumbs:${path}` } } : {}) },
+  { '@type': type === 'collection' ? 'CollectionPage' : 'WebPage', '@id': url, url, name: title, description, isPartOf: { '@id': `${ID}website` }, inLanguage: 'en-US', primaryImageOfPage: { '@type': 'ImageObject', url: img, width: 1200, height: 630 }, dateModified: modified ?? meta.updated, ...(main ? { mainEntity: { '@id': main['@id'] } } : {}), ...(crumbs.length ? { breadcrumb: { '@id': `${ID}breadcrumbs:${path}` } } : {}), ...self, '@id': url },
   ...(crumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${ID}breadcrumbs:${path}`, itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + (p ?? path) })) }] : []),
-  ...schema,
+  ...schema.filter((s) => s !== self && s !== org),
 ];
 const nav = [['Teams', '/teams/'], ['Players', '/players/'], ['Schedule', '/schedule/'], ['Standings', '/standings/'], ['Playoffs', '/playoff-picture/'], ['Compare', '/compare/'], ['Simulator', '/simulator/'], ['Champions', '/champions/'], ['News', '/news/'], ['Guide', '/guide/'], ['Tools', '/tools/']];
 const more = [['Live games', '/live/'], ['Predictor', '/playoff-predictor/'], ['Rankings', '/rankings/'], ['Seasons', '/seasons/'], ['Power rankings', '/power-rankings/'], ['Stat leaders', '/stats/'], ['Stadiums', '/stadiums/'], ['Rivalries', '/rivalries/']];
@@ -44,7 +47,7 @@ const cur = (h) => (path.startsWith(h) ? (path === h ? 'page' : 'true') : undefi
 <script is:inline>try{const[t,n,u]=JSON.parse(sessionStorage.getItem('lv'));if(Date.now()<u){const e=document.querySelector('.lv');e.innerHTML=t;e.classList.toggle('nx',n);e.hidden=false;document.documentElement.classList.add('islive')}}catch{}</script>
 <main id="main" tabindex="-1">
   {!bare && <div class="head"><div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.slice(0, -1).map(([n, p]) => <li><a href={p}>{n}</a></li>)}</ol></nav>
     <slot name="head-body"><h1>{h1}</h1>{lede && <p class="lede">{lede}</p>}</slot>
     {stamp && <p class="stamp">Data updated <time datetime={meta.updated}>{updatedText}</time></p>}
     {share && <Share url={url} title={h1 ?? title} choices={choices} />}

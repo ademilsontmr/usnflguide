@@ -5,8 +5,17 @@ h1: "Football glossary: 52 terms"
 description: "Football terms explained in one sentence each, from audible and blitz to play action, RPO, red zone and Hail Mary. A quick glossary for new NFL fans."
 blurb: "Fifty-two words commentators assume you know."
 group: "Basics"
-order: 13
-updated: 2026-12-24
+order: 15
+updated: 2026-12-27
+faq:
+  - q: "What does \"down\" mean in football?"
+    a: "One try. The offense gets four downs to gain 10 yards."
+  - q: "What is the difference between a fumble and a muff?"
+    a: "A fumble is losing a ball you had. A muff is dropping a kick you never controlled."
+  - q: "What is a pick six?"
+    a: "An interception that the defense returns for a touchdown, worth six points."
+  - q: "What does YAC mean?"
+    a: "Yards after the catch: what the receiver gains once he has the ball."
 ---
 Keep this open during a game. Each entry is one or two sentences, with no term explained by another you have not met.
 

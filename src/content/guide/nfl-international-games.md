@@ -5,8 +5,17 @@ h1: "NFL games around the world"
 description: "NFL international games in 2026: nine regular-season games in Australia, Brazil, England, France, Spain, Germany and Mexico, with results and history."
 blurb: "Nine games on four continents, and why the league travels."
 group: "League"
-order: 14
-updated: 2026-12-24
+order: 32
+updated: 2026-12-27
+faq:
+  - q: "How many NFL games were played abroad in 2026?"
+    a: "Nine in the regular season, a record."
+  - q: "Do international games count in the standings?"
+    a: "Yes. They are normal regular-season games."
+  - q: "Which countries have hosted an NFL regular-season game?"
+    a: "Mexico, England, Germany, Brazil, Ireland, Spain, Australia and France. Canada has too: Buffalo played some home games in Toronto."
+  - q: "Will there be an NFL team in Europe?"
+    a: "Nothing is planned. Long flights, taxes and visas are problems nobody has solved yet."
 ---
 The league that once worried about crossing the Mississippi now plays meaningful games in Melbourne, Paris and Rio de Janeiro. In 2026 it staged nine regular-season games outside the United States, more than ever before.
 

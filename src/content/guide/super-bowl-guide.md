@@ -5,8 +5,17 @@ h1: "The Super Bowl, explained"
 description: "What the Super Bowl is, when Super Bowl LXI will be played, where the next games are, how the numbering works, and the key records. A guide for first timers."
 blurb: "Date, host cities, traditions and records of the big game."
 group: "History"
-order: 11
-updated: 2026-12-24
+order: 31
+updated: 2026-12-27
+faq:
+  - q: "When is the next Super Bowl?"
+    a: "Super Bowl LXI is on February 14, 2027 at SoFi Stadium in Inglewood, California."
+  - q: "Who has won the most Super Bowls?"
+    a: "New England and Pittsburgh, with six each. Tom Brady won seven as a player."
+  - q: "Which teams have never won a Super Bowl?"
+    a: "Twelve, through the 2025 season: Arizona, Atlanta, Buffalo, Carolina, Cincinnati, Cleveland, Detroit, Houston, Jacksonville, Minnesota, Tennessee and the Los Angeles Chargers."
+  - q: "Do players get to keep the trophy?"
+    a: "The club keeps it, and a new one is made every year. Players receive rings."
 ---
 The Super Bowl is the NFL's championship game: the AFC winner against the NFC winner, once, in a stadium chosen years before. Well over 100 million Americans watch.
 
@@ -18,7 +27,7 @@ The Super Bowl is the NFL's championship game: the AFC winner against the NFC wi
 | Super Bowl LXII | February 2028 | [Mercedes-Benz Stadium](/stadiums/mercedes-benz-stadium/), Atlanta |
 | Super Bowl LXIII | February 2029 | [Allegiant Stadium](/stadiums/allegiant-stadium/), Las Vegas area |
 
-ABC and ESPN carry Super Bowl LXI in the United States.
+ABC and ESPN carry Super Bowl LXI in the United States. For the rest of the season, see [how to watch the NFL](/guide/how-to-watch-nfl/).
 
 ## Why Roman numerals?
 A season starts in one year and ends in the next, so "the 2026 Super Bowl" is confusing. Numerals avoid that. LXI is 61. The league made one exception, Super Bowl 50, because a lone L did not look good on a logo.
@@ -26,9 +35,11 @@ A season starts in one year and ends in the next, so "the 2026 Super Bowl" is co
 To find the game that ended a season, subtract 1965 from the season's year. For the 2026 season: 2026 − 1965 = 61.
 
 ## How it started
-The first was played on January 15, 1967 between the champions of two rival leagues. Green Bay beat Kansas City 35–10 in a Los Angeles stadium with about a third of the seats empty. It was called the AFL–NFL World Championship Game. Lamar Hunt, who owned the Chiefs, suggested "Super Bowl" as a joke, after his daughter's toy.
+The first was played on January 15, 1967 between the champions of [two rival leagues](/guide/nfl-history/). Green Bay beat Kansas City 35–10 in a Los Angeles stadium with about a third of the seats empty. It was called the AFL–NFL World Championship Game. Lamar Hunt, who owned the Chiefs, suggested "Super Bowl" as a joke, after his daughter's toy.
 
 ## The trophy and rings
+[[art:trophy]]
+
 Tiffany & Co. makes a new Vince Lombardi Trophy each year from sterling silver. The winners keep it. Players also get rings, which the team designs and pays for with help from the league.
 
 ## The halftime show
