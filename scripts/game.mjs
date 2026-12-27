@@ -33,7 +33,7 @@ export function read(html) {
 }
 /** Last names of everybody who scored a touchdown or a field goal, taken from the play text. */
 export function scorers(scoring) {
-  const S = new Set(); const last = (n) => n.replace(/^[A-Z][\w'’]*\.\s*/, '').replace(/ (Jr|Sr|I{2,3}|IV)\.?$/, ''); const N = "([A-Z][\\w'’]*\\.\\s?[A-Z][\\w'’.-]+(?: (?:Jr|Sr|II|III|IV)\\b\\.?)?)";
+  const S = new Set(); const last = (n) => n.replace(/^([A-Z][\w'’]*\.\s*)+/, '').replace(/ (Jr|Sr|I{2,3}|IV)\.?$/, ''); const N = "([A-Z][\\w'’]*\\.\\s?[A-Z][\\w'’.-]+(?: (?:Jr|Sr|II|III|IV)\\b\\.?)?)";
   for (const d of scoring) for (const [, text] of d.plays) {
     if (/field goal is good/i.test(text)) S.add(last(text.match(new RegExp(`${N} \\d+ yard field goal`, 'i'))?.[1] ?? ''));
     else if (/touchdown/i.test(text) && !/nullified/i.test(text)) { const t = text.split(/touchdown/i)[0]; const pass = !/intercepted|fumbles|kicks|punts/i.test(t); const r = pass ? t.match(new RegExp(`${N} pass .*? to ${N}`)) : null; if (r) { S.add(last(r[1])); S.add(last(r[2])); } else if (pass) S.add(last([...t.matchAll(new RegExp(`${N} (?:up the middle|left|right|scrambles|kneels|FUMBLES)`, 'g'))].at(-1)?.[1] ?? '')); }

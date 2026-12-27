@@ -42,4 +42,4 @@ async function main([cmd, file]) {
   if (cmd === 'check' && meta.game) { const G = await import('./game.mjs'); let bad; try { bad = G.compare(body, await G.facts(meta.game), [meta.h1, meta.title]); } catch (e) { bad = [`game not confirmed: ${e.message}`]; } if (bad.length) { console.error(bad.map((p) => `- ${p}`).join('\n')); process.exit(1); } }
   if (cmd === 'mark') await writeFile(new URL('latest.json', DIR), `${JSON.stringify({ slug: meta.slug, published: meta.published, total: others.length + 1 })}\n`); console.log(cmd === 'mark' ? meta.h1 : `OK, ${count(parse(raw).body)} words`);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); }); // no await: game.mjs imports this file

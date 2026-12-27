@@ -31,3 +31,9 @@ test('finished games without an article are listed for 40 hours', () => {
   const g = (id, day) => ({ id, day, time: '13:00' }); const now = Date.parse('2026-12-28T00:00:00Z'); assert.deepEqual(missing([g('new', '2026-12-27'), g('done', '2026-12-27'), g('old', '2026-12-25')], ['done'], now).map((x) => x.id), ['new']);
   assert.equal(pageOf({ away: 'SF', home: 'KC', season: 2026, type: 'REG', week: 16 }, ctx.teams), 'https://www.nfl.com/games/49ers-at-chiefs-2026-reg-16'); assert.match(pageOf({ away: 'SEA', home: 'NE', season: 2025, type: 'SB', week: 22 }, ctx.teams), /2025-post-4$/); assert.throws(() => page('<html></html>'), /no box score/);
 });
+test('the checker finishes on its own when an article is a recap, and names with two initials are read', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', "process.argv[1] = ''; await import('./scripts/game.mjs'); console.log('loaded')"], { cwd: new URL('../', import.meta.url), encoding: 'utf8' }); assert.match(r.stdout, /loaded/);
+  assert.doesNotMatch(readFileSync(new URL('../scripts/news.mjs', import.meta.url), 'utf8'), /^if .*await main/m, 'game.mjs imports news.mjs: a top-level await here blocks every recap');
+  assert.deepEqual(scorers([{ plays: [play('02:00 2nd', 'Direct snap to A.Barner. A.Barner up the middle for 1 yard, TOUCHDOWN.')] }]), ['Barner']);
+});
