@@ -18,6 +18,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `intent` | `informational`, `commercial`, `transactional` or `navigational` |
 | `teams` | Team codes from `src/data/teams.json`, the most important first (its card is the social image). `[]` when none |
 | `sources` | `[["Name", "https://..."]]`, pages really used, without `#`. At least 2 from different sites: normally the nflverse data plus an official page (nfl.com, operations.nfl.com, a team site) that you opened and that confirms the key facts. Never list a page you did not open |
+| `cover`, `chart` | Only in the daily article: the data of its two images, see Images below |
 | `game` | Only in recaps: the id printed by `node scripts/game.mjs list`, for example `2026_16_WAS_MIN`. One article per game |
 
 Text in Markdown: 600 words or more, at least 3 `##` headings, `###` for details, tables and lists when they help, at least 3 internal links with a slash at both ends, no `#` in links, no HTML, no H1.
@@ -29,6 +30,26 @@ Text in Markdown: 600 words or more, at least 3 `##` headings, `###` for details
 - Everybody who scored a touchdown (and who threw it) or kicked a field goal is named.
 - The checker opens both sources again and refuses a wrong score or a missing scorer. The GitHub Action repeats it.
 
-No images: News articles and the News list have text only. There is no `photo` key and the checker refuses one.
+## Images
+
+Every article has two: a cover (also used in the News list) and a chart in the middle of the text. `scripts/news-art.mjs` draws them with our name in the top left corner. Never add an image to the text, a `photo` key or an image file.
+
+Recaps need nothing: the score, the chart of the points and both alt texts come from the game.
+
+The daily article gives the data in two front matter keys, each a JSON object on **one line**:
+
+```
+cover: {"big": "3 teams, 1 title", "small": "AFC North playoff race with three weeks left", "teams": [["CIN", "9-5"], ["PIT", "8-5-1"], ["CLE", "8-6"]], "alt": "..."}
+chart: {"type": "bars", "title": "Odds to win the AFC North", "note": "4,000 simulations", "unit": "%", "under": "Which team has the best chance?", "rows": [["CIN", 61], ["PIT", 27], ["CLE", 12]], "alt": "..."}
+```
+
+- `cover.big`: the strongest fact, 24 characters at most. `cover.small`: what it is about, 55 at most.
+- `cover.teams`: 1 to 6 rows of team code and a short value from the text. Without it, the names of `teams` are used. For a subject without teams, use `"stadium": "sofi-stadium"` (only photos that are CC0 or public domain in `src/data/photos.json`), or neither.
+- `chart.type`: `bars` compares numbers (2 to 8 rows of team code or label, and number); `dates` is a calendar (2 to 6 rows such as `["Jan. 16-18", "Wild Card Weekend", "6 games"]`); `results` shows how many results each team needs (rows such as `["GB", 2, 2, "Two wins, two Seattle losses"]`: own wins, results in other games, words).
+- `chart.title`: 40 characters at most. `chart.under`: the exact text of the `##` heading of its section. `note` (60) and `unit` (4) are optional.
+- `alt`: 50 to 160 characters in English. Say what the image shows, with its main numbers and the natural name of the subject. No "image of" and no list of keywords. The two are different.
+- Every number in the images must also be in the text. The checker compares them.
+
+To see the drawings: `node scripts/news-art.mjs src/content/news/<slug>.md` (add `--force` after a correction). The files go to `public/news-img/`. Do not commit them in a `claude/` branch: the GitHub Action draws them.
 
 See `src/content/news/afc-north-playoff-race-2026.md` for a complete example.

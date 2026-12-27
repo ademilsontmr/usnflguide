@@ -75,6 +75,13 @@ Claude scheduled task -> node scripts/game.mjs list -> one article for each fini
 - `scripts/game.mjs` reads the data inside the official NFL.com game page. If NFL.com changes its page, the script stops and no recap is written; nothing wrong goes live.
 - Game cards on the schedule, team and home pages link to the recap.
 
+## Images of the articles
+
+`scripts/news-art.mjs` draws a cover and a chart for each article, in AVIF, 800 and 1200 px wide (10 to 40 KB each). The GitHub Action runs it once, when it accepts the article, and commits the files to `public/news-img/` with their alt texts in `src/data/news-images/`. The Cloudflare build only copies them.
+
+- Recaps use the facts of the game. Daily articles use `cover` and `chart` from the front matter ([news-format.md](news-format.md)).
+- An article without images still works: the page shows only text. `node scripts/news-art.mjs --all` draws what is missing; `--force` draws again.
+
 ## Share images (og:image)
 
 `scripts/og.mjs` runs after `astro build` and draws `dist/og/<page address>.jpg` for every page, new ones included. Nothing is stored in git. Visitors do not download them: only the apps where a link is shared, and search engines.

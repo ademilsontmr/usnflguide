@@ -10,6 +10,8 @@ secondary: ["NFC playoff picture", "Vikings clinching scenarios", "Seahawks play
 intent: "informational"
 teams: ["MIN", "SEA", "GB", "LA", "DET"]
 sources: [["nflverse: game results and schedule data", "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"], ["NFL: 2026 playoff picture", "https://www.nfl.com/standings/playoff-picture"], ["NFL: tie-breaking procedures", "https://www.nfl.com/standings/tie-breaking-procedures"]]
+cover: {"big": "4 teams, 2 spots", "small": "NFC wild card race after Christmas Day", "teams": [["MIN", "10-4"], ["SEA", "10-5"], ["GB", "8-7"], ["LA", "8-7"]], "alt": "NFC wild card race: Vikings 10-4, Seahawks 10-5, Packers 8-7 and Rams 8-7 compete for two playoff spots"}
+chart: {"type": "results", "title": "Results needed to get in", "under": "What each team needs", "rows": [["MIN", 1, 0, "One win"], ["SEA", 1, 0, "One win"], ["GB", 2, 2, "Two wins, two Seattle losses"], ["LA", 2, 4, "Two wins, four other results"]], "alt": "Results each NFC wild card contender needs to reach the playoffs: Vikings 1, Seahawks 1, Packers 4 and Rams 6"}
 ---
 The NFC wild card race changed shape on Christmas Day. Chicago beat Green Bay 21-19 and Seattle beat Los Angeles 20-13, leaving the Packers and Rams at 8-7 with no margin for error.
 

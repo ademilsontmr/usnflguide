@@ -18,7 +18,7 @@ export function fit(s, big = 92, max = 530) { for (let z = big; ; z -= 2) { cons
 
 const PANEL = 'M700 0H1200V606H610Z'; const middle = (s, x, y, z, fill = '#fff') => text('bold', s, x, y, z, fill, 'middle');
 const panel = (c, alt) => `<path d="M682 0H700L610 606H592Z" fill="${alt}"/><path d="${PANEL}" fill="${c}"/>${[800, 900, 1000, 1100, 1200].map((x) => `<path d="M${x} 0h3l-90 606h-3Z" fill="#fff" opacity=".1"/>`).join('')}`;
-const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return r * 0.299 + g * 0.587 + b * 0.114 > 165; };
+export const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return r * 0.299 + g * 0.587 + b * 0.114 > 165; };
 export function card({ kicker, title, sub = '', art, big }) {
   const [z, L] = fit(title, big); const S = sub ? wrap('text', sub, 30, 510) : []; let y = 160 + Math.max(0, (400 - L.length * z * 1.06 - 24 - S.length * 42) / 2);
   let o = kicker ? text('semi', kicker, 64, y - 6, 27, '#9CC0FF') : ''; y += 2; for (const l of L) { y += z * 1.06; o += text('bold', l, 62, y - z * 0.1, z, '#fff'); } y += 16; for (const l of S) { y += 42; o += text('text', l, 64, y - 6, 30, '#D5E1F5'); }
@@ -51,7 +51,7 @@ export async function design(path, h1, D) {
   const own = ART[path] ?? (kind === 'news' ? ART['/news/'] : DEFAULT); const wall = async () => (await Promise.all(Object.keys(T).map((t, i) => disc(t, 748 + (i % 6) * 76 - Math.floor(i / 6) * 3, 68 + Math.floor(i / 6) * 94, 34)))).join('');
   const kicker = { guide: 'Football guide', tools: 'Free tool', rankings: 'Rankings', news: 'News' }[kind]; return { kicker: slug || kind === 'news' ? kicker : null, title: h1, sub: own[2], art: path === '/teams/' ? panel(own[0], own[1]) + await wall() : drawing(own) };
 }
-const drawing = ([c, alt, , f]) => panel(c, alt) + f(middle);
+export const drawing = ([c, alt, , f]) => panel(c, alt) + f(middle);
 
 export async function load() {
   const memo = (f) => { const M = {}; return (k) => (M[k] ??= f(k)); }; const uri = (b, t = 'png') => `data:image/${t};base64,${b.toString('base64')}`; const md = async (dir) => (await readdir(at(dir))).filter((f) => f.endsWith('.md'));

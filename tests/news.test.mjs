@@ -1,10 +1,10 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { check, parse, count } from '../scripts/news.mjs'; import { dress } from '../src/lib/tables.mjs'; import { chronicle } from '../scripts/finish.mjs'; import { compare, missing, pageOf, read as page, scorers } from '../scripts/game.mjs';
 const dir = new URL('../src/content/news/', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url))); const files = readdirSync(dir).filter((f) => f.endsWith('.md')); const read = (f) => readFileSync(new URL(f, dir), 'utf8');
-const ctx = { teams: json('../src/data/teams.json') };
+const ctx = { teams: json('../src/data/teams.json'), photos: json('../src/data/photos.json') };
 test('every published article follows the format and is unique', () => { for (const f of files) assert.deepEqual(check(read(f), { ...ctx, file: f, others: files.filter((x) => x !== f).map((x) => parse(read(x)).meta) }), [], f); });
 test('a bad article is refused with the reasons', () => {
   const ok = read(files[0]); const has = (raw, m, x) => assert.ok(check(raw, { ...ctx, ...x }).some((p) => m.test(p)), String(m));
-  has(ok.replace(/\n---\n[\s\S]*/, '\n---\nToo short.\n'), /600 at least/); has(`${ok}\n<script>x</script>`, /no HTML/); has(`${ok}\n[x](http://a.b)`, /link not accepted/); has(ok, /already an article/, { others: [{ ...parse(ok).meta, slug: 'x' }] }); has(ok, /today in New York/, { today: '2020-01-01' }); has('hello', /front matter/); has(ok.replace(/^intent: /m, 'photo: "x"\nintent: '), /no images/); has(`${ok}\n![x](/x.png)`, /no images/);
+  has(ok.replace(/\n---\n[\s\S]*/, '\n---\nToo short.\n'), /600 at least/); has(`${ok}\n<script>x</script>`, /no HTML/); has(`${ok}\n[x](http://a.b)`, /link not accepted/); has(ok, /already an article/, { others: [{ ...parse(ok).meta, slug: 'x' }] }); has(ok, /today in New York/, { today: '2020-01-01' }); has('hello', /front matter/); has(ok.replace(/^intent: /m, 'photo: "x"\nintent: '), /remove photo/); has(`${ok}\n![x](/x.png)`, /no images in the text/); has(ok.replace(/^intent: .*$/m, 'intent: "x"'), /intent must be/); has(ok.replace(/^cover: .*\n/m, ''), /cover is missing/); has(ok.replace('["CIN", 61]', '["CIN", 62]'), /CIN 62 is not in the text/); has(ok.replace(/"under": "[^"]+"/, '"under": "Other"'), /chart.under/);
   assert.equal(count('| a | b |\n| --- | --- |\n## One [two](/x/) three'), 5);
 });
 test('an article needs two sources from different sites', () => { const ok = read(files[0]); const src = (l) => check(ok.replace(/^sources: .*$/m, () => `sources: ${JSON.stringify(l)}`), ctx).filter((p) => /^sources/.test(p)).length; const A = ['Data', 'https://github.com/nflverse/nfldata'], B = ['NFL', 'https://www.nfl.com/standings/'], C = ['NFL 2', 'https://nfl.com/x'];
@@ -23,7 +23,7 @@ test('a recap must give the real score and name who scored', () => {
   assert.deepEqual(compare('Washington won 24-10.\n\nCousins, Patterson, Daniels, Williams and Croskey-Merritt scored.', F, ['A 24-10 win']), []); assert.equal(compare('Washington won 24-13.\n\nCousins, Patterson, Daniels and Williams.', F, ['A 24-13 win']).length, 3);
 });
 test('several recaps fit in one day, but only one for each game', () => {
-  const ok = read(files[0]); const m = parse(ok).meta; const as = (id, t) => ok.replace(/^teams: .*$/m, `teams: ${JSON.stringify(t)}\ngame: "${id}"`); const has = (raw, others) => check(raw, { ...ctx, others }).join(' ');
+  const ok = read(files[0]); const m = parse(ok).meta; const as = (id, t) => ok.replace(/^teams: .*$/m, `teams: ${JSON.stringify(t)}\ngame: "${id}"`).replace(/^(cover|chart): .*\n/gm, ''); const has = (raw, others) => check(raw, { ...ctx, others }).join(' ');
   const other = { slug: 'x', title: 'x', h1: 'x', description: 'x', keyword: 'x', published: m.published }; assert.match(has(ok, [other]), /already an article/); assert.doesNotMatch(has(ok, [{ ...other, game: '2026_16_WAS_MIN' }]), /already an article/);
   assert.doesNotMatch(has(as('2026_16_WAS_MIN', ['WAS', 'MIN']), [other]), /already/); assert.match(has(as('2026_16_WAS_MIN', ['WAS', 'MIN']), [{ ...other, game: '2026_16_WAS_MIN' }]), /already has an article/); assert.match(has(as('2026_16_WAS_MIN', ['WAS']), []), /two of the game/);
 });

@@ -35,9 +35,11 @@ jobs:
       - name: Check each article, and the score of each game in two sources
         run: |
           for f in $FILES; do echo "$f"; node scripts/news.mjs check "$f"; done
+      - run: npm ci --no-audit --no-fund
+      - name: Draw the images of the new articles, once
+        run: node scripts/news-art.mjs --all
       - name: Build the whole site with the articles
         run: |
-          npm ci --no-audit --no-fund
           npm test
           npm run build
       - name: Put it in main
@@ -46,6 +48,6 @@ jobs:
           [ "$n" -eq 1 ] || h1="$n new articles"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git reset -q && git add $FILES src/content/news/latest.json
+          git reset -q && git add $FILES src/content/news/latest.json public/news-img src/data/news-images
           git commit -qm "[CF-Pages-Skip] News: $h1"
           git restore . && git pull -q --rebase origin main && git push origin HEAD:main

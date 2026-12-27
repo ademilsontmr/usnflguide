@@ -10,6 +10,8 @@ secondary: ["AFC North standings", "Bengals playoff chances", "Steelers playoff 
 intent: "informational"
 teams: ["CIN", "PIT", "CLE", "BAL"]
 sources: [["nflverse: game results and schedule data", "https://github.com/nflverse/nfldata"], ["NFL: tie-breaking procedures", "https://www.nfl.com/standings/tie-breaking-procedures"]]
+cover: {"big": "3 teams, 1 title", "small": "AFC North playoff race with three weeks left", "teams": [["CIN", "9-5"], ["PIT", "8-5-1"], ["CLE", "8-6"]], "alt": "AFC North playoff race before Week 16: Bengals 9-5, Steelers 8-5-1 and Browns 8-6 fight for the division title"}
+chart: {"type": "bars", "title": "Odds to win the AFC North", "note": "4,000 simulations, before the Bengals’ Week 16 game", "unit": "%", "under": "Which team has the best chance?", "rows": [["CIN", 61], ["PIT", 27], ["CLE", 12]], "alt": "Odds to win the AFC North before Week 16: Bengals 61%, Steelers 27% and Browns 12%"}
 ---
 The AFC North playoff race is the tightest division fight left in the conference. Cincinnati is 9-5, Pittsburgh is 8-5-1 and Cleveland is 8-6, with three games each to play. All three can still win the division, and all three can do it without waiting for much help.
 

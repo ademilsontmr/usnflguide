@@ -10,6 +10,8 @@ secondary: ["Super Bowl LXI date", "Wild Card Weekend 2027", "Week 18 schedule 2
 intent: "informational"
 teams: ["SF", "BUF", "CHI", "DET", "JAX", "CAR"]
 sources: [["nflverse: game results and schedule data", "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"], ["NFL Football Operations: 2026 important dates", "https://operations.nfl.com/gameday/nfl-schedule/2026-important-nfl-dates"], ["NFL: 2026 schedule announcement", "https://media.nfl.com/content/dam/communications/football-communications/2026/news/05%2014%2026%20-%20Schedule%20Release.pdf"], ["NFL: flexible scheduling procedures", "https://www.nfl.com/schedules/flexible-scheduling-procedures"], ["NFL: 2026 playoff picture", "https://www.nfl.com/standings/playoff-picture"], ["NFL: how the playoff rounds are set up (2025 season)", "https://www.nfl.com/news/nfl-how-to-watch-nfl-playoffs-wild-card-weekend-schedule-and-more"]]
+cover: {"big": "Feb. 14", "small": "Super Bowl LXI at SoFi Stadium", "stadium": "sofi-stadium", "alt": "SoFi Stadium in Inglewood, where the NFL playoff schedule 2027 ends with Super Bowl LXI on February 14"}
+chart: {"type": "dates", "title": "2027 playoff dates", "under": "Playoff dates at a glance", "rows": [["Jan. 16-18", "Wild Card Weekend", "6 games"], ["Jan. 23-24", "Divisional Playoffs", "4 games"], ["Jan. 31", "Conference Championships", "2 games"], ["Feb. 14", "Super Bowl LXI", "1 game"]], "alt": "NFL playoff dates 2027: Wild Card January 16-18, Divisional January 23-24, Conference Championships January 31, Super Bowl LXI February 14"}
 ---
 The NFL playoff schedule 2027 starts with Wild Card Weekend on Saturday, January 16, and ends with Super Bowl LXI on Sunday, February 14. These are the postseason games of the 2026 season.
 

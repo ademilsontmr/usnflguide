@@ -1,20 +1,22 @@
 ---
-import Base from '../../layouts/Base.astro'; import Rich from '../../components/Rich.astro'; import Share from '../../components/Share.astro'; import { ogOf } from '../../lib/og.mjs'; import { news } from '../../lib/news.mjs'; import { teams, longDate } from '../../lib/data.mjs';
+import Base from '../../layouts/Base.astro'; import Rich from '../../components/Rich.astro'; import Share from '../../components/Share.astro'; import { ogOf } from '../../lib/og.mjs'; import { figure, src } from '../../lib/news-img.mjs'; import { news } from '../../lib/news.mjs'; import { teams, longDate } from '../../lib/data.mjs';
 export function getStaticPaths() { return news.map((a) => ({ params: { slug: a.slug } })); }
 const i = news.findIndex((x) => x.slug === Astro.params.slug); const a = news[i]; const { Content } = a; const url = `https://usnflguide.com${a.url}`; const ID = 'tag:usnflguide.com,2026:';
 const older = news[i + 1], newer = news[i - 1]; // neighbours only, so a new article changes one old page and not all of them
 const modified = a.updated ?? a.published;
-const schema = [{ '@type': 'NewsArticle', '@id': `${ID}article:${a.url}`, headline: a.h1, description: a.description, mainEntityOfPage: { '@id': url }, image: [`https://usnflguide.com${ogOf(a.url)}`], datePublished: a.published, dateModified: modified, author: { '@id': `${ID}organization` }, publisher: { '@id': `${ID}organization` }, inLanguage: 'en-US', keywords: [a.keyword, ...a.secondary].join(', ') }];
+const schema = [{ '@type': 'NewsArticle', '@id': `${ID}article:${a.url}`, headline: a.h1, description: a.description, mainEntityOfPage: { '@id': url }, image: [...(a.pics ? [a.pics.cover, a.pics.chart].map((p) => `https://usnflguide.com${src(p)}`) : []), `https://usnflguide.com${ogOf(a.url)}`], datePublished: a.published, dateModified: modified, author: { '@id': `${ID}organization` }, publisher: { '@id': `${ID}organization` }, inLanguage: 'en-US', keywords: [a.keyword, ...a.secondary].join(', ') }];
 ---
 <Base title={a.title} description={a.description} h1={a.h1} lede={a.blurb} crumbs={[['News', '/news/'], [a.h1, a.url]]} type="article" schema={schema} modified={modified} share={false}>
   <section><div class="wrap two"><article class="prose">
     <p class="by">By US NFL Guide, <time datetime={a.published}>{longDate(a.published)}</time>{a.updated && <>. Updated <time datetime={a.updated}>{longDate(a.updated)}</time></>}</p>
     <Share url={url} title={a.h1} what="article" />
-    <Rich><Content /></Rich>
+    {a.pics && <Fragment set:html={figure(a.pics.cover, { first: true })} />}
+    <Rich chart={a.pics && figure(a.pics.chart)} under={a.chart?.under}><Content /></Rich>
     {a.sources.length > 0 && <><h2>Sources</h2><ul>{a.sources.map(([n, u]) => <li><a href={u} rel="noopener">{n}</a></li>)}</ul></>}
     <p class="note">Records and odds are as of the publication date. Spotted a mistake? <a href="/contact/">Tell us</a>.</p>
     <p class="nb">{older && <a class="btn ghost" href={older.url}>Earlier: {older.h1}</a>}{newer && <a class="btn ghost" href={newer.url}>Next: {newer.h1}</a>}<a class="btn ghost" href="/news/">All news</a></p>
   </article><aside><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul>{a.headings.filter((h) => h.depth === 2).map((h) => <li><button type="button" data-go={h.slug}>{h.text}</button></li>)}</ul></nav>
     {a.teams.length > 0 && <nav class="toc tl" aria-label="Teams in this article"><h2>Teams in this article</h2><ul>{a.teams.map((t) => <li><a href={teams[t].url}>{teams[t].full}</a></li>)}</ul></nav>}</aside></div></section>
 </Base>
+<style is:global>.nimg{margin:0 0 1.6rem}.nimg img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;background:#e3e9f4}.nimg figcaption{margin-top:.5rem;font-size:.88rem;line-height:1.5;color:var(--mute)}</style>
 <style>.by{color:var(--mute);font-size:.95rem}.tl{margin-top:1rem}.nb{display:flex;flex-wrap:wrap;gap:.7rem}@media (max-width:919px){aside{order:1}}</style>
