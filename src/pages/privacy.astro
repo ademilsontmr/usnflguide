@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro'; import { mail } from '../lib/contact.mjs';
-const K = [['Playoff predictor', 'predictor', 'Your picks'], ['Super Bowl squares', 'squares', 'Your grid, including names you typed'], ['Trivia quiz', 'trivia', 'Your best score']];
+const K = [['Your team', 'team', 'The team you marked as yours'], ['Playoff predictor', 'predictor', 'Your picks'], ['Super Bowl squares', 'squares', 'Your grid, including names you typed'], ['Trivia quiz', 'trivia', 'Your best score']];
 ---
 <Page title="Privacy Policy | US NFL Guide" description="What US NFL Guide collects and what it does not: no accounts, no tracking cookies today, saved picks kept on your device, and what changes if ads are added." h1="Privacy policy" lede="Effective December 24, 2026. You can use this whole site without telling us anything about yourself." path="/privacy/"
   points={[['Accounts', 'None'], ['Analytics', 'None today'], ['Ad cookies', 'None today'], ['Data sold', 'Never']]} toc={[['What we collect', 'collect'], ['What stays on your device', 'device'], ['Hosting', 'hosting'], ['If we add advertising', 'ads'], ['Your rights', 'rights'], ['Children', 'children'], ['Changes', 'changes']]}>
@@ -13,5 +13,5 @@ const K = [['Playoff predictor', 'predictor', 'Your picks'], ['Super Bowl square
 <h2 id="changes">Changes</h2><p>If this policy changes, the date at the top changes with it. Sites we link to have their own policies.</p></Page>
 <script>
 const cells = [...document.querySelectorAll<HTMLElement>('[data-k]')]; const show = () => cells.forEach((c) => { let v = null; try { v = localStorage.getItem(c.dataset.k!); } catch {} c.textContent = v ? 'Saved' : 'Nothing'; }); show();
-document.getElementById('wipe')!.onclick = () => { if (!confirm('Delete your predictions, squares grid and quiz score from this device?')) return; try { cells.forEach((c) => localStorage.removeItem(c.dataset.k!)); localStorage.removeItem('team'); /* saved by a button that no longer exists */ } catch {} show(); document.getElementById('done')!.textContent = 'Deleted from this device.'; };
+document.getElementById('wipe')!.onclick = () => { if (!confirm('Delete your team, predictions, squares grid and quiz score from this device?')) return; try { cells.forEach((c) => localStorage.removeItem(c.dataset.k!)); } catch {} show(); document.getElementById('done')!.textContent = 'Deleted from this device.'; };
 </script>

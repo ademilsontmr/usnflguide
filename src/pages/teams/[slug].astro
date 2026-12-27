@@ -25,7 +25,7 @@ const hist = t.elo.hist; const lo = Math.min(...hist) - 15, hi = Math.max(...his
 const move = hist.at(-1) - hist[0];
 ---
 <Base title={`${t.full}: ${meta.season} Record, Schedule, Stats & History`} description={sum.length > 158 ? sum.replace(' and stadium facts', '') : sum} h1={t.full} crumbs={[['Teams', '/teams/'], [t.full, t.url]]} schema={schema} stamp>
-  <Fragment slot="head-body"><div class="th" style={`--c:${t.color};--c2:${t.alt}`}><Logo id={id} size={150} eager alt={`${t.full} logo`} /><div><h1>{t.full}</h1><p class="lede">{doc.frontmatter.tagline}</p></div></div></Fragment>
+  <Fragment slot="head-body"><div class="th" style={`--c:${t.color};--c2:${t.alt}`}><Logo id={id} size={150} eager alt={`${t.full} logo`} /><div><h1>{t.full}</h1><p class="lede">{doc.frontmatter.tagline}</p><button class="btn ghost favb" id="fv" type="button" data-id={id} aria-pressed="false">Make this my team</button></div></div></Fragment>
   <div class="bar" style={`background:linear-gradient(90deg,${t.color} 70%,${t.alt} 70%)`} aria-hidden="true"></div>
   <section><div class="wrap"><h2 class="vh">Team facts</h2><div class="tf" style={`--c:${t.color}`}>
     <dl class="now">
@@ -71,7 +71,12 @@ const move = hist.at(-1) - hist[0];
     <p class="note">Head-to-head records include playoff games. <a href={`/compare/?a=${id}&b=${mates.find((m) => m !== id)}`}>Compare the {t.name} with any team</a></p>
   </aside></div></section>
 </Base>
+<script>
+const b = document.getElementById('fv'); const get = () => { try { return localStorage.getItem('team'); } catch { return null; } }; const id = b.dataset.id;
+const draw = () => { const on = get() === id; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '★ Your team' : 'Make this my team'; }; b.onclick = () => { try { get() === id ? localStorage.removeItem('team') : localStorage.setItem('team', id); } catch {} draw(); }; draw();
+</script>
 <style>
+.favb{margin-top:.9rem;min-height:44px;padding:.4rem 1rem}.favb[aria-pressed=true]{background:var(--navy);color:#fff}
 .tf{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}.tf dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.tf dd{margin:0}.tf dt{font-size:.88rem;color:var(--mute)}
 .now>div{position:relative;padding:1.2rem 1.3rem 1.25rem;border-left:1px solid var(--line)}.now>div:first-child{border-left:0}.now dd>:is(a,b){font:800 clamp(1.7rem,1.3rem + 1.2vw,2.3rem)/1.2 var(--display);color:var(--navy);text-decoration:none;font-variant-numeric:tabular-nums}.now a::after{content:"";position:absolute;inset:0}.now>div:has(a):hover{background:var(--wash)}.now>div:hover a{color:var(--blue)}.now a:focus-visible{outline:0}.now a:focus-visible::after{outline:3px solid var(--blue);outline-offset:-3px}.now .s{display:flex;align-items:center;min-height:1.6rem;margin-top:.3rem;font-size:.9rem;color:var(--mute)}
 .form{display:flex;gap:.25rem}.form i{display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:6px;font:700 .75rem/1 var(--body);background:#e6eaf2;color:#44526b}.form .W{background:#dcf1e4;color:#14613a}.form .L{background:#fbe3e7;color:#a5142d}.mt{flex:1;max-width:11rem;height:8px;border-radius:9px;background:#e3e9f4;overflow:hidden}.mt span{display:block;height:100%;min-width:4px;border-radius:9px;background:var(--c)}
