@@ -6,6 +6,7 @@ description: "Lions vs Giants recap: Detroit wins 17-10 on Monday night as Jahmy
 blurb: "Jahmyr Gibbs gave Detroit a 14-0 halftime lead, the Giants answered with 10 points off two fumbles and a late Jake Bates field goal closed the door."
 published: "2026-12-28"
 at: "2026-12-29T13:41:32Z"
+updated: "2026-12-29"
 keyword: "Lions vs Giants"
 secondary: ["Lions Giants score", "Lions Giants recap", "Jahmyr Gibbs stats", "Jared Goff stats", "J.J. McCarthy stats", "Monday Night Football score"]
 intent: "informational"
@@ -62,7 +63,7 @@ Alim McNeill's sack stopped the next Giants possession. On the last one, McCarth
 | Jameson Williams | DET | 6 catches, 94 yards |
 | Isaiah Likely | NYG | 7 catches, 96 yards, 1 TD |
 
-St. Brown reached 100 yards while playing through a broken rib, according to game reports. New York's defense stayed in it: Arvell Reese had 11 tackles and a sack, Holland added 10 tackles, a sack and a forced fumble, and Carter had a sack and a forced fumble. Detroit's Devin White led the Lions with eight tackles, and Roger McCreary broke up three passes.
+St. Brown reached 100 yards while playing through a broken rib, according to game reports. New York's defense stayed in it: Arvell Reese had 11 tackles and a sack, Holland added eight tackles, a sack and a forced fumble, and Carter had a sack and a forced fumble. Detroit's Devin White led the Lions with eight tackles, and Roger McCreary broke up three passes.
 
 ## What it means for the NFC North and NFC East
 
