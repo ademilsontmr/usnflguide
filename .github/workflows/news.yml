@@ -1,4 +1,5 @@
 # Receives new articles from a claude/ branch (news of the day, or one for each game that ended), checks them and puts them in main without starting a build.
+# A claude/fix- branch brings corrections of recent articles instead (docs/news-review.md): small changes only, never new files.
 # [CF-Pages-Skip] stops the push from using a Cloudflare build; the monitor sees latest.json change and publishes (docs/automation.md).
 name: Daily article
 on:
@@ -21,33 +22,40 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Take only the new articles from the branch
+      - name: Take only the new articles, or only the corrections, from the branch
         env:
           SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          git diff --name-status "$(git merge-base HEAD "$SHA")" "$SHA" > "$RUNNER_TEMP/changes"
+          case "$BRANCH" in claude/fix-*) kind=M; max=6; check=fix; mark=fixed ;; *) kind=A; max=16; check=check; mark=mark ;; esac
+          base=$(git merge-base HEAD "$SHA")
+          git diff --no-renames --name-status "$base" "$SHA" > "$RUNNER_TEMP/changes"
           cat "$RUNNER_TEMP/changes"
-          files=$(sed -nE 's/^A\t(src\/content\/news\/[a-z0-9-]+\.md)$/\1/p' "$RUNNER_TEMP/changes")
+          files=$(sed -nE "s/^$kind\t(src\/content\/news\/[a-z0-9-]+\.md)\$/\1/p" "$RUNNER_TEMP/changes")
           n=$(printf '%s' "$files" | grep -c . || true)
-          [ "$n" -ge 1 ] && [ "$n" -le 16 ] && [ "$n" -eq "$(wc -l < "$RUNNER_TEMP/changes")" ] || { echo "The branch must only add new articles in src/content/news/, 16 at most"; exit 1; }
+          [ "$n" -ge 1 ] && [ "$n" -le "$max" ] && [ "$n" -eq "$(wc -l < "$RUNNER_TEMP/changes")" ] || { echo "The branch must only add new articles in src/content/news/, 16 at most; a claude/fix- branch must only change existing ones, 6 at most"; exit 1; }
+          [ "$kind" = A ] || git diff --quiet "$base" HEAD -- $files || { echo "The article changed in main after the correction was written"; exit 1; }
           git checkout "$SHA" -- $files
-          echo "FILES=$(echo $files)" >> "$GITHUB_ENV"
+          { echo "FILES=$(echo $files)"; echo "CHECK=$check"; echo "MARK=$mark"; } >> "$GITHUB_ENV"
       - name: Check each article, and the score of each game in two sources
         run: |
-          for f in $FILES; do echo "$f"; node scripts/news.mjs check "$f"; done
+          for f in $FILES; do echo "$f"; node scripts/news.mjs "$CHECK" "$f"; done
       - run: npm ci --no-audit --no-fund
-      - name: Draw the images of the new articles, once
-        run: node scripts/news-art.mjs --all
+      - name: Draw the images of the new articles, once, and again after a correction
+        run: |
+          [ "$CHECK" = check ] || node scripts/news-art.mjs $FILES --force
+          node scripts/news-art.mjs --all
       - name: Build the whole site with the articles
         run: |
           npm test
           npm run build
       - name: Put it in main
         run: |
-          n=0; for f in $FILES; do h1=$(node scripts/news.mjs mark "$f"); n=$((n + 1)); done
-          [ "$n" -eq 1 ] || h1="$n new articles"
+          n=0; for f in $FILES; do h1=$(node scripts/news.mjs "$MARK" "$f"); n=$((n + 1)); done
+          [ "$n" -eq 1 ] || h1="$n articles"
+          [ "$MARK" = mark ] && word=News || word="News correction"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git reset -q && git add $FILES src/content/news/latest.json public/news-img src/data/news-images
-          git commit -qm "[CF-Pages-Skip] News: $h1"
+          git commit -qm "[CF-Pages-Skip] $word: $h1"
           git restore . && git pull -q --rebase origin main && git push origin HEAD:main

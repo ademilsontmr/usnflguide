@@ -59,6 +59,7 @@ Claude scheduled task -> claude/ branch with one file -> GitHub Action checks an
 ```
 
 - What the task does, step by step: [news-robot.md](news-robot.md). To change what it writes about, edit that file.
+- A second task reads the new articles again at 07:50, 12:50 and 17:50 New York time and sends small corrections in a `claude/fix-` branch: [news-review.md](news-review.md). The Action refuses a correction that is large, late, or that changes the address, the date or the game.
 - Three articles a day at most (`PER_DAY` in `scripts/news.mjs`), by date in New York. Recaps do not count.
 - The morning run always writes: the most relevant NFL news or, on a quiet day, an analysis. The other two write only when there is real news, and otherwise stop.
 - Articles are original, written from our own data and official sources. Never reproduce text from other sites.

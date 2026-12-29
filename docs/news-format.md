@@ -13,7 +13,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `blurb` | One or two sentences shown under the headline and in lists, 200 characters at most |
 | `published` | Today in New York, `YYYY-MM-DD`. Three articles a day at most; recaps do not count |
 | `at` | Never write it. The GitHub Action adds the time when it accepts the article; the site shows it in New York time, as 9:54 AM ET |
-| `updated` | Optional, only after a real correction |
+| `updated` | Never write it. The GitHub Action adds the date when it accepts a correction |
 | `keyword` | Main keyword. In the h1, the description and the first paragraph |
 | `secondary` | At least 3 related keywords |
 | `intent` | `informational`, `commercial`, `transactional` or `navigational` |

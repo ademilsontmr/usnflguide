@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro'; import Rich from '../../components/
 export function getStaticPaths() { return news.map((a) => ({ params: { slug: a.slug } })); }
 const i = news.findIndex((x) => x.slug === Astro.params.slug); const a = news[i]; const { Content } = a; const url = `https://usnflguide.com${a.url}`; const ID = 'tag:usnflguide.com,2026:';
 const next = readNext(news, a, teams);
-const modified = a.updated ?? a.at ?? a.published;
+const first = a.at ?? a.published, modified = a.updated > first.slice(0, 10) ? a.updated : first; // a correction on the same day keeps the time of publication
 const schema = [{ '@type': 'NewsArticle', '@id': `${ID}article:${a.url}`, headline: a.h1, description: a.description, mainEntityOfPage: { '@id': url }, image: [...(a.pics ? [a.pics.cover, a.pics.chart].map((p) => `https://usnflguide.com${src(p)}`) : []), `https://usnflguide.com${ogOf(a.url)}`], datePublished: a.at ?? a.published, dateModified: modified, author: { '@id': `${ID}organization` }, publisher: { '@id': `${ID}organization` }, inLanguage: 'en-US', keywords: [a.keyword, ...a.secondary].join(', ') }];
 ---
 <Base title={a.title} description={a.description} h1={a.h1} lede={a.blurb} crumbs={[['News', '/news/'], [a.h1, a.url]]} type="article" schema={schema} modified={modified} share={false}>

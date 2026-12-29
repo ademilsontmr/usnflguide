@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { check, parse, count, stamp } from '../scripts/news.mjs'; import { dress } from '../src/lib/tables.mjs'; import { chronicle } from '../scripts/finish.mjs'; import { compare, missing, pageOf, read as page, scorers } from '../scripts/game.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync } from 'node:fs'; import { amend, check, correction, parse, count, stamp } from '../scripts/news.mjs'; import { dress } from '../src/lib/tables.mjs'; import { chronicle } from '../scripts/finish.mjs'; import { compare, missing, pageOf, read as page, scorers } from '../scripts/game.mjs';
 const dir = new URL('../src/content/news/', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url))); const files = readdirSync(dir).filter((f) => f.endsWith('.md')); const read = (f) => readFileSync(new URL(f, dir), 'utf8');
 const MODEL = 'afc-north-playoff-race-2026.md'; // always the same one: a new article must not change what these tests use
 const ctx = { teams: json('../src/data/teams.json'), photos: json('../src/data/photos.json') };
@@ -9,6 +9,12 @@ test('a bad article is refused with the reasons', () => {
   assert.equal(count('| a | b |\n| --- | --- |\n## One [two](/x/) three'), 5);
 });
 test('the time of publication is written once, under the date', () => { const ok = read(MODEL); const s = stamp(ok, new Date('2026-12-28T03:04:05.678Z')); assert.equal(parse(s).meta.at, '2026-12-28T03:04:05Z'); assert.equal(s.match(/^at: /gm).length, 1); assert.equal(stamp(s, new Date('2026-12-28T03:04:05Z')), s); assert.match(check(s.replace(/^at: .*$/m, 'at: "9 AM"'), ctx).join(), /at: leave it out/); });
+test('a correction is small, soon and never moves the article', () => {
+  const old = stamp(read(MODEL), new Date('2026-12-28T12:00:00Z')), now = Date.parse('2026-12-29T12:00:00Z'); const good = old.replace('three weeks', '3 weeks'); assert.notEqual(good, old); assert.deepEqual(correction(old, good, now), []);
+  const no = (raw, m, t = now) => assert.match(correction(old, raw, t).join(' '), m); no(old, /nothing was corrected/); no(good, /last 72 hours/, Date.parse('2027-01-02T12:00:00Z')); no(good.replace(/^published: .*$/m, 'published: "2026-12-29"'), /published: a correction never/); no(good.replace(/^at: .*\n/m, ''), /at: a correction never/); no(good.replace(/^keyword: .*$/m, 'keyword: "x"'), /keyword: a correction never/);
+  no(old.replace(/^(?=[A-Z])/gm, 'So '), /lines changed/); no(`${good}\n${'word '.repeat(400)}`, /length of the text/);
+  const once = amend(good, '2026-12-29'); assert.equal(parse(once).meta.updated, '2026-12-29'); assert.equal(parse(once).meta.at, parse(old).meta.at); assert.equal(amend(once, '2026-12-30').match(/^updated: /gm).length, 1); assert.equal(parse(amend(read(MODEL).replace(/^at: .*\n/m, ''), '2026-12-30')).meta.updated, '2026-12-30');
+});
 test('an article needs two sources from different sites', () => { const ok = read(MODEL); const src = (l) => check(ok.replace(/^sources: .*$/m, () => `sources: ${JSON.stringify(l)}`), ctx).filter((p) => /^sources/.test(p)).length; const A = ['Data', 'https://github.com/nflverse/nfldata'], B = ['NFL', 'https://www.nfl.com/standings/'], C = ['NFL 2', 'https://nfl.com/x'];
   assert.equal(src([A, B]), 0); assert.equal(src([A]), 1); assert.equal(src([B, C]), 1); assert.equal(src([]), 1); assert.equal(src([A, ['x', 'http://a.b']]), 1); });
 test('the daily article counts as the robot and has its own line in the history', () => {

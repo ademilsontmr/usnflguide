@@ -1,7 +1,9 @@
 // Checks an article (news of the day or the one about a game) and marks it for the next site update.
 //   node scripts/news.mjs check src/content/news/<slug>.md    prints every problem, or OK
 //   node scripts/news.mjs mark  src/content/news/<slug>.md    writes the time of publication and latest.json, the file the monitor watches
-import { readFile, writeFile, readdir } from 'node:fs/promises'; import { basename } from 'node:path'; import { pathToFileURL } from 'node:url';
+//   node scripts/news.mjs fix   src/content/news/<slug>.md    checks a correction of an article that is already in origin/main
+//   node scripts/news.mjs fixed src/content/news/<slug>.md    writes the date of the correction and latest.json
+import { readFile, writeFile, readdir } from 'node:fs/promises'; import { basename } from 'node:path'; import { pathToFileURL } from 'node:url'; import { execFileSync } from 'node:child_process';
 export const PER_DAY = 3; // news of the day, in New York time; recaps do not count
 const ROOT = new URL('../', import.meta.url); const DIR = new URL('src/content/news/', ROOT); const json = async (p) => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
 const TEXT = ['slug', 'title', 'h1', 'description', 'blurb', 'published', 'keyword', 'intent'], LISTS = ['secondary', 'teams', 'sources'], INTENTS = ['informational', 'commercial', 'transactional', 'navigational'];
@@ -54,14 +56,30 @@ export function pictures({ cover: c, chart: g, teams: list }, body, { teams = {}
   else if (g.type === 'dates') for (const [d] of R) { const m = d.match(/^([A-Z][a-z]{2})[a-z]*\.? (.+)$/); need(m && new RegExp(`${m[1]}[a-z]*\\.? ${m[2]}(?!\\d)`).test(body.replace(/[–—]/g, '-')), `chart: ${d} is not in the text; write it as "Jan. 16" or "Jan. 16-18"`); }
   return P;
 }
+export const FIX = { hours: 72, lines: 12, words: 0.15 }; // a correction is small and soon; more than this is a new text, for the owner
+/** Problems of a correction, compared with the article on the site. */
+export function correction(old, raw, now) {
+  let a, b; try { a = parse(old); b = parse(raw); } catch (e) { return [e.message]; }
+  const P = []; const need = (ok, m) => { if (!ok) P.push(m); };
+  for (const k of ['slug', 'published', 'at', 'updated', 'game', 'keyword', 'intent', 'teams']) need(JSON.stringify(a.meta[k]) === JSON.stringify(b.meta[k]), `${k}: a correction never changes it`);
+  need(now - Date.parse(a.meta.at ?? a.meta.published) <= FIX.hours * 36e5, `only articles of the last ${FIX.hours} hours are corrected`);
+  const left = old.replace(/\r/g, '').split('\n'); let added = 0; for (const l of raw.replace(/\r/g, '').split('\n')) { const i = left.indexOf(l); if (i < 0) added++; else left.splice(i, 1); }
+  const n = Math.max(added, left.filter((l) => l.trim()).length); need(n > 0, 'nothing was corrected'); need(n <= FIX.lines, `${n} lines changed; ${FIX.lines} at most`);
+  need(Math.abs(count(b.body) - count(a.body)) <= count(a.body) * FIX.words, 'the length of the text changed too much for a correction');
+  return P;
+}
+/** Writes the date of a correction under the time of publication, in place of any earlier one. */
+export const amend = (raw, day) => raw.replace(/^updated: .*\n/m, '').replace(/^(published: .*(?:\nat: .*)?)$/m, (l) => `${l}\nupdated: "${day}"`);
 async function main([cmd, file]) {
-  if (!['check', 'mark'].includes(cmd) || !file) throw new Error('Use: node scripts/news.mjs check|mark <file>');
+  if (!['check', 'mark', 'fix', 'fixed'].includes(cmd) || !file) throw new Error('Use: node scripts/news.mjs check|mark|fix|fixed <file>'); const fix = cmd.startsWith('fix');
   const raw = await readFile(file, 'utf8'); const others = []; for (const f of await readdir(DIR)) if (f.endsWith('.md') && f !== basename(file)) others.push(parse(await readFile(new URL(f, DIR), 'utf8')).meta);
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); const problems = check(raw, { file, others, teams: await json('src/data/teams.json'), photos: await json('src/data/photos.json'), today });
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); const problems = check(raw, { file, others, teams: await json('src/data/teams.json'), photos: await json('src/data/photos.json'), today: fix ? undefined : today });
+  if (fix) problems.push(...correction(execFileSync('git', ['show', `origin/main:src/content/news/${basename(file)}`], { cwd: ROOT, encoding: 'utf8' }), raw, Date.now()));
   if (problems.length) { console.error(problems.map((p) => `- ${p}`).join('\n')); process.exit(1); }
   const { meta, body } = parse(raw);
-  if (cmd === 'check' && meta.game) { const G = await import('./game.mjs'); let bad; try { bad = G.compare(body, await G.facts(meta.game), [meta.h1, meta.title]); } catch (e) { bad = [`game not confirmed: ${e.message}`]; } if (bad.length) { console.error(bad.map((p) => `- ${p}`).join('\n')); process.exit(1); } }
+  if ((cmd === 'check' || cmd === 'fix') && meta.game) { const G = await import('./game.mjs'); let bad; try { bad = G.compare(body, await G.facts(meta.game), [meta.h1, meta.title]); } catch (e) { bad = [`game not confirmed: ${e.message}`]; } if (bad.length) { console.error(bad.map((p) => `- ${p}`).join('\n')); process.exit(1); } }
   if (cmd === 'mark') await writeFile(file, stamp(raw, new Date()));
-  if (cmd === 'mark') await writeFile(new URL('latest.json', DIR), `${JSON.stringify({ slug: meta.slug, published: meta.published, total: others.length + 1 })}\n`); console.log(cmd === 'mark' ? meta.h1 : `OK, ${count(parse(raw).body)} words`);
+  if (cmd === 'fixed') { await writeFile(file, amend(raw, today)); await writeFile(new URL('latest.json', DIR), `${JSON.stringify({ ...(await json('src/content/news/latest.json')), fixed: `${meta.slug} ${new Date().toISOString()}` })}\n`); }
+  if (cmd === 'mark') await writeFile(new URL('latest.json', DIR), `${JSON.stringify({ slug: meta.slug, published: meta.published, total: others.length + 1 })}\n`); console.log(cmd === 'mark' || cmd === 'fixed' ? meta.h1 : `OK, ${count(parse(raw).body)} words`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); }); // no await: game.mjs imports this file
