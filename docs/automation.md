@@ -6,7 +6,7 @@ Cron (10 min) -> monitor Worker -> did a source change? -> deploy hook -> Pages 
                   KV: 1 key (last 60 runs)                 reads what the live site already shows
 ```
 
-The site itself uses no D1, no R2, no AI and no paid API. Claude scheduled tasks write one article a day and one after each game (see below). Visitors only ever receive static files.
+The site itself uses no D1, no R2, no AI and no paid API. Claude scheduled tasks write up to three news articles a day and one after each game (see below). Visitors only ever receive static files.
 
 ## Where data lives
 
@@ -23,18 +23,18 @@ After each new version the monitor sends the changed pages to IndexNow (`announc
 
 Raw source files are never stored. After each season, add its finals to `history.json`.
 
-## Schedule (Brasilia time)
+## Schedule (New York time)
 
 | Time | Categories |
 | --- | --- |
-| 04:20 | All eight categories: last night's statistics (02:33) and rosters and injuries (04:04) |
-| 07:20 | All eight: the daily statistics (07:03) and the article of the day |
-| 14:20 | All eight: rosters and injuries (14:04) |
-| 22:20 | All eight: Sunday statistics (22:03) and the day's schedule changes |
-| Every 10 minutes | Only if a game should have ended, until its score is published, or if there is a new article. After an update, the next one of these waits 30 minutes, so games that end together share it |
+| 02:20 | All eight categories: last night's statistics (00:33) and rosters and injuries (02:04) |
+| 07:20 | All eight: the daily statistics (05:03) and the morning news |
+| 12:20 | All eight: rosters and injuries (12:04) and the midday news |
+| 20:20 | All eight: Sunday statistics (20:03) and the day's schedule changes |
+| Every 10 minutes | Only if a game should have ended, until its score is published, or if there is a new article. After an update, the next one of these waits 30 minutes, so games that end together share it. A new article also waits when a cycle starts in the next 30 minutes, so both use one build |
 
-In brackets, when the source publishes, taken from its runs in December 2026. It follows New York time, so from March to
-early November everything comes out one hour earlier in Brasilia. All pages come from one build, so a build always refreshes every category.
+In brackets, when the source publishes, taken from its runs in December 2026. The monitor follows New York time all year: Brasilia is two hours ahead
+from November to March and one hour ahead in the rest of the year. All pages come from one build, so a build always refreshes every category.
 
 ## Checks before anything goes live
 
@@ -50,13 +50,17 @@ early November everything comes out one hour earlier in Brasilia. All pages come
 nflverse (CC BY 4.0, credited on the site). SportsDataIO and Sportradar need a commercial contract; their trials are
 for testing only.
 
-## Daily article (/news/)
+## News of the day (/news/)
 
 ```
-05:30 Claude scheduled task -> claude/ branch with one file -> GitHub Action checks and builds -> main, without a Cloudflare build
-07:20 monitor sees latest.json change -> the same build that updates the data publishes the article
+06:40, 11:40 and 16:40 New York time, every day
+Claude scheduled task -> claude/ branch with one file -> GitHub Action checks and builds -> main, without a Cloudflare build
+07:20, 12:20 and about 17:00: the monitor sees latest.json change and publishes
 ```
 
+- What the task does, step by step: [news-robot.md](news-robot.md). To change what it writes about, edit that file.
+- Three articles a day at most (`PER_DAY` in `scripts/news.mjs`), by date in New York. Recaps do not count.
+- The morning run always writes: the most relevant NFL news or, on a quiet day, an analysis. The other two write only when there is real news, and otherwise stop.
 - Articles are original, written from our own data and official sources. Never reproduce text from other sites.
 - Format and editorial rules: [news-format.md](news-format.md). Checker: `node scripts/news.mjs check <file>`.
 - Commits start with `[CF-Pages-Skip]`, so the push uses no build. Cloudflare never skips deploy hooks, so the next update includes the article.
@@ -79,7 +83,7 @@ Claude scheduled task -> node scripts/game.mjs list -> one article for each fini
 
 `scripts/news-art.mjs` draws a cover and a chart for each article, in AVIF, 800 and 1200 px wide (10 to 40 KB each). The GitHub Action runs it once, when it accepts the article, and commits the files to `public/news-img/` with their alt texts in `src/data/news-images/`. The Cloudflare build only copies them.
 
-- Recaps use the facts of the game. Daily articles use `cover` and `chart` from the front matter ([news-format.md](news-format.md)).
+- Recaps use the facts of the game. News of the day uses `cover` and `chart` from the front matter ([news-format.md](news-format.md)).
 - An article without images still works: the page shows only text. `node scripts/news-art.mjs --all` draws what is missing; `--force` draws again.
 
 ## Share images (og:image)

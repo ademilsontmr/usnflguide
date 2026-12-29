@@ -4,14 +4,19 @@ export const CATS = {
   standings: { name: 'Classificação', src: /games\.csv/ }, players: { name: 'Estatísticas de jogadores', src: /\/stats_player\// }, teams: { name: 'Estatísticas de times', src: /\/stats_team\// },
   schedule: { name: 'Jogos e placares', src: /games\.csv/ }, records: { name: 'Recordes e histórico', src: /games\.csv/ },
 };
-// Brasilia hours of the full cycles, each shortly after the source publishes: statistics at 02:33 (after game nights), 07:03 and,
-// on Sundays, 19:03 and 22:03; rosters and injuries at 04:04 and 14:04. Any build refreshes everything, so every cycle checks every source.
-const ALL = Object.keys(CATS).filter((c) => CATS[c].src); export const SLOTS = { 4: ALL, 7: ALL, 14: ALL, 22: ALL };
+// New York hours of the full cycles, for readers on the East Coast and right after the sources publish: statistics at 00:33 (after game nights),
+// 05:03 and, on Sundays, 17:03 and 20:03; rosters and injuries at 02:04 and 12:04. Any build refreshes everything, so every cycle checks every source.
+const ALL = Object.keys(CATS).filter((c) => CATS[c].src); export const SLOTS = { 2: ALL, 7: ALL, 12: ALL, 20: ALL };
 const MIN = 6e4, H = 60 * MIN; export const GAME_LENGTH = 2.6 * H, GIVE_UP = 30 * H, BUILD_TIMEOUT = 20 * MIN, GAME_GAP = 30 * MIN, MONTH_CAP = 200, KEEP = 60;
 // Games that end close together share an update: the first score goes out at once, the others at most 30 minutes later.
 export const brt = (t) => new Date(t - 3 * H); // Brazil has had no daylight saving since 2019
 // The trigger fires every ten minutes; a full cycle starts only at minute 20 of its hour.
-export const slotOf = (t) => (Math.floor(brt(t).getUTCMinutes() / 10) === 2 ? SLOTS[brt(t).getUTCHours()] : null) ?? null;
+const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }); const hourNY = (t) => Number(NY.format(t));
+export const slotOf = (t) => (Math.floor(new Date(t).getUTCMinutes() / 10) === 2 ? SLOTS[hourNY(t)] : null) ?? null;
+/** A New York hour as shown on a clock in Brasilia today: one or two hours later. */
+export const inBrasilia = (h, t) => (h + brt(t).getUTCHours() - hourNY(t) + 24) % 24;
+/** A cycle starts in the next 30 minutes: a new article waits for it, so both use one build. */
+export const near = (t) => [1, 2, 3].some((n) => slotOf(t + n * 10 * MIN));
 export const ended = (next, t) => next.filter(([, k]) => t - k > GAME_LENGTH && t - k < GIVE_UP).map(([id]) => id);
 export function nextRun(t, next = []) {
   for (let x = Math.floor(t / (10 * MIN)) * 10 * MIN; ; x += 10 * MIN) if (x > t && (slotOf(x) || ended(next, x).length)) return x;
@@ -69,7 +74,7 @@ export async function run({ kv, site, hook, t = Date.now(), fetcher = fetch, onl
   }
   if (!only && await announce({ S, status, site, key, t, fetcher })) note = true; // never blocks an update
   // Between cycles, a new article (one is written after each game) is published on its own, without waiting for the next cycle.
-  const article = !slot && !S.pending && t - (S.last ?? 0) >= GAME_GAP && await fresh(status, fetcher); if (article) log.cats = [...log.cats, 'news'];
+  const article = !slot && !near(t) && !S.pending && t - (S.last ?? 0) >= GAME_GAP && await fresh(status, fetcher); if (article) log.cats = [...log.cats, 'news'];
   if (!slot && !article && !ended(status.next, t).length) return done(false);
   if (!slot && t - (S.last ?? 0) < GAME_GAP) return done(false);
   if (S.pending) { log.action = 'Uma atualização já está em andamento'; return done(Boolean(only)); }

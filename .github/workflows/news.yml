@@ -1,4 +1,4 @@
-# Receives new articles from a claude/ branch (the daily one, or one for each game that ended), checks them and puts them in main without starting a build.
+# Receives new articles from a claude/ branch (news of the day, or one for each game that ended), checks them and puts them in main without starting a build.
 # [CF-Pages-Skip] stops the push from using a Cloudflare build; the monitor sees latest.json change and publishes (docs/automation.md).
 name: Daily article
 on:

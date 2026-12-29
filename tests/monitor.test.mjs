@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { guardGames, guardPlayers, guardTimes, kickoffTimes } from '../scripts/guard.mjs'; import { settle, text, chronicle } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
-import { readFileSync } from 'node:fs'; import { run, slotOf, finished, nextRun, reserved, CATS, SLOTS } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js';
+import { readFileSync } from 'node:fs'; import { run, slotOf, inBrasilia, finished, nextRun, reserved, CATS, SLOTS } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js';
 const now = Date.parse('2026-12-24T12:00:00Z'); const g = (id, day, as, hs) => ({ id, day, as, hs, away: 'NYJ', home: 'DET', season: 2026, week: 3 });
 test('settled scores are never overwritten, recent ones may be corrected', () => {
   const old = g('old', '2020-01-01', 10, 7), late = g('late', '2026-12-01', 1, 2), fresh = g('fresh', '2026-12-23', 21, 20), gone = g('gone', '2026-12-23', null, null);
@@ -22,9 +22,10 @@ test('unchanged pages keep their old date byte for byte', () => {
   const same = settle(page(b), b, first.entry); assert.equal(same.html, page(a)); assert.equal(same.changed, false); assert.equal(settle(page(b, 'y'), b, first.entry).changed, true);
 });
 test('kickoffs are converted from Eastern Time', () => { assert.equal(new Date(utc('2026-09-27', '13:00')).toISOString(), '2026-09-27T17:00:00.000Z'); assert.equal(new Date(utc('2026-12-24', '20:15')).toISOString(), '2026-12-25T01:15:00.000Z'); assert.equal(new Date(utc('2026-11-01', '09:30')).toISOString(), '2026-11-01T14:30:00.000Z'); assert.equal(kickoffs([{ id: 'x', day: '2026-12-24', time: '20:15', hs: null }], now).length, 1); });
-test('four daily cycles in Brasilia cover every category that has a source', () => {
-  assert.deepEqual([7, 10, 17, 25, 11, 23].map((h) => Boolean(slotOf(Date.UTC(2026, 11, 24, h, 20)))), [true, true, true, true, false, false]); for (const c in CATS) for (const l of Object.values(SLOTS)) assert.equal(l.includes(c), Boolean(CATS[c].src));
-  assert.equal(new Date(nextRun(Date.parse('2026-12-24T12:00:00Z'))).toISOString(), '2026-12-24T17:20:00.000Z');
+test('four daily cycles in New York time cover every category that has a source', () => {
+  assert.deepEqual([7, 12, 17, 25, 11, 23].map((h) => Boolean(slotOf(Date.UTC(2026, 11, 24, h, 20)))), [true, true, true, true, false, false]); for (const c in CATS) for (const l of Object.values(SLOTS)) assert.equal(l.includes(c), Boolean(CATS[c].src));
+  assert.equal(new Date(nextRun(Date.parse('2026-12-24T12:00:00Z'))).toISOString(), '2026-12-24T12:20:00.000Z');
+  assert.deepEqual([6, 11, 16, 24, 12].map((h) => Boolean(slotOf(Date.UTC(2027, 6, 1, h, 20)))), [true, true, true, true, false]); assert.deepEqual([inBrasilia(20, Date.UTC(2026, 11, 24)), inBrasilia(20, Date.UTC(2027, 6, 1))], [22, 21]);
   assert.equal(slotOf(Date.UTC(2026, 11, 24, 17, 30)), null); assert.equal(new Date(nextRun(Date.parse('2026-12-25T01:20:00Z'), [['G', Date.parse('2026-12-25T01:15:00Z')]])).toISOString(), '2026-12-25T04:00:00.000Z');
 });
 const GAMES = 'https://x/games.csv', ROST = 'https://x/rosters/r.csv'; const row = (id, a, h) => `${id},2026,REG,1,2026-12-24,Thu,20:15,NYJ,${a},DET,${h},Home,`;
@@ -86,10 +87,11 @@ test('the panel shows alerts, history and buttons, and escapes what it prints', 
   const bad = panel({ S: { ...S, runs: [{ ...r, t: t - 11 * 36e5, result: 'falhou' }] }, status: { ...status, review: ['z'] }, history: null, t, ready: true }); assert.match(bad, /Precisa de atenção/); assert.match(bad, /atrasado/); assert.match(bad, /não chegou ao site/); assert.match(bad, /id="revisar"/);
   assert.match(panel({ S: { runs: [], builds: 0, pending: null }, status: null, error: 'HTTP 500', history: null, t, ready: false }), /DEPLOY_HOOK_URL/);
 });
-test('a new article is published between cycles, once', async () => {
+test('a new article is published between cycles, once, and waits for a cycle that is about to start', async () => {
   const NEWS = 'https://x/content/news/latest.json'; const w = world(); const plain = w.fetcher; let tag = 'n1'; let live = 'n1';
   w.fetcher = async (u, o = {}) => { if (u === NEWS) return new Response(null, { headers: { etag: tag } }); const r = await plain(u, o); if (!u.includes('status.json')) return r; const s = await r.json(); return Response.json({ ...s, sources: { ...s.sources, [NEWS]: live } }); };
   const posts = () => w.calls.filter((c) => c.startsWith('POST')).length; await go(w, '2026-12-24T18:30:00Z'); assert.equal(posts(), 0); assert.equal(w.writes, 0);
   tag = 'n2'; const { log } = await go(w, '2026-12-24T18:40:00Z'); assert.deepEqual([posts(), log.result, log.changed], [1, 'publicando', ['latest.json']]); await go(w, '2026-12-24T18:50:00Z'); assert.equal(posts(), 1);
   live = 'n2'; w.built = '2026-12-24T18:42:00Z'; await go(w, '2026-12-24T19:30:00Z'); assert.equal(posts(), 1);
+  tag = 'n3'; for (const m of ['16:50', '17:00', '17:10']) await go(w, `2026-12-25T${m}:00Z`); assert.equal(posts(), 1); await go(w, '2026-12-25T17:20:00Z'); assert.equal(posts(), 2);
 });

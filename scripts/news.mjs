@@ -1,7 +1,8 @@
-// Checks an article (the daily one or the one about a game) and marks it for the next site update.
+// Checks an article (news of the day or the one about a game) and marks it for the next site update.
 //   node scripts/news.mjs check src/content/news/<slug>.md    prints every problem, or OK
 //   node scripts/news.mjs mark  src/content/news/<slug>.md    writes the time of publication and latest.json, the file the monitor watches
 import { readFile, writeFile, readdir } from 'node:fs/promises'; import { basename } from 'node:path'; import { pathToFileURL } from 'node:url';
+export const PER_DAY = 3; // news of the day, in New York time; recaps do not count
 const ROOT = new URL('../', import.meta.url); const DIR = new URL('src/content/news/', ROOT); const json = async (p) => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
 const TEXT = ['slug', 'title', 'h1', 'description', 'blurb', 'published', 'keyword', 'intent'], LISTS = ['secondary', 'teams', 'sources'], INTENTS = ['informational', 'commercial', 'transactional', 'navigational'];
 /** Front matter with one `key: JSON value` per line, which is also valid YAML. */
@@ -33,7 +34,7 @@ export function check(raw, { file, others = [], teams = {}, photos = {}, today }
   if (okSources) need(new Set(meta.sources.map((s) => new URL(s[1]).host.replace(/^www\./, ''))).size >= 2, 'sources: at least 2 from different sites, both opened and used; for example nflverse data and an official nfl.com page');
   need(!/\b(as an ai|language model|artificial intelligence|lorem ipsum|TODO|TBD)\b/i.test(`${body} ${meta.h1}`), 'remove leftovers or remarks about how the text was written');
   for (const t of meta.teams) need(teams[t], `unknown team ${t}`);
-  for (const o of others) for (const k of ['slug', 'title', 'h1', 'description', 'keyword']) need(low(o[k]) !== low(meta[k]), `${k} is already used by ${o.slug}`); if (meta.game == null) need(!others.some((o) => o.game == null && o.published === meta.published), `there is already an article dated ${meta.published}`);
+  for (const o of others) for (const k of ['slug', 'title', 'h1', 'description', 'keyword']) need(low(o[k]) !== low(meta[k]), `${k} is already used by ${o.slug}`); if (meta.game == null) need(others.filter((o) => o.game == null && o.published === meta.published).length < PER_DAY, `there are already ${PER_DAY} articles dated ${meta.published}, the limit of the day`);
   else { const m = String(meta.game).match(/^\d{4}_\d\d_([A-Z]{2,3})_([A-Z]{2,3})$/); need(m, 'game: write the id printed by scripts/game.mjs, for example 2026_16_WAS_MIN'); if (m) need(meta.teams.length === 2 && meta.teams.includes(m[1]) && meta.teams.includes(m[2]), `teams must be the two of the game, winner first: ${m[1]} and ${m[2]}`); need(!others.some((o) => o.game === meta.game), `the game ${meta.game} already has an article`); need(/\d+-\d+/.test(meta.h1) && /\d+-\d+/.test(meta.title), 'title and h1 must show the final score'); }
  // recaps take their images from the game
   if (meta.game != null) need(!meta.cover && !meta.chart, 'remove cover and chart: the images of a recap come from the game'); else P.push(...pictures(meta, body, { teams, photos }));

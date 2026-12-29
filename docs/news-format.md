@@ -1,6 +1,6 @@
 # Article format
 
-Two kinds of article use it: the daily one and the recap written after each game.
+Two kinds of article use it: the news of the day and the recap written after each game.
 
 One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per line; every value is a string in double quotes or a JSON list.
 
@@ -11,7 +11,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `h1` | Headline with the main keyword. Honest, no clickbait |
 | `description` | Meta description, 140 to 160 characters, with the main keyword |
 | `blurb` | One or two sentences shown under the headline and in lists, 200 characters at most |
-| `published` | Today in New York, `YYYY-MM-DD`. One daily article per day; recaps do not count |
+| `published` | Today in New York, `YYYY-MM-DD`. Three articles a day at most; recaps do not count |
 | `at` | Never write it. The GitHub Action adds the time when it accepts the article; the site shows it in New York time, as 9:54 AM ET |
 | `updated` | Optional, only after a real correction |
 | `keyword` | Main keyword. In the h1, the description and the first paragraph |
@@ -19,7 +19,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `intent` | `informational`, `commercial`, `transactional` or `navigational` |
 | `teams` | Team codes from `src/data/teams.json`, the most important first (its card is the social image). `[]` when none |
 | `sources` | `[["Name", "https://..."]]`, pages really used, without `#`. At least 2 from different sites: normally the nflverse data plus an official page (nfl.com, operations.nfl.com, a team site) that you opened and that confirms the key facts. Never list a page you did not open |
-| `cover`, `chart` | Only in the daily article: the data of its two images, see Images below |
+| `cover`, `chart` | Only in the news of the day: the data of its two images, see Images below |
 | `game` | Only in recaps: the id printed by `node scripts/game.mjs list`, for example `2026_16_WAS_MIN`. One article per game |
 
 Text in Markdown: 600 words or more, at least 3 `##` headings, `###` for details, tables and lists when they help, at least 3 internal links with a slash at both ends, no `#` in links, no HTML, no H1.
@@ -37,7 +37,7 @@ Every article has two: a cover (also used in the News list) and a chart in the m
 
 Recaps need nothing: the score, the chart of the points and both alt texts come from the game.
 
-The daily article gives the data in two front matter keys, each a JSON object on **one line**:
+The news of the day gives the data in two front matter keys, each a JSON object on **one line**:
 
 ```
 cover: {"big": "3 teams, 1 title", "small": "AFC North playoff race with three weeks left", "teams": [["CIN", "9-5"], ["PIT", "8-5-1"], ["CLE", "8-6"]], "alt": "..."}

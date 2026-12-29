@@ -1,5 +1,5 @@
 // Control Center page. Same model as the USAccountGuide panel, plus the buttons that ask for an update.
-import { CATS, nextRun, SLOTS, MONTH_CAP, brt } from './core.js';
+import { CATS, nextRun, SLOTS, MONTH_CAP, brt, inBrasilia } from './core.js';
 const TZ = 'America/Sao_Paulo', DAY = 864e5, H = 36e5;
 const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const link = (u, text) => (/^https:\/\//.test(u ?? '') ? `<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(text)}</a>` : e(text));
@@ -110,7 +110,7 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
   const article = Math.max(0, ...(history?.events ?? []).filter((x) => x.new && x.pages.some(([p]) => /^\/news\/(?!page\/)./.test(p))).map((x) => Date.parse(x.t)));
   const cycle = runs.find((r) => r.kind === 'ciclo');
   const errs = runs.flatMap((r) => r.errors.map((x) => [when(r.t), e(x)])).slice(0, 25);
-  const hours = (c) => Object.entries(SLOTS).filter(([, l]) => l.includes(c)).map(([h]) => `${h.padStart(2, '0')}:20`).join(', ');
+  const hours = (c) => Object.entries(SLOTS).filter(([, l]) => l.includes(c)).map(([h]) => `${String(inBrasilia(+h, now)).padStart(2, '0')}:20`).sort().join(', ');
   const alerts = [
     error && `Não consegui ler o site: ${e(error)}`,
     !ready && 'A publicação automática não está ligada: falta o segredo DEPLOY_HOOK_URL.',
