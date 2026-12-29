@@ -1,0 +1,5 @@
+---
+import { keep } from '../lib/keep.mjs';
+const html = keep(await Astro.slots.render('default'));
+---
+<Fragment set:html={html} />
