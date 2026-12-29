@@ -1,0 +1,40 @@
+{
+  "lang": "en",
+  "geo": [
+    "US"
+  ],
+  "about": "nfl|super bowl|quarterbacks?|touchdowns?|playoffs?|wild card|pro bowl|afc|nfc|cardinals|falcons|ravens|bills|bears|bengals|browns|cowboys|broncos|lions|packers|texans|colts|jaguars|chiefs|raiders|chargers|rams|dolphins|vikings|patriots|saints|giants|jets|eagles|steelers|49ers|seahawks|buccaneers|bucs|titans|commanders",
+  "out": "last night|bets?|betting|odds|spread|parlay|picks|predictions?|fantasy|tickets?|streams?|streaming|reddit|jerseys?|hats?|merch|shirts?|madden|games? free|wife|girlfriend|divorce|net worth|salary|arrest\\w*|lawsuit|sued|dies|died|death|killed|nba|nhl|mlb|ncaa|college|bowl games|basketball|hockey|baseball|crossword|wallpaper|memes?|bills? (pay|passed|congress|senate)|trump|kraken|rangers|penguins|st louis cardinals|how to watch|what channel|sunday ticket",
+  "seeds": [
+    "nfl",
+    "nfl playoffs {year}",
+    "nfl playoff picture",
+    "nfl playoff scenarios",
+    "nfl playoff bracket",
+    "nfl standings",
+    "nfl week",
+    "nfl tiebreakers",
+    "nfl rules",
+    "why nfl",
+    "how does nfl",
+    "when does nfl",
+    "when is the super bowl {year}",
+    "what is nfl",
+    "who won nfl",
+    "nfl draft {year}",
+    "nfl draft order",
+    "nfl free agency {year}",
+    "nfl trade deadline",
+    "nfl records",
+    "nfl injury report",
+    "nfl overtime rules",
+    "super bowl {year}",
+    "pro bowl {year}",
+    "nfl mvp race",
+    "nfl schedule",
+    "franchise tag {year}",
+    "nfl coaching changes",
+    "nfl wild card",
+    "nfl bye week"
+  ]
+}
