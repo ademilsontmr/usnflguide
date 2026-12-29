@@ -62,7 +62,7 @@ Alim McNeill's sack stopped the next Giants possession. On the last one, McCarth
 | Jameson Williams | DET | 6 catches, 94 yards |
 | Isaiah Likely | NYG | 7 catches, 96 yards, 1 TD |
 
-St. Brown reached 100 yards while playing through a broken rib, according to game reports. New York's defense stayed in it: Arvell Reese had 11 tackles and a sack, Holland added 10 tackles, a sack and a forced fumble, and Carter had a sack and a forced fumble. Detroit's Devin White led the Lions with eight tackles, and Roger McCreary broke up three passes.
+St. Brown reached 100 yards while playing through a broken rib, according to game reports. New York's defense stayed in it: Arvell Reese had 11 tackles and a sack, Holland added eight tackles, a sack and a forced fumble, and Carter had a sack and a forced fumble. Detroit's Devin White led the Lions with eight tackles, and Roger McCreary broke up three passes.
 
 ## What it means for the NFC North and NFC East
 
