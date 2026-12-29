@@ -100,7 +100,7 @@ form{margin:0}button{min-height:40px;padding:.4rem .9rem;border:1px solid var(--
 
 export function panel({ S, status, error, history, historyError, t: now, msg, ready, site = 'https://usnflguide.com', repo = 'ademilsontmr/usnflguide' }) {
   const runs = S.runs, last = runs[0], off = Boolean(S.pending), N = S.notice;
-  const review = status?.review ?? [], changes = status?.changes ?? [];
+  const check = status?.check; const review = status?.review ?? [], changes = status?.changes ?? [];
   const builds = S.month === brt(now).toISOString().slice(0, 7) ? S.builds : 0; // the counter restarts at the first check of each month
   const next = nextRun(now, status?.next);
   const events = history?.events.filter((x) => now - Date.parse(x.t) <= 7 * DAY);
@@ -121,6 +121,7 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
     article > 0 && now - article > 40 * H && `Nenhum artigo novo desde ${when(article)}. ${link('https://claude.ai/code/routines', 'Ver a rotina')}`,
     builds >= MONTH_CAP && 'O robô chegou ao limite de publicações do mês.',
     N?.error && `O último aviso ao IndexNow falhou, em ${when(N.t)}: ${e(N.error)}. Tento de novo em 20 minutos.`,
+    check?.diff.length > 0 && `<a href="#conferencia">${plural(check.diff.length, 'jogo está diferente', 'jogos estão diferentes')} na segunda fonte</a>`,
     review.length > 0 && `<a href="#revisar">${plural(review.length, 'dado precisa', 'dados precisam')} da sua revisão</a>`,
   ].filter(Boolean);
   const kpi = (label, value, note, bad) => `<div${bad ? ' class="bad"' : ''}><span>${label}</span><b>${value}</b><small>${note}</small></div>`;
@@ -139,8 +140,9 @@ ${msg ? `<p class="info" role="status">${e(msg)}</p>` : ''}${off ? `<p class="in
 <div class="state${alerts.length ? ' bad' : ''}" role="status">${alerts.length ? `Precisa de atenção<ul>${alerts.map((a) => `<li>${a}</li>`).join('')}</ul>` : 'Tudo em dia. Nada precisa da sua revisão.'}</div>
 <div class="box kpis">${kpi('Última verificação', last ? relative(last.t, now) : 'Nunca', last ? `${when(last.t)}, ${e(last.action.toLowerCase())}` : 'Ainda não rodou')}${kpi('Próxima verificação', relative(next, now), `${when(next)}; ciclo diário ou fim de jogo`)}${kpi('Mudanças em páginas, 7 dias', events ? n(pages(true) + pages(false)) : '–', events ? `${plural(pages(true), 'nova', 'novas')}, ${plural(pages(false), 'atualização', 'atualizações')}` : 'Sem histórico ainda')}${kpi('Para revisar', status ? review.length : '–', `Site atualizado em ${when(status && Date.parse(status.built))}`, review.length)}</div>
 ${review.length ? `<h2 id="revisar">Para revisar</h2>${table(['O que o sistema não aceitou sozinho'], review.map((x) => [e(x)]))}` : ''}
+${check?.diff.length ? `<h2 id="conferencia">Diferenças entre as fontes</h2><p class="sub">O site usa a nflverse. A ESPN serve só para conferir.</p>${table(['Jogo'], check.diff.map((x) => [e(x)]))}` : ''}
 ${pagesSection({ events, historyError, site, repo, now })}
-<h2>Robô de dados</h2><p class="sub">Alterados mostra o que mudou na última publicação. Qualquer publicação renova todas as categorias.</p>${table(
+<h2>Robô de dados</h2><p class="sub">Alterados mostra o que mudou na última publicação. Qualquer publicação renova todas as categorias.${check ? `<br>${check.ok ? `Placares e horários comparados com uma segunda fonte em ${when(Date.parse(check.t))}: ${plural(check.games, 'jogo', 'jogos')}, ${check.diff.length ? plural(check.diff.length, 'diferença', 'diferenças') : 'nenhuma diferença'}.${check.unset ? ` ${plural(check.unset, 'jogo ainda sem horário definido', 'jogos ainda sem horário definido')} pela liga.` : ''}` : `A segunda fonte não respondeu em ${when(Date.parse(check.t))}. Os placares não foram comparados.`}` : ''}</p>${table(
     ['Categoria', 'Horários', 'Conferidos', 'Alterados', 'Ação'],
     Object.entries(CATS).map(([k, c]) => [`<b>${c.name}</b>`, c.src ? hours(k) : 'Sem fonte gratuita autorizada', n(status?.cats[k]?.[0]), n(status?.cats[k]?.[1]), c.src ? button(k, 'Verificar agora', { off, label: `Verificar agora: ${c.name}` }) : '']),
   )}

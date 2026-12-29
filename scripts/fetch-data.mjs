@@ -5,6 +5,7 @@ import { parseCsv } from '../src/lib/csv.mjs';
 import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs'; import { holiday } from './holiday.mjs';
 import { live, guardTimes, kickoffTimes, guardGames, guardPlayers, snapshot } from './guard.mjs'; import { kickoffs } from './kickoffs.mjs';
 import { FRANCHISE, ELO, runElo, buildSeason, seedConference, simulateSeason, passerRating, winProb } from '../src/lib/model.mjs';
+import { second, compareSources } from './second-source.mjs';
 
 const OUT = new URL('../src/data/generated/', import.meta.url);
 const PUB = new URL('../public/data/', import.meta.url);
@@ -102,7 +103,8 @@ async function main() {
   const played = games.filter((g) => g.hs != null); 
   // A new season takes over once all 32 teams have played in it. Until then its games are kept in `future`.
   let season = played.at(-1).season; while (new Set(played.filter((g) => g.season === season && g.type === 'REG').flatMap((g) => [g.home, g.away])).size < 32) season--;
-  const [ts, ps] = await Promise.all([get(teamUrl(season)), get(playerUrl(season))]);
+  const [ts, ps, other] = await Promise.all([get(teamUrl(season)), get(playerUrl(season)), second(games, season)]);
+  const check = compareSources(games, other, { times: ledger?.times, season }); check.diff.forEach((x) => console.warn(`SECOND SOURCE: ${x}`)); console.log(`Second source: ${check.ok ? `${check.games} games compared, ${check.diff.length} different, ${check.unset} without a set time` : 'not read'}`);
   src[teamUrl(season)] = ts.etag; src[playerUrl(season)] = ps.etag;
 
   const regRows = parseCsv(ps.text); const X = await extra({ get, games, season, teams, regNow: regRows, slugs: ledger?.slugs, must: Object.keys(before?.sources ?? {}) });
@@ -149,7 +151,7 @@ async function main() {
   const changes = [...G.changes, ...guardTimes(cur, ledger?.times), ...L.changes], review = [...G.review, ...L.review]; const count = (...k) => changes.filter((c) => k.includes(c[0])).length; const finals = count('scores');
   const teamChange = ledger && before?.sources?.[teamUrl(season)] !== ts.etag ? 32 : 0;
   const articles = (await readdir(new URL('../src/content/news/', import.meta.url))).filter((f) => f.endsWith('.md')).length;
-  await save(PUB, 'status.json', { built: meta.updated, season, first: !ledger, sources: src, next: kickoffs(games), review,
+  await save(PUB, 'status.json', { built: meta.updated, season, first: !ledger, sources: src, next: kickoffs(games), review, check,
     cats: { news: [articles, before?.sources?.[NEWS] !== src[NEWS] ? 1 : 0], injuries: [Object.keys(snap.hurt).length, count('injuries')], rosters: [Object.keys(snap.roster).length, count('rosters')], standings: [32, finals ? 32 : 0], players: [regRows.length, count('players')], teams: [32, teamChange], schedule: [games.length, finals + count('times')], records: [Object.keys(history).length + meta.played, finals] },
     changes: [...changes.filter((c) => c[0] !== 'players').slice(0, 80), ...(count('players') ? [['players', `${count('players')} jogadores com novos totais na temporada`]] : [])] });
   review.forEach((r) => console.warn(`REVIEW: ${r}`)); console.log(`Compared with the live site: ${changes.length} changes, ${review.length} to review`);

@@ -41,6 +41,9 @@ from November to March and one hour ahead in the rest of the year. All pages com
 - 32 teams, sensible roster sizes, no sudden drop in players or games.
 - A final score older than three days is never replaced. The difference is listed for manual review.
 - A source that worked before and now fails stops the build.
+- Every score and kickoff is compared with a second source, ESPN's scoreboard (`scripts/second-source.mjs`). A difference never stops the build or changes
+  a score: it is listed in the Control Center, which turns red. If ESPN does not answer, the panel says nothing was compared.
+- nflverse fills kickoffs that the league has not set yet with 13:00. When ESPN says the time is not set, the site shows TBD, with no event data for search engines.
 - Links, titles, canonicals and structured data are checked on every page.
 - A stopped build changes nothing: Pages keeps serving the previous version.
 - Pages without real changes keep their old date, so only changed files are uploaded and the sitemap stays honest.
