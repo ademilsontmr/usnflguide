@@ -58,3 +58,5 @@ export function guardPlayers(now, prev, sameSeason = true) {
   }
   return { changes, review };
 }
+/** The version of the article list this build really has. When the list in main is already another one (an article arrived while the site was being built), it is marked, so the monitor publishes again. */
+export const listVersion = ({ text, etag }, local) => (text.trim() === local.trim() ? etag : `newer:${etag}`);

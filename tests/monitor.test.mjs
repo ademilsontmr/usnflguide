@@ -1,5 +1,6 @@
+import { run as monitorRun } from '../monitor/src/core.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { guardGames, guardPlayers, guardTimes, kickoffTimes } from '../scripts/guard.mjs'; import { settle, text, chronicle } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
+import { guardGames, guardPlayers, guardTimes, kickoffTimes, listVersion } from '../scripts/guard.mjs'; import { settle, text, chronicle } from '../scripts/finish.mjs'; import { utc, kickoffs } from '../scripts/kickoffs.mjs';
 import { readFileSync } from 'node:fs'; import { run, slotOf, inBrasilia, finished, nextRun, reserved, CATS, SLOTS } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js';
 const now = Date.parse('2026-12-24T12:00:00Z'); const g = (id, day, as, hs) => ({ id, day, as, hs, away: 'NYJ', home: 'DET', season: 2026, week: 3 });
 test('settled scores are never overwritten, recent ones may be corrected', () => {
@@ -94,4 +95,10 @@ test('a new article is published between cycles, once, and waits for a cycle tha
   tag = 'n2'; const { log } = await go(w, '2026-12-24T18:40:00Z'); assert.deepEqual([posts(), log.result, log.changed], [1, 'publicando', ['latest.json']]); await go(w, '2026-12-24T18:50:00Z'); assert.equal(posts(), 1);
   live = 'n2'; w.built = '2026-12-24T18:42:00Z'; await go(w, '2026-12-24T19:30:00Z'); assert.equal(posts(), 1);
   tag = 'n3'; for (const m of ['16:50', '17:00', '17:10']) await go(w, `2026-12-25T${m}:00Z`); assert.equal(posts(), 1); await go(w, '2026-12-25T17:20:00Z'); assert.equal(posts(), 2);
+});
+test('an article that arrives while the site is being built is not taken as published', async () => {
+  const list = '{"slug":"a","total":1}\n', later = '{"slug":"a","total":1,"fixed":"a 2"}\n'; assert.equal(listVersion({ text: list, etag: '"1"' }, list), '"1"'); const seen = listVersion({ text: later, etag: '"2"' }, list); assert.notEqual(seen, '"2"');
+  const url = 'https://raw.githubusercontent.com/x/y/main/src/content/news/latest.json', t = Date.parse('2026-12-29T15:00:00Z');
+  const asked = async (known) => { let n = 0; const fetcher = async (u) => (String(u) === 'https://hook/' ? (n++, new Response('{}')) : /status\.json/.test(u) ? Response.json({ built: '2026-12-29T14:26:56Z', sources: { [url]: known }, next: [], review: [], cats: {} }) : new Response('', { headers: { etag: 'W/"2"' } })); await monitorRun({ kv: { get: async () => null, put: async () => {} }, site: 'https://site', hook: 'https://hook/', t, fetcher }); return n; };
+  assert.equal(await asked('"2"'), 0); assert.equal(await asked(seen), 1);
 });

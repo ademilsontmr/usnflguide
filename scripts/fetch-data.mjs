@@ -3,7 +3,7 @@
 import { writeFile, readFile, mkdir, readdir } from 'node:fs/promises';
 import { parseCsv } from '../src/lib/csv.mjs';
 import { extra } from './extra-data.mjs'; import { venues } from './venues.mjs'; import { holiday } from './holiday.mjs';
-import { live, guardTimes, kickoffTimes, guardGames, guardPlayers, snapshot } from './guard.mjs'; import { kickoffs } from './kickoffs.mjs';
+import { live, guardTimes, kickoffTimes, guardGames, guardPlayers, listVersion, snapshot } from './guard.mjs'; import { kickoffs } from './kickoffs.mjs';
 import { FRANCHISE, ELO, runElo, buildSeason, seedConference, simulateSeason, passerRating, winProb } from '../src/lib/model.mjs';
 import { second, compareSources } from './second-source.mjs';
 
@@ -108,7 +108,7 @@ async function main() {
   src[teamUrl(season)] = ts.etag; src[playerUrl(season)] = ps.etag;
 
   const regRows = parseCsv(ps.text); const X = await extra({ get, games, season, teams, regNow: regRows, slugs: ledger?.slugs, must: Object.keys(before?.sources ?? {}) });
-  const snap = snapshot({ rosters: X.rosters, inj: X.inj, regRows }); const L = guardPlayers(snap, ledger, ledger?.season === season); Object.assign(src, X.src); try { src[NEWS] = (await get(NEWS)).etag; } catch (e) { console.warn(`Article list not read: ${e.message}`); if (before?.sources?.[NEWS]) src[NEWS] = before.sources[NEWS]; }
+  const snap = snapshot({ rosters: X.rosters, inj: X.inj, regRows }); const L = guardPlayers(snap, ledger, ledger?.season === season); Object.assign(src, X.src); try { src[NEWS] = listVersion(await get(NEWS), await readFile(new URL('../src/content/news/latest.json', import.meta.url), 'utf8')); } catch (e) { console.warn(`Article list not read: ${e.message}`); if (before?.sources?.[NEWS]) src[NEWS] = before.sources[NEWS]; }
   const { ratings, snaps } = runElo(games);
   const cur = games.filter((g) => g.season === season);
   const margin = (g) => (g.hs == null ? null : g.hs - g.as);
