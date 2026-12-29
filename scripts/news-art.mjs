@@ -13,6 +13,7 @@ const size = (f, s, z, max) => Math.min(z, Math.floor((z * max) / width(f, Strin
 const slant = (s, x, y, z) => `<g transform="translate(${x} ${y}) skewX(-10)">${bold(s, 0, 0, z)}</g>`;
 const field = (h, o = 0.07) => Array.from({ length: 14 }, (_, i) => `<path d="M${i * 100 + 60} 0h4l${-h * 0.15} ${h}h-4Z" fill="#fff" opacity="${o}"/>`).join('') + Array.from({ length: 55 }, (_, i) => `<path d="M${i * 22} 0h3v14h-3ZM${i * 22} ${h - 14}h3v14h-3Z" fill="#fff" opacity="${o * 1.6}"/>`).join('');
 const strip = `<rect y="${H - 10}" width="${W}" height="10" fill="${RED}"/>`;
+// Every cover is colored down to the red strip at the bottom edge: on a white card, a white footer would make it look shorter than the others.
 /** Our symbol and name, always in the top left corner. The drawings start below y = 78. */
 const brand = (dark) => `<svg x="48" y="18" width="48" height="48" viewBox="0 0 64 64">${dark ? symbol('#fff', RED_ON_NAVY, NAVY) : symbol()}</svg>${bold('US NFL Guide', 108, 53, 32, dark ? '#fff' : INK)}`;
 const svg = (o, dark = true) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${o}${brand(dark)}</svg>`;
@@ -48,7 +49,7 @@ async function recapCover(D, a, F) {
   return { alt: `${w.name} vs ${l.name} final score: ${w.full} ${pts(a.teams[0])}, ${l.full} ${pts(a.teams[1])}${g.ot ? ' in overtime' : ''}, ${/^S/.test(roundOf(g)) ? '' : 'NFL '}${roundOf(g)} at ${g.stadium}`,
     svg: svg(`<rect width="${W}" height="${H}" fill="${w.color}"/><path d="M650 0H1200V675H550Z" fill="${l.color}"/>${field(545)}<path d="M650 0h14L564 675h-14Z" fill="${l.alt}"/><path d="M622 0h14L536 675h-14Z" fill="${w.alt}"/><path d="M636 0h14L550 675h-14Z" fill="#fff"/>
 ${await disc(D, a.teams[0], 185, 293, 124)}${await disc(D, a.teams[1], 1015, 293, 124)}${bold(pts(a.teams[0]), 450, 354, 168, ink(w), 'middle')}<g opacity=".78">${bold(pts(a.teams[1]), 757, 354, 168, ink(l), 'middle')}</g>${name(w, 185)}${name(l, 1015)}
-<rect width="${W}" height="84" fill="${NAVY}"/><rect y="84" width="${W}" height="5" fill="#fff"/><rect y="545" width="${W}" height="130" fill="#fff"/><rect y="545" width="${W}" height="10" fill="${RED}"/>${bold(head, 600, 608, 44, INK, 'middle')}${semi(foot, 600, 654, size('semi', foot, 34, 1100), MUTE, 'middle')}`) };
+<rect width="${W}" height="84" fill="${NAVY}"/><rect y="84" width="${W}" height="5" fill="#fff"/><rect y="545" width="${W}" height="130" fill="${NAVY}"/><rect y="545" width="${W}" height="5" fill="#fff"/>${bold(head, 600, 602, 44, '#fff', 'middle')}${semi(foot, 600, 646, size('semi', foot, 34, 1100), PALE, 'middle')}${strip}`) };
 }
 async function flowChart(D, a, F) {
   const { P, key } = flow(F), { g } = F; const max = Math.max(F.as, F.hs, 10), end = Math.max(60, g.ot ? (g.type === 'REG' ? 70 : Math.ceil(P.at(-1)[0] / 15) * 15) : 60); const top = 268, x = (m) => 95 + (m / end) * 935, y = (p) => 560 - (p / max) * (560 - top);
