@@ -93,7 +93,7 @@ Cincinnati has not been steady lately. Its last back-to-back wins came against A
 
 ## What comes next
 
-Both teams finish the regular season on Sunday, January 10. The Bengals host Cleveland, and the Ravens host Pittsburgh. Kickoff times for those games have not been set in the schedule data.
+Both teams finish the regular season on January 9 or 10. The Bengals host Cleveland, and the Ravens host Pittsburgh. Kickoff times for those games have not been set in the schedule data.
 
 ## Why it matters
 
