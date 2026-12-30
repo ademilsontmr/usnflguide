@@ -125,4 +125,4 @@ The Browns, 8-7, host Indianapolis on Sunday at 1 p.m. ET and have no clinching 
 
 A week from the end of the regular season, the difference between a top seed, a home game and a road trip can come down to one afternoon. The Lions-Bears result alone decides a division and reshapes the NFC bracket, while the AFC could have its top seed and its North champion settled by Sunday.
 
-Week 18 is scheduled for Sunday, January 10, and the dates that follow are in our [NFL playoff schedule 2027](/news/nfl-playoff-schedule-2027/). To test your own results, use the [playoff predictor](/playoff-predictor/), or follow the current seeds on the [playoff picture](/playoff-picture/) page.
+Week 18 is scheduled for January 9 and 10, and the dates that follow are in our [NFL playoff schedule 2027](/news/nfl-playoff-schedule-2027/). To test your own results, use the [playoff predictor](/playoff-predictor/), or follow the current seeds on the [playoff picture](/playoff-picture/) page.
