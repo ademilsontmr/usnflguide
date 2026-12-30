@@ -6,6 +6,7 @@ description: "Bengals vs Ravens injury report: Kyle Hamilton, Marlon Humphrey, R
 blurb: "Baltimore will be without four veterans on New Year's Eve, including three defensive backs. Cincinnati has five players out and wins the AFC North with a victory."
 published: "2026-12-30"
 at: "2026-12-30T21:45:41Z"
+updated: "2026-12-30"
 keyword: "Bengals vs Ravens injury report"
 secondary: ["Kyle Hamilton injury", "Ronnie Stanley injury", "Marlon Humphrey stinger", "Bengals AFC North clinch", "Thursday Night Football injuries"]
 intent: "informational"
@@ -93,7 +94,7 @@ Cincinnati has not been steady lately. Its last back-to-back wins came against A
 
 ## What comes next
 
-Both teams finish the regular season on Sunday, January 10. The Bengals host Cleveland, and the Ravens host Pittsburgh. Kickoff times for those games have not been set in the schedule data.
+Both teams finish the regular season on January 9 or 10. The Bengals host Cleveland, and the Ravens host Pittsburgh. Kickoff times for those games have not been set in the schedule data.
 
 ## Why it matters
 
