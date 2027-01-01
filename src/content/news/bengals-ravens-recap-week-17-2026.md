@@ -6,6 +6,7 @@ description: "Bengals vs Ravens recap: Joe Burrow throws for 410 yards, Ja'Marr 
 blurb: "Joe Burrow's 8-yard pass to Andrei Iosivas won it in overtime, after Ja'Marr Chase's third touchdown tied it late. The Bengals are AFC North champions."
 published: "2027-01-01"
 at: "2027-01-01T05:50:05Z"
+updated: "2027-01-01"
 keyword: "Bengals vs Ravens"
 secondary: ["Bengals Ravens score", "Bengals Ravens overtime recap", "Joe Burrow stats", "Ja'Marr Chase stats", "Derrick Henry touchdowns", "NFL Week 17 scores"]
 intent: "informational"
@@ -85,9 +86,9 @@ The Bengals are AFC North champions, which guarantees them a home playoff game. 
 
 For Baltimore, which has now gone to overtime three weeks in a row, there is one game left.
 
-- **Bengals (11-5):** home against the Cleveland Browns in Week 18 on Sunday, January 10.
-- **Ravens (5-10-1):** home against the Pittsburgh Steelers on Sunday, January 10, a rematch of their 13-13 tie in Week 15.
+- **Bengals (11-5):** home against the Cleveland Browns in Week 18 on January 9 or 10.
+- **Ravens (5-10-1):** home against the Pittsburgh Steelers on January 9 or 10, a rematch of their 13-13 tie in Week 15.
 
 ## Where Cincinnati goes from here
 
-A division title settled on a fourth-down gamble and a last-possession defensive stand gives the Bengals something to build on before January. Follow where they could be seeded on the [playoff picture](/playoff-picture/), check the [standings](/standings/) and the [schedule](/schedule/), or map out the final week with the [playoff predictor](/playoff-predictor/). The full box score is on the [official NFL.com game page](https://www.nfl.com/games/ravens-at-bengals-2026-reg-17).
+A division title settled on a fourth-down gamble and a last-possession defensive stand gives the Bengals something to build on for the playoffs. Follow where they could be seeded on the [playoff picture](/playoff-picture/), check the [standings](/standings/) and the [schedule](/schedule/), or map out the final week with the [playoff predictor](/playoff-predictor/). The full box score is on the [official NFL.com game page](https://www.nfl.com/games/ravens-at-bengals-2026-reg-17).
