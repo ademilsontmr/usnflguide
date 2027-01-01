@@ -64,7 +64,7 @@ Tampa Bay rules out running back [Bucky Irving](/players/bucky-irving/), as well
 
 ### Bills at Dolphins
 
-[Buffalo](/teams/buffalo-bills/), 13-2, can lock up the AFC's top seed with a win or a tie. [DJ Moore](/players/dj-moore/) (knee), tight end Dawson Knox (ankle/knee) and tight end Keleki Latu (thumb) are out. Tight end Dalton Kincaid (hip) is questionable, along with DeWayne Carter, Zane Durant, Landon Jackson and Javon Solomon. Miami rules out offensive lineman Jarrett Kingston and lists safety Michael Taaffe as questionable.
+[Buffalo](/teams/buffalo-bills/), 13-2, can lock up the AFC's top seed with a win or a tie. [DJ Moore](/players/dj-moore/) (knee), tight end Dawson Knox (ankle/knee) and tight end Keleki Latu (thumb) are out. Tight end Dalton Kincaid (hip) is questionable, along with DeWayne Carter, Zane Durant, Landon Jackson and Javon Solomon. Miami rules out offensive lineman Jarrett Kingston and lists safety Michael Taaffe as doubtful.
 
 ### Vikings at Jets
 
