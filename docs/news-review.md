@@ -1,6 +1,6 @@
 # Instructions for the review of the news
 
-For the Claude scheduled task that reads again, with fresh eyes, what the other two tasks published in the News section of usnflguide.com. It runs at 07:50, 12:50 and 17:50 New York time, about an hour after the news task. The owner has authorized it to correct confirmed errors without questions. It never writes new articles.
+For the Claude scheduled task that reads again, with fresh eyes, what the other two tasks published in the News section of usnflguide.com. It runs at 09:50, 15:50 and 20:50 New York time, after groups of two or three of the seven daily articles. The owner has authorized it to correct confirmed errors without questions. It never writes new articles.
 
 ## 1. What is new
 
@@ -46,5 +46,5 @@ In plain Brazilian Portuguese, for an owner who is not a programmer, 15 lines at
 
 - The first line is the result alone: "Tudo certo: N notícias conferidas", "Corrigi N erros em N notícias", "Nada novo desde a última conferência", or "ATENÇÃO:" and the problem.
 - For each article: title, link and what was confirmed. For each correction: the sentence before, the sentence now, and the link that proves it.
-- No news at 12:50 or 17:50 is normal. At 07:50 it is a problem, because the 06:40 run always writes, unless the day already had three.
+- The seven daily runs always write. By 09:50 the articles of 06:40 and 08:40 should exist, by 15:50 those of 10:40, 12:40 and 14:40, and by 20:50 those of 16:40 and 19:40. One missing: say which. Two or more missing: ATENÇÃO in the first line.
 - Say what could not be checked.

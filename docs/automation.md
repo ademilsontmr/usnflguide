@@ -6,7 +6,7 @@ Cron (10 min) -> monitor Worker -> did a source change? -> deploy hook -> Pages 
                   KV: 1 key (last 60 runs)                 reads what the live site already shows
 ```
 
-The site itself uses no D1, no R2, no AI and no paid API. Claude scheduled tasks write up to three news articles a day and one after each game (see below). Visitors only ever receive static files.
+The site itself uses no D1, no R2, no AI and no paid API. Claude scheduled tasks write seven news articles a day and one after each game (see below). Visitors only ever receive static files.
 
 ## Where data lives
 
@@ -27,10 +27,10 @@ Raw source files are never stored. After each season, add its finals to `history
 
 | Time | Categories |
 | --- | --- |
-| 02:20 | All eight categories: last night's statistics (00:33) and rosters and injuries (02:04) |
-| 07:20 | All eight: the daily statistics (05:03) and the morning news |
-| 12:20 | All eight: rosters and injuries (12:04) and the midday news |
-| 20:20 | All eight: Sunday statistics (20:03) and the day's schedule changes |
+| 07:20 | All eight categories: last night's statistics (00:33, 05:03), rosters and injuries (02:04) and the first article |
+| 09:20, 11:20, 15:20, 17:20 | All eight: the article of the hour and any source that changed |
+| 13:20 | All eight: rosters and injuries (12:04) and an article |
+| 20:20 | All eight: Sunday statistics (20:03), the day's schedule changes and the last article |
 | Every 10 minutes | Only if a game should have ended, until its score is published, or if there is a new article. After an update, the next one of these waits 30 minutes, so games that end together share it. A new article also waits when a cycle starts in the next 30 minutes, so both use one build |
 
 In brackets, when the source publishes, taken from its runs in December 2026. The monitor follows New York time all year: Brasilia is two hours ahead
@@ -56,19 +56,19 @@ for testing only.
 ## News of the day (/news/)
 
 ```
-06:40, 11:40 and 16:40 New York time, every day
+06:40, 08:40, 10:40, 12:40, 14:40, 16:40 and 19:40 New York time, every day
 Claude scheduled task -> claude/ branch with one file -> GitHub Action checks and builds -> main, without a Cloudflare build
-07:20, 12:20 and about 17:00: the monitor sees latest.json change and publishes
+the cycle at minute 20 of the next hour, or the monitor some minutes later: it sees latest.json change and publishes
 ```
 
 - What the task does, step by step: [news-robot.md](news-robot.md). To change what it writes about, edit that file.
-- A second task reads the new articles again at 07:50, 12:50 and 17:50 New York time and sends small corrections in a `claude/fix-` branch: [news-review.md](news-review.md). The Action refuses a correction that is large, late, or that changes the address, the date or the game.
-- Three articles a day at most (`PER_DAY` in `scripts/news.mjs`), by date in New York. Recaps do not count.
-- The morning run always writes: the most relevant NFL news or, on a quiet day, an analysis. The other two write only when there is real news, and otherwise stop.
+- A second task reads the new articles again at 09:50, 15:50 and 20:50 New York time and sends small corrections in a `claude/fix-` branch: [news-review.md](news-review.md). The Action refuses a correction that is large, late, or that changes the address, the date or the game.
+- Seven articles a day (`PER_DAY` in `scripts/news.mjs`), by date in New York. Recaps do not count.
+- Every run writes: the most relevant NFL news or, when there is none, an analysis of what fans search for.
 - Articles are original, written from our own data and official sources. Never reproduce text from other sites.
 - Format and editorial rules: [news-format.md](news-format.md). Checker: `node scripts/news.mjs check <file>`.
 - Commits start with `[CF-Pages-Skip]`, so the push uses no build. Cloudflare never skips deploy hooks, so the next update includes the article.
-- If the Action refuses an article, nothing changes on the site and GitHub e-mails the owner. The Control Center warns after 40 hours without a new article.
+- If the Action refuses an article, nothing changes on the site and GitHub e-mails the owner. The Control Center warns after 16 hours without a new article.
 - To pause: https://claude.ai/code/routines.
 
 ## Recap after each game (/news/)
@@ -105,7 +105,7 @@ Claude scheduled task -> node scripts/game.mjs list -> one article for each fini
 | Cron triggers per account | 5 | 1 |
 | Worker requests per day | 100,000 | 144 plus panel visits |
 | KV writes per day | 1,000 | About 5 to 15 |
-| Pages builds per month | 500 per account | Stops itself at 200. Score and article updates stop earlier, so the four daily cycles always fit |
+| Pages builds per month | 500 per account | Stops itself at 245. Score and article updates stop earlier, so the seven daily cycles always fit. gridandlap.com shares the account and stops at 220. With 10 for changes by hand, the total is 475, 5% below the limit, as the owner asked |
 | Worker CPU per run | 10 ms | Reads headers and a 150 KB tail, never whole files |
 
 ## Install

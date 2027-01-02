@@ -4,7 +4,8 @@
 //   node scripts/news.mjs fix   src/content/news/<slug>.md    checks a correction of an article that is already in origin/main
 //   node scripts/news.mjs fixed src/content/news/<slug>.md    writes the date of the correction and latest.json
 import { readFile, writeFile, readdir } from 'node:fs/promises'; import { basename } from 'node:path'; import { pathToFileURL } from 'node:url'; import { execFileSync } from 'node:child_process';
-export const PER_DAY = 3; // news of the day, in New York time; recaps do not count
+export const PER_DAY = 7; // news of the day, in New York time; recaps do not count
+const RICH = '2027-01-03'; // from this day, a table, a list and more than 600 words without counting tables
 const ROOT = new URL('../', import.meta.url); const DIR = new URL('src/content/news/', ROOT); const json = async (p) => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
 const TEXT = ['slug', 'title', 'h1', 'description', 'blurb', 'published', 'keyword', 'intent'], LISTS = ['secondary', 'teams', 'sources'], INTENTS = ['informational', 'commercial', 'transactional', 'navigational'];
 /** Front matter with one `key: JSON value` per line, which is also valid YAML. */
@@ -30,6 +31,7 @@ export function check(raw, { file, others = [], teams = {}, photos = {}, today }
   const low = (s) => s.toLowerCase().replace(/[’']/g, "'"); const kw = low(meta.keyword); const paras = body.trim().split(/\n\s*\n/);
   need(low(meta.h1).includes(kw), 'h1 must contain the keyword'); need(low(meta.description).includes(kw), 'description must contain the keyword'); need(low(plain(paras[0])).includes(kw), 'the first paragraph must contain the keyword'); need(meta.secondary.length >= 3, 'secondary: at least 3 keywords');
   need(count(body) >= 600, `the text has ${count(body)} words; 600 at least`); need(!/^# /m.test(body), 'no H1 inside the text'); need((body.match(/^## /gm) ?? []).length >= 3, 'use at least 3 H2 headings'); need(!/<[a-z!/]/i.test(body), 'no HTML in the text'); need(!/!\[/.test(body), 'no images in the text: the site draws them from cover and chart'); need(!('photo' in meta), 'remove photo: the site draws the images');
+  if (meta.game == null && meta.published >= RICH) { const text = body.replace(/^\|.*$/gm, ''); need(count(text) > 600, `the text has ${count(text)} words without the tables; more than 600 are needed`); need(/^\|[\s:|-]+\|$/m.test(body), 'add a table with the key facts or numbers'); need(/^([-*] |\d+\. )/m.test(body), 'add a list, for example the key facts, the dates or the scenarios'); }
   const links = [...body.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]); need(new Set(links.filter((l) => l.startsWith('/'))).size >= 3, 'use at least 3 different internal links');
   for (const l of links) need(l.startsWith('/') ? /^\/([\w-]+\/)*$/.test(l) : /^https:\/\/[^#]+$/.test(l), `link not accepted: ${l}`);
   const okSources = meta.sources.every((s) => Array.isArray(s) && s.length === 2 && /^https:\/\/[^#\s]+$/.test(s[1])); need(okSources, 'sources: write each one as ["Name", "https://..."], without #');

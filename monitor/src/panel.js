@@ -115,10 +115,10 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
     error && `Não consegui ler o site: ${e(error)}`,
     !ready && 'A publicação automática não está ligada: falta o segredo DEPLOY_HOOK_URL.',
     !last && 'A primeira verificação ainda não rodou.',
-    cycle && now - cycle.t > 10 * H && `O ciclo diário está atrasado. O último foi ${relative(cycle.t, now)}.`, // the longest gap between cycles is 8 h
+    cycle && now - cycle.t > 12 * H && `O ciclo diário está atrasado. O último foi ${relative(cycle.t, now)}.`, // the longest gap between cycles is 11 h
     outcome?.result === 'falhou' && `A atualização pedida em ${when(outcome.t)} não chegou ao site. Veja o erro no Cloudflare Pages.`,
     last?.errors.length > 0 && `A última verificação teve ${plural(last.errors.length, 'erro', 'erros')}: ${e(last.errors.join('; '))}`,
-    article > 0 && now - article > 40 * H && `Nenhum artigo novo desde ${when(article)}. ${link('https://claude.ai/code/routines', 'Ver a rotina')}`,
+    article > 0 && now - article > 16 * H && `Nenhum artigo novo desde ${when(article)}. ${link('https://claude.ai/code/routines', 'Ver a rotina')}`,
     builds >= MONTH_CAP && 'O robô chegou ao limite de publicações do mês.',
     N?.error && `O último aviso ao IndexNow falhou, em ${when(N.t)}: ${e(N.error)}. Tento de novo em 20 minutos.`,
     check?.diff.length > 0 && `<a href="#conferencia">${plural(check.diff.length, 'jogo está diferente', 'jogos estão diferentes')} na segunda fonte</a>`,

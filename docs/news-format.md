@@ -11,7 +11,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `h1` | Headline with the main keyword. Honest, no clickbait |
 | `description` | Meta description, 140 to 160 characters, with the main keyword |
 | `blurb` | One or two sentences shown under the headline and in lists, 200 characters at most |
-| `published` | Today in New York, `YYYY-MM-DD`. Three articles a day at most; recaps do not count |
+| `published` | Today in New York, `YYYY-MM-DD`. Seven articles a day; recaps do not count |
 | `at` | Never write it. The GitHub Action adds the time when it accepts the article; the site shows it in New York time, as 9:54 AM ET |
 | `updated` | Never write it. The GitHub Action adds the date when it accepts a correction |
 | `keyword` | Main keyword. In the h1, the description and the first paragraph |
@@ -22,7 +22,7 @@ One file: `src/content/news/<slug>.md`. Front matter has one `key: value` per li
 | `cover`, `chart` | Only in the news of the day: the data of its two images, see Images below |
 | `game` | Only in recaps: the id printed by `node scripts/game.mjs list`, for example `2026_16_WAS_MIN`. One article per game |
 
-Text in Markdown: 600 words or more, at least 3 `##` headings, `###` for details, tables and lists when they help, at least 3 internal links with a slash at both ends, no `#` in links, no HTML, no H1.
+Text in Markdown: more than 600 words without counting tables, at least 3 `##` headings, `###` for details, at least one table and one list with useful facts (in recaps, when they help), at least 3 internal links with a slash at both ends, no `#` in links, no HTML, no H1.
 
 ## Recaps (articles with `game`)
 

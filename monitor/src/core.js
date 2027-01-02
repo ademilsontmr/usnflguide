@@ -4,10 +4,10 @@ export const CATS = {
   standings: { name: 'Classificação', src: /games\.csv/ }, players: { name: 'Estatísticas de jogadores', src: /\/stats_player\// }, teams: { name: 'Estatísticas de times', src: /\/stats_team\// },
   schedule: { name: 'Jogos e placares', src: /games\.csv/ }, records: { name: 'Recordes e histórico', src: /games\.csv/ },
 };
-// New York hours of the full cycles, for readers on the East Coast and right after the sources publish: statistics at 00:33 (after game nights),
-// 05:03 and, on Sundays, 17:03 and 20:03; rosters and injuries at 02:04 and 12:04. Any build refreshes everything, so every cycle checks every source.
-const ALL = Object.keys(CATS).filter((c) => CATS[c].src); export const SLOTS = { 2: ALL, 7: ALL, 12: ALL, 20: ALL };
-const MIN = 6e4, H = 60 * MIN; export const GAME_LENGTH = 2.6 * H, GIVE_UP = 30 * H, BUILD_TIMEOUT = 20 * MIN, GAME_GAP = 30 * MIN, MONTH_CAP = 200, KEEP = 60;
+// New York hours of the full cycles: one about 40 minutes after each of the seven daily articles begins to be written, so an article and the data share a build.
+// They also follow the sources: statistics at 05:03 and, on Sundays, 17:03 and 20:03; rosters and injuries at 12:04. Any build refreshes everything, so every cycle checks every source.
+const ALL = Object.keys(CATS).filter((c) => CATS[c].src); export const SLOTS = Object.fromEntries([7, 9, 11, 13, 15, 17, 20].map((h) => [h, ALL]));
+const MIN = 6e4, H = 60 * MIN; export const GAME_LENGTH = 2.6 * H, GIVE_UP = 30 * H, BUILD_TIMEOUT = 20 * MIN, GAME_GAP = 30 * MIN, MONTH_CAP = 245, KEEP = 60; // with the 220 of gridandlap-monitor and 10 by hand: 475, 5% below the 500 builds a month of the account
 // Games that end close together share an update: the first score goes out at once, the others at most 30 minutes later.
 export const brt = (t) => new Date(t - 3 * H); // Brazil has had no daylight saving since 2019
 // The trigger fires every ten minutes; a full cycle starts only at minute 20 of its hour.

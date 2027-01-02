@@ -5,6 +5,7 @@ const ctx = { teams: json('../src/data/teams.json'), photos: json('../src/data/p
 test('every published article follows the format and is unique', () => { for (const f of files) assert.deepEqual(check(read(f), { ...ctx, file: f, others: files.filter((x) => x !== f).map((x) => parse(read(x)).meta) }), [], f); });
 test('a bad article is refused with the reasons', () => {
   const ok = read(MODEL); const has = (raw, m, x) => assert.ok(check(raw, { ...ctx, ...x }).some((p) => m.test(p)), String(m));
+  const later = ok.replace(/^published: .*$/m, 'published: "2027-01-05"'); has(later.replace(/^\|.*\n/gm, ''), /add a table/); has(later.replace(/^([-*]|\d+\.) .*\n/gm, ''), /add a list/);
   has(ok.replace(/\n---\n[\s\S]*/, '\n---\nToo short.\n'), /600 at least/); has(`${ok}\n<script>x</script>`, /no HTML/); has(`${ok}\n[x](http://a.b)`, /link not accepted/); has(ok, /title is already used/, { others: [{ ...parse(ok).meta, slug: 'x' }] }); has(ok, /today in New York/, { today: '2020-01-01' }); has('hello', /front matter/); has(ok.replace(/^intent: /m, 'photo: "x"\nintent: '), /remove photo/); has(`${ok}\n![x](/x.png)`, /no images in the text/); has(ok.replace(/^intent: .*$/m, 'intent: "x"'), /intent must be/); has(ok.replace(/^cover: .*\n/m, ''), /cover is missing/); has(ok.replace('["CIN", 61]', '["CIN", 62]'), /CIN 62 is not in the text/); has(ok.replace(/"under": "[^"]+"/, '"under": "Other"'), /chart.under/);
   assert.equal(count('| a | b |\n| --- | --- |\n## One [two](/x/) three'), 5);
 });
@@ -32,7 +33,7 @@ test('a recap must give the real score and name who scored', () => {
 });
 test('several recaps fit in one day, but only one for each game', () => {
   const ok = read(MODEL); const m = parse(ok).meta; const as = (id, t) => ok.replace(/^teams: .*$/m, `teams: ${JSON.stringify(t)}\ngame: "${id}"`).replace(/^(cover|chart): .*\n/gm, ''); const has = (raw, others) => check(raw, { ...ctx, others }).join(' ');
-  const other = { slug: 'x', title: 'x', h1: 'x', description: 'x', keyword: 'x', published: m.published }; const day = (n, x) => Array.from({ length: n }, (_, i) => ({ ...other, ...x, slug: `x${i}` })); assert.doesNotMatch(has(ok, day(2)), /limit of the day/); assert.match(has(ok, day(3)), /already 3 articles .* limit of the day/); assert.doesNotMatch(has(ok, day(5, { game: '2026_16_WAS_MIN' })), /limit of the day/);
+  const other = { slug: 'x', title: 'x', h1: 'x', description: 'x', keyword: 'x', published: m.published }; const day = (n, x) => Array.from({ length: n }, (_, i) => ({ ...other, ...x, slug: `x${i}` })); assert.doesNotMatch(has(ok, day(6)), /limit of the day/); assert.match(has(ok, day(7)), /already 7 articles .* limit of the day/); assert.doesNotMatch(has(ok, day(9, { game: '2026_16_WAS_MIN' })), /limit of the day/);
   assert.doesNotMatch(has(as('2026_16_WAS_MIN', ['WAS', 'MIN']), [other]), /already/); assert.match(has(as('2026_16_WAS_MIN', ['WAS', 'MIN']), [{ ...other, game: '2026_16_WAS_MIN' }]), /already has an article/); assert.match(has(as('2026_16_WAS_MIN', ['WAS']), []), /two of the game/);
 });
 test('finished games without an article are listed for 40 hours', () => {
